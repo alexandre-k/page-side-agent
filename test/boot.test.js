@@ -1,0 +1,57 @@
+// The whole thing booted in happy-dom on the examples' demo site, with the runtime's
+// mock model, so nothing leaves the test.
+import { expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
+import { win, tick } from "./setup.js";
+
+const site = new URL("../examples/site/", import.meta.url);
+// Bun cannot import a module from a made-up https address, so the test leaves the site's
+// actions out: the test checks the panel and the runtime's boot, not an action module.
+globalThis.fetch = win.fetch = async (input) => {
+  const url = new URL(typeof input === "string" ? input : input.url, "https://portfolio.example.org/");
+  if (url.origin === "https://portfolio.example.org") {
+    if (!url.pathname.startsWith("/agent/")) return new Response("not found", { status: 404 });
+    try {
+      let body = readFileSync(new URL(url.pathname.slice("/agent/".length), site), "utf8");
+      if (url.pathname.endsWith("agent-manifest.json")) {
+        const m = JSON.parse(body);
+        m.llm_router = { base_url: "mock://", mock: true };
+        delete m.actions;
+        body = JSON.stringify(m);
+      }
+      const type = url.pathname.endsWith(".js") ? "text/javascript" : "application/json";
+      return new Response(body, { status: 200, headers: { "content-type": type } });
+    } catch { return new Response("not found", { status: 404 }); }
+  }
+  // Nothing else leaves the test either.
+  return new Response("offline", { status: 503 });
+};
+
+test("boots the runtime in the panel and shows the greeting and starters", async () => {
+  document.body.innerHTML = '<button id="ask">Ask</button>';
+  const { createSidePanel } = await import("../src/index.js");
+  let ready = null;
+  const api = createSidePanel({
+    name: "Ask the guesthouse",
+    agentBase: "/agent/",
+    opener: "#ask",
+    greeting: "Hello from the test.",
+    welcome: "Ask about rooms.",
+    starters: [{ label: "Rooms?", prompt: "Which rooms are free?" }],
+    provenance: false,
+    onReady: (e) => { ready = e; },
+  });
+  const engine = await api.open("Prefilled question");
+  if (!engine) console.error(document.getElementById("assistant-status")?.textContent);
+  expect(engine).not.toBeNull();
+  expect(ready).toBe(engine);
+  await tick(20);
+  expect(document.querySelector("#ns-msgs")).not.toBeNull();
+  expect(document.querySelector(".psa-start .psa-welcome").textContent).toBe("Ask about rooms.");
+  expect(document.querySelector(".psa-starter").textContent).toBe("Rooms?");
+  expect(document.getElementById("ns-input").value).toBe("Prefilled question");
+  expect(document.querySelector("#psa-heading").textContent).toBe("Ask the guesthouse");
+  // The settings panel is connect-llm-provider, from npm.
+  expect(document.querySelector("connect-llm-provider")).not.toBeNull();
+  api.destroy();
+});

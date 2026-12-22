@@ -1,0 +1,27 @@
+{
+  "brand": "Demo page",
+  "networks": [
+    {
+      "name": "demo_page",
+      "front_man": "page_helper",
+      "hocon": "./demo_page.network.json",
+      "description": "Ask about this page, and leave a note for its owner.",
+      "tags": ["agentified-website"],
+      "sample_queries": ["What is this page about?", "Leave a note saying I liked the demo."]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": { "mode": "closed", "deny_origins": [], "note": "This demo calls no partner sites." },
+  "theme": { "primary": "#1e7b85" },
+  "deployment": { "mode": "static", "self_contained_runtime": true, "browser_mock": false, "direct_byok": true },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "agentTools": ["read_page", "leave_note"]
+  }
+}

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>page-side-agent with Foundation</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/foundation-sites@6.8.1/dist/css/foundation.min.css">
+<link rel="stylesheet" href="../../src/panel.css">
+<link rel="stylesheet" href="../../src/themes/foundation.css">
+<style>/* Foundation keeps its colours in Sass: give the panel your $primary-color here. */
+.psa-panel, .psa-review { --psa-accent: #1779ba; }</style>
+<script type="importmap">
+{ "imports": { "connect-llm-provider": "https://cdn.jsdelivr.net/npm/connect-llm-provider@0.4.1/src/index.js" } }
+</script>
+<script type="module" src="demo.js"></script>
+</head>
+<body>
+<div class="grid-container" style="padding-top:4rem">
+  <h1>Foundation page</h1>
+  <p class="lead">Foundation has no CSS variables, so the theme writes its default palette; set <code>--psa-accent</code> to your <code>$primary-color</code>.</p>
+  <button id="ask" type="button" class="button">Ask</button>
+</div>
+<page-side-agent name="Harbor helper" opener="#ask" agent-base="../site/" welcome="Ask about this page, or leave a note for its owner."></page-side-agent>
+</body>
+</html>

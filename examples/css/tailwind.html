@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>page-side-agent with Tailwind CSS</title>
+<!-- Tailwind CSS v4 from its browser build, for a page with no build step. -->
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+<link rel="stylesheet" href="../../src/panel.css">
+<link rel="stylesheet" href="../../src/themes/tailwind.css">
+<style type="text/tailwindcss">
+  /* --color-primary is the panel's accent too (themes/tailwind.css). */
+  @theme static { --color-primary: #2f6139; --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif; }
+</style>
+<script type="importmap">
+{ "imports": { "connect-llm-provider": "https://cdn.jsdelivr.net/npm/connect-llm-provider@0.4.1/src/index.js" } }
+</script>
+<script type="module" src="demo.js"></script>
+</head>
+<body class="min-h-screen bg-zinc-50 text-zinc-900 font-sans">
+<main class="mx-auto max-w-2xl space-y-4 px-6 py-16">
+  <h1 class="text-4xl font-bold">Tailwind CSS page</h1>
+  <p class="text-lg text-zinc-600">The panel takes the page's theme variables: <code>--color-primary</code>, the zinc greys, <code>--font-sans</code> and <code>--radius-xl</code>.</p>
+  <button id="ask" type="button" class="rounded-full bg-primary px-5 py-2 font-semibold text-white">Ask</button>
+</main>
+<page-side-agent name="Forest helper" opener="#ask" agent-base="../site/" welcome="Ask about this page, or leave a note for its owner."></page-side-agent>
+</body>
+</html>

@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>page-side-agent with Pico CSS</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+<link rel="stylesheet" href="../../src/panel.css">
+<link rel="stylesheet" href="../../src/themes/pico.css">
+
+<script type="importmap">
+{ "imports": { "connect-llm-provider": "https://cdn.jsdelivr.net/npm/connect-llm-provider@0.4.1/src/index.js" } }
+</script>
+<script type="module" src="demo.js"></script>
+</head>
+<body>
+<main class="container">
+  <h1>Pico CSS page</h1>
+  <p>The panel takes Pico's variables and follows <code>data-theme</code>.</p>
+  <button id="ask" type="button">Ask</button>
+</main>
+<page-side-agent name="Pico helper" opener="#ask" agent-base="../site/" welcome="Ask about this page, or leave a note for its owner."></page-side-agent>
+</body>
+</html>

@@ -1,0 +1,24 @@
+{
+  "name": "page-side-agent-angular-example",
+  "private": true,
+  "scripts": {
+    "prestart": "node -e \"require('fs').cpSync('../site','public',{recursive:true})\"",
+    "start": "ng serve",
+    "prebuild": "node -e \"require('fs').cpSync('../site','public',{recursive:true})\"",
+    "build": "ng build"
+  },
+  "dependencies": {
+    "@angular/common": "^22.0.0",
+    "@angular/compiler": "^22.0.0",
+    "@angular/core": "^22.0.0",
+    "@angular/platform-browser": "^22.0.0",
+    "page-side-agent": "file:../..",
+    "rxjs": "^7.8.0",
+    "tslib": "^2.6.0"
+  },
+  "devDependencies": {
+    "@angular/build": "^22.0.0",
+    "@angular/cli": "^22.0.0",
+    "typescript": "~6.0.0"
+  }
+}

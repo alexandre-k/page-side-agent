@@ -1,0 +1,23 @@
+{
+  "metadata": {
+    "description": "Ask about this page, and leave a note for its owner.",
+    "sample_queries": ["What is this page about?", "Leave a note saying I liked the demo."]
+  },
+  "llm_config": { "model_name": "alibaba/qwen3.8-flash" },
+  "max_steps": 8,
+  "cruse": { "version": 1 },
+  "commondefs": { "replacement_strings": { "site_name": "the demo page" } },
+  "tools": [
+    {
+      "name": "page_helper",
+      "function": {
+        "description": "Answers questions about the demo page and leaves a note for its owner.",
+        "parameters": { "type": "object", "properties": { "request": { "type": "string", "description": "The request in plain language." } }, "required": ["request"] }
+      },
+      "instructions": "\nYou are the assistant on {site_name}. Answer from website_read_page only; if the page does not say it, say you do not know. To leave a note, call website_leave_note with the visitor's words; the visitor confirms it first.\n",
+      "tools": ["website_read_page", "website_leave_note"]
+    },
+    { "name": "website_read_page", "toolbox": "website_read_page" },
+    { "name": "website_leave_note", "toolbox": "website_leave_note" }
+  ]
+}
