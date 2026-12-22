@@ -1,0 +1,217 @@
+/* page-side-agent: the side panel and the assistant inside it.
+   From Altera News' "Explore & discuss" drawer (design/ask_panel). Every colour, font
+   and speed is a --psa-* variable: set them on .psa-panel (or :root) to match your site.
+   The defaults follow light and dark mode. */
+
+.psa-panel, .psa-review {
+  --psa-bg: light-dark(#faf9f6, #121212);
+  --psa-s1: light-dark(#f3f2ee, #181818);
+  --psa-s2: light-dark(#eceae5, #1a1a1a);
+  --psa-s3: light-dark(#e3e1db, #242424);
+  --psa-ink: light-dark(#161614, #f3f2ee);
+  --psa-mute: light-dark(#5c5b57, #a8a6a1);
+  --psa-outline: light-dark(#8f8d87, #61615d);
+  --psa-line: light-dark(#dedcd6, #2a2a2a);
+  --psa-accent: #1e7b85;
+  --psa-on-accent: #fff;
+  --psa-ok: light-dark(#1f8f4a, #4ade80);
+  --psa-busy: light-dark(#3f5670, #b8cce4);
+  --psa-warn: light-dark(#8a5a00, #f2c56b);
+  --psa-bad: light-dark(#b3412b, #e07a5f);
+  --psa-font: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+  --psa-font-display: Georgia, "Iowan Old Style", serif;
+  --psa-font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --psa-fast: 120ms ease-out;
+  --psa-radius: 12px;
+  --psa-pill: 999px;
+  color-scheme: light dark;
+}
+
+/* ── the panel: on the right, resized on its left edge (320–720px). ── */
+.psa-panel { position: fixed; z-index: 50; top: 0; right: 0; bottom: 0; width: var(--psa-w, min(420px, 100vw)); max-width: 100vw;
+  background: var(--psa-s1); color: var(--psa-ink); font-family: var(--psa-font); border-left: 1px solid var(--psa-line);
+  box-shadow: -16px 0 48px rgb(0 0 0 / .35); display: flex; flex-direction: column; overflow: hidden; box-sizing: border-box; }
+.psa-panel[hidden] { display: none; }
+.psa-panel *, .psa-panel *::before, .psa-panel *::after { box-sizing: border-box; }
+.psa-note { margin: 0; font-size: 13px; line-height: 19px; color: var(--psa-mute); }
+.psa-head { flex: none; display: flex; flex-direction: column; gap: 12px; padding: 20px 20px 16px; border-bottom: 1px solid var(--psa-line); }
+.psa-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.psa-titles { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.psa-head h2 { font: 600 20px/26px var(--psa-font-display); margin: 0; color: var(--psa-ink); }
+.psa-sub { margin: 0; font-size: 14px; line-height: 21px; color: var(--psa-mute); text-wrap: pretty; }
+.psa-actions { display: flex; align-items: center; gap: 8px; flex: none; }
+.psa-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: var(--psa-pill);
+  border: 1px solid var(--psa-outline); background: var(--psa-s2); color: var(--psa-ink); font: 600 12px/16px var(--psa-font); letter-spacing: .3px;
+  white-space: nowrap; cursor: pointer; margin: 0; transition: background var(--psa-fast), border-color var(--psa-fast); }
+.psa-btn:hover { background: var(--psa-s3); }
+.psa-btn[aria-pressed="true"] { background: var(--psa-ink); color: var(--psa-bg); border-color: var(--psa-ink); }
+.psa-gear { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; flex: none; border-radius: var(--psa-pill);
+  border: 1px solid var(--psa-line); background: var(--psa-s2); color: var(--psa-mute); cursor: pointer; padding: 0; margin: 0; }
+.psa-gear:hover, .psa-gear[aria-expanded="true"] { color: var(--psa-ink); border-color: var(--psa-outline); }
+.psa-statusrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 4px; }
+.psa-state { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 13px; line-height: 19px; color: var(--psa-mute); min-width: 0; }
+.psa-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--psa-ok); }
+.psa-state[data-state="busy"] .psa-dot { background: var(--psa-busy); animation: psaPulse 1.2s ease-in-out infinite; }
+.psa-state[data-state="warn"] .psa-dot { background: var(--psa-warn); }
+.psa-state[data-state="warn"] { color: var(--psa-ink); }
+@keyframes psaPulse { 50% { opacity: .35; } }
+
+/* The runtime's own variables, from the panel's. */
+.psa-panel #agent-app {
+  --ns-font: var(--psa-font); --ns-bg: var(--psa-s2); --ns-fg: var(--psa-ink); --ns-primary: var(--psa-accent); --ns-accent: var(--psa-accent);
+  --ns-border: var(--psa-line); --ns-panelbg: var(--psa-s1); --ns-msgbg: var(--psa-s1); --ns-muted: var(--psa-mute);
+  --ns-user-bg: var(--psa-s3); --ns-user-fg: var(--psa-ink); --ns-radius: var(--psa-radius);
+  flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0; position: static;
+}
+/* The chat fills the panel: the conversation scrolls, the question bar stays at the bottom. */
+.psa-panel .psa-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.psa-panel #agent-app [data-ns-slot="chat"], .psa-panel #agent-app.ns-composed-app [data-ns-slot="chat"] { flex: 1; min-height: 0; height: auto; display: flex; flex-direction: column; }
+.psa-panel #agent-app .ns-chat { flex: 1; min-height: 0; display: flex; flex-direction: column; background: transparent; border: 0; border-radius: 0; }
+.psa-panel #agent-app .ns-msgs { flex: 1; min-height: 0; overflow-y: auto; padding: 20px; gap: 20px; }
+.psa-panel #agent-app .ns-msg { border: 1px solid var(--psa-line); font-size: 15px; line-height: 23px; overflow-wrap: break-word; }
+.psa-panel #agent-app > .psa-body .ns-chat > .ns-action-status { display: none; }
+.psa-start { display: flex; flex-direction: column; gap: 20px; }
+#ns-msgs:has(.ns-msg.user) .psa-start { display: none; }
+.psa-welcome { border: 1px solid var(--psa-line); background: var(--psa-s2); border-radius: var(--psa-radius); padding: 20px; }
+.psa-welcome p { margin: 0; font-size: 16px; line-height: 25px; text-wrap: pretty; }
+.psa-starters { display: flex; flex-wrap: wrap; gap: 10px; }
+.psa-starter { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 16px; border-radius: var(--psa-pill); border: 1px solid var(--psa-outline);
+  background: var(--psa-s2); color: var(--psa-ink); font: 600 14px/18px var(--psa-font); letter-spacing: .1px; text-align: left; cursor: pointer; margin: 0;
+  transition: background var(--psa-fast), border-color var(--psa-fast); }
+.psa-starter:hover, .psa-starter:focus-visible { border-color: var(--psa-accent); background: var(--psa-s3); }
+.psa-panel #agent-app .ns-inputbar { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "in send" "hint new";
+  align-items: center; gap: 12px 8px; padding: 16px 20px; border-top: 1px solid var(--psa-line); background: var(--psa-s2); }
+.psa-panel #agent-app .ns-inputbar > * { grid-column: 1 / -1; }
+.psa-panel #agent-app #ns-input { grid-area: in; min-height: 44px; border-radius: var(--psa-pill); border: 1px solid var(--psa-outline); background: var(--psa-bg);
+  color: var(--psa-ink); padding: 10px 16px; font-size: 16px; line-height: 25px; }
+.psa-panel #agent-app #ns-input:focus { border-color: var(--psa-accent); outline: 2px solid var(--psa-accent); outline-offset: 1px; }
+.psa-panel #agent-app #ns-send { grid-area: send; min-width: 80px; min-height: 44px; border-radius: var(--psa-pill); background: var(--psa-accent); color: var(--psa-on-accent);
+  padding: 0 20px; font: 600 14px/18px var(--psa-font); }
+.psa-panel #agent-app #ns-newchat { grid-area: new; justify-self: end; min-height: 44px; border: 0 !important; background: transparent !important;
+  color: var(--psa-mute) !important; padding: 0 12px; font: 600 12px/16px var(--psa-font); }
+.psa-panel #agent-app #ns-newchat:hover { color: var(--psa-ink) !important; }
+.psa-panel #agent-app .psa-hint { grid-area: hint; font-size: 13px; line-height: 19px; color: var(--psa-mute); }
+
+/* Site-wide form rules often reach the runtime's own controls. Undo them here. */
+.psa-panel #agent-app button { margin: 0; }
+.psa-panel #agent-app input[type="checkbox"], .psa-panel #agent-app input[type="radio"] { width: auto; }
+.psa-panel #agent-app .ns-settings-body label { margin: 4px 0; font-weight: 400; }
+.psa-panel #agent-app .ns-widget label { margin: 0; }
+.psa-panel #agent-app .ns-w-label { font-family: inherit; }
+.psa-panel #agent-app .ns-w-radio label, .psa-panel #agent-app .ns-w-multi label, .psa-panel #agent-app .ns-w-toggle { font-weight: 400; }
+.psa-panel #agent-app .ns-w-toggle { font-size: 13px; }
+.psa-panel #agent-app .ns-w-choice { color: var(--ns-fg); }
+.psa-panel #agent-app .ns-devtoggle:not(.on):hover, .psa-panel #agent-app .ns-modal-close:hover { background: transparent; }
+/* The partner consent card keeps its own background, and its three buttons wrap whole. */
+.psa-panel #agent-app .ns-consent { background: light-dark(#fffbeb, #2a2410); }
+.psa-panel #agent-app .ns-msgs:has(.ns-consent-actions) > .ns-turn-status { display: none; }
+.psa-panel #agent-app .ns-consent-actions { flex-wrap: wrap; }
+.psa-panel #agent-app .ns-consent-actions button { white-space: nowrap; }
+
+/* ── settings sheet: over the whole panel, opened with the gear. ── */
+.psa-sheet { position: absolute; inset: 0; z-index: 30; display: flex; flex-direction: column; background: var(--psa-s2); }
+.psa-sheet[hidden] { display: none; }
+.psa-sheet-head { flex: none; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin: 0 20px; padding: 20px 0 14px;
+  border-bottom: 1px solid var(--psa-line); }
+.psa-sheet-titles { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.psa-sheet-head h3 { font: 600 20px/26px var(--psa-font-display); margin: 0; color: var(--psa-ink); }
+.psa-done { flex: none; min-height: 44px; border-radius: var(--psa-pill); background: var(--psa-ink); color: var(--psa-bg); border: 0; padding: 0 16px; margin: 0;
+  font: 600 12px/16px var(--psa-font); letter-spacing: .3px; cursor: pointer; }
+.psa-done:hover { opacity: .9; }
+.psa-sheet-body { flex: 1; min-height: 0; overflow-y: auto; padding: 16px 20px 24px; display: flex; flex-direction: column; gap: 12px; }
+.psa-sheet-body > * { flex-shrink: 0; }
+.psa-sheet-body > .psa-privacy { font-size: 12px; line-height: 18px; }
+.psa-card { border: 1px solid var(--psa-line); background: var(--psa-s1); border-radius: var(--psa-radius); padding: 12px 16px; }
+.psa-adv { padding: 0 14px; }
+.psa-adv > summary { display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; font: 600 12px/16px var(--psa-font); letter-spacing: .3px; color: var(--psa-mute); }
+.psa-adv > summary:hover, .psa-adv[open] > summary { color: var(--psa-ink); }
+.psa-adv-body { border-top: 1px solid var(--psa-line); padding: 12px 0 14px; display: flex; flex-direction: column; gap: 10px; }
+.psa-adv-body > .psa-note { font-size: 12px; line-height: 18px; }
+.psa-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.psa-chip { min-height: 32px; border-radius: var(--psa-pill); border: 1px solid var(--psa-line); background: var(--psa-s2); color: var(--psa-ink); padding: 4px 12px; margin: 0;
+  font: 700 12px/16px var(--psa-font); cursor: pointer; }
+.psa-chip:hover { border-color: var(--psa-outline); }
+.psa-chip.danger { color: var(--psa-bad); }
+.psa-chip.danger:hover { border-color: currentColor; }
+.psa-dev { display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--psa-line); padding-top: 10px; }
+.psa-dev > .psa-note { font-size: 12px; line-height: 18px; }
+.psa-panel #agent-app .ns-settings { border-top: 0; }
+.psa-panel #agent-app .ns-header { border-bottom: 0; padding: 0; gap: 8px; flex-wrap: wrap; }
+.psa-panel #agent-app[data-dev="true"] [data-ns-slot="agents"] { margin-top: 12px; }
+.psa-panel #agent-app [data-ns-slot="agents"] .ns-dev { max-height: none; }
+/* The settings panel (connect-llm-provider) takes the panel's colours and type. */
+.psa-panel #agent-app connect-llm-provider {
+  --llm-bg: var(--psa-bg); --llm-surface: var(--psa-s1); --llm-surface-2: var(--psa-s2);
+  --llm-ink: var(--psa-ink); --llm-muted: var(--psa-mute); --llm-line: var(--psa-line); --llm-line-strong: var(--psa-outline);
+  --llm-accent: var(--psa-accent); --llm-accent-hover: var(--psa-accent);
+  --llm-ok: var(--psa-ok); --llm-warn: var(--psa-warn); --llm-bad: var(--psa-bad);
+  --llm-font: var(--psa-font); --llm-font-display: var(--psa-font-display); --llm-font-mono: var(--psa-font-mono);
+}
+/* The two ways the settings list after sign-in, for later. */
+.psa-panel #agent-app .ns-soon-list { display: flex; flex-direction: column; gap: 12px; }
+.psa-panel #agent-app .ns-soon { display: flex; flex-direction: column; gap: 6px; padding: 16px; border-radius: 16px; border: 1px solid var(--psa-line);
+  background: color-mix(in srgb, var(--psa-s1) 60%, transparent); opacity: .6; cursor: not-allowed; }
+.psa-panel #agent-app .ns-soon-title { display: flex; justify-content: space-between; gap: 8px; align-items: center; font: 600 19px/1.25 var(--psa-font-display); }
+.psa-panel #agent-app .ns-soon-badge { font: 700 11px/1 var(--psa-font); letter-spacing: .02em; padding: 4px 8px; border-radius: var(--psa-pill); border: 1px solid var(--psa-line);
+  color: var(--psa-mute); white-space: nowrap; }
+.psa-panel #agent-app .ns-soon-desc { font-size: 14px; color: var(--psa-mute); }
+/* "How this answer was made" (provenance.js), closed by default under each reply. */
+.psa-panel #agent-app .ns-provenance { margin-top: .6em; font-size: .86em; opacity: .85; }
+.psa-panel #agent-app .ns-provenance > summary { cursor: pointer; font-weight: 600; }
+.psa-panel #agent-app .ns-provenance ul { margin: .35em 0 0; padding-left: 1.1em; }
+.psa-panel #agent-app .ns-provenance li { margin: .15em 0; }
+
+/* ── the grips: the left edge (arrow keys when focused; double-click resets). ── */
+.psa-grip { position: absolute; left: 0; top: 0; bottom: 0; width: 4px; cursor: ew-resize; z-index: 20; touch-action: none; background: var(--psa-line);
+  display: flex; align-items: center; transition: background var(--psa-fast); }
+.psa-grip-pill { margin-left: -5px; width: 14px; height: 48px; border-radius: var(--psa-pill); border: 1px solid var(--psa-outline); background: var(--psa-s3); color: var(--psa-mute);
+  display: flex; align-items: center; justify-content: center; font: 700 12px/1 var(--psa-font); transition: background var(--psa-fast), border-color var(--psa-fast), color var(--psa-fast); }
+.psa-grip:hover, .psa-grip:focus-visible, .psa-resizing .psa-grip { background: var(--psa-accent); }
+.psa-grip:hover .psa-grip-pill, .psa-grip:focus-visible .psa-grip-pill, .psa-resizing .psa-grip .psa-grip-pill { background: var(--psa-accent); border-color: var(--psa-accent); color: var(--psa-on-accent); }
+.psa-grip:focus-visible { outline: none; }
+.psa-resizing, .psa-resizing * { cursor: ew-resize !important; user-select: none !important; }
+.psa-sheet-resizing, .psa-sheet-resizing * { cursor: ns-resize !important; }
+.psa-sheet-grip { display: none; }
+.psa-panel .only-narrow { display: none; }
+/* Beside the page: the page narrows to make room instead of being covered (wide screens). */
+@media (min-width: 900px) { body.psa-docked { padding-right: var(--psa-room, 0px); } body.psa-docked .psa-panel { box-shadow: none; } }
+/* ── phones: a bottom sheet, dragged up or down on its top edge (35–92%). ── */
+@media (max-width: 720px) {
+  .psa-panel { top: auto; left: 0; width: 100vw; height: var(--psa-h, 65vh); border-left: 0; border-top: 1px solid var(--psa-outline); border-radius: 16px 16px 0 0;
+    box-shadow: 0 -16px 48px rgb(0 0 0 / .35); }
+  .psa-grip, .psa-panel .only-wide, .psa-panel #agent-app .psa-hint { display: none; }
+  .psa-panel .only-narrow { display: inline-flex; }
+  .psa-sheet-grip { display: flex; flex: none; flex-direction: column; align-items: center; gap: 4px; padding: 10px 16px 6px; cursor: ns-resize; touch-action: none; user-select: none; }
+  .psa-sheet-pill { width: 44px; height: 6px; border-radius: var(--psa-pill); background: #5a5a5a; }
+  .psa-sheet-hint { font: 700 12px/16px var(--psa-font); letter-spacing: .6px; color: var(--psa-mute); }
+  .psa-sheet-grip:focus-visible .psa-sheet-pill { background: var(--psa-accent); }
+  .psa-sheet-grip:focus-visible { outline: none; }
+  .psa-head { padding: 0 16px 12px; gap: 10px; }
+  .psa-top { align-items: center; flex-wrap: wrap; }
+  .psa-titles { display: contents; }
+  .psa-head h2 { flex: 1; }
+  .psa-sub { order: 3; flex-basis: 100%; }
+  .psa-statusrow { padding-top: 0; }
+  .psa-panel #agent-app .ns-msgs { padding: 16px; }
+  .psa-starters { flex-direction: column; }
+  .psa-starter { width: 100%; }
+  .psa-panel #agent-app .ns-inputbar { padding: 14px 16px; grid-template-areas: "in send" "new new"; gap: 8px; }
+  .psa-sheet { border-radius: 16px 16px 0 0; }
+  .psa-sheet-head { margin: 0 16px; }
+  .psa-sheet-body { padding: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .psa-state[data-state="busy"] .psa-dot { animation: none; } }
+
+/* ── the confirmation dialog before an irreversible action (added to <body>). ── */
+.psa-review { max-width: 640px; width: 85%; max-height: 85vh; overflow: auto; border: 1px solid var(--psa-outline); border-radius: var(--psa-radius); padding: 24px;
+  font: 16px var(--psa-font); background: var(--psa-s2); color: var(--psa-ink); }
+.psa-review h2 { margin: 0 0 12px; font: 600 1.5em var(--psa-font-display); }
+.psa-review button { margin: 0 8px 0 0; min-height: 44px; padding: 0 16px; border-radius: var(--psa-pill); border: 0; background: var(--psa-accent); color: var(--psa-on-accent);
+  font: 600 14px/18px var(--psa-font); cursor: pointer; }
+.psa-review .psa-decline { background: transparent; color: inherit; border: 1px solid currentColor; }
+.psa-review dl { display: grid; grid-template-columns: fit-content(40%) 1fr; gap: 4px 16px; margin: 12px 0; }
+.psa-review dt { font-weight: 600; }
+.psa-review dd { margin: 0; overflow-wrap: anywhere; }
+.psa-review details { margin: 12px 0; }
+.psa-review pre { white-space: pre-wrap; overflow-wrap: anywhere; font-family: var(--psa-font-mono); }
+@media (max-width: 760px) { .psa-review dl { grid-template-columns: 1fr; gap: 0; } .psa-review dd { margin-bottom: 8px; } }
