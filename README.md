@@ -1,27 +1,50 @@
+<div align="center">
+
 # page-side-agent
 
-**An AI assistant in a panel beside your page.** It reads the page, uses your site's own
-actions as tools, asks before anything that can't be undone, and runs on the visitor's own
-AI account or key. You pay for no model and keep no keys.
+### Give any website its own AI agent. One tag. No backend. No API bill.
 
-It is the "Explore & discuss" panel of [Altera News](https://github.com/alexandre-k/altera-news),
-taken out so any site can have it: a custom element that works in plain HTML and every
-framework, React and Vue components, Angular through the element, and themes for Tailwind
-CSS, Bootstrap, Bulma, Foundation and Pico. You choose its name and every word it shows.
+[![npm](https://img.shields.io/npm/v/page-side-agent)](https://www.npmjs.com/package/page-side-agent)
+[![license](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+[![tests](https://github.com/alexandre-k/page-side-agent/actions/workflows/test.yml/badge.svg)](https://github.com/alexandre-k/page-side-agent/actions/workflows/test.yml)
+![types](https://img.shields.io/badge/types-included-blue)
+![frameworks](https://img.shields.io/badge/React%20%C2%B7%20Vue%20%C2%B7%20Angular%20%C2%B7%20HTML-ready-brightgreen)
 
-- **Beside the page or over it.** On a wide screen the visitor drags its left edge (320 to
-  720 px) and can put it beside the page, which narrows to make room. On a phone it is a
-  bottom sheet dragged up or down. Both are remembered in the browser.
-- **The visitor's own AI.** The ⚙ settings sheet is
-  [connect-llm-provider](https://github.com/alexandre-k/connect-llm-provider): sign in with
-  Otari or OpenRouter, or paste a key. Keys stay in the browser.
-- **Your site's actions as tools.** The assistant is an agent network your site publishes
-  (`agent-manifest.json` and its network file). Reads run at once; actions marked
-  `irreversible` wait for your own confirmation dialog, with the details in plain words.
-- **How each answer was made**, under each reply: which agents worked, what they read, which
-  partner site answered and which model wrote it.
+</div>
 
-## Two lines, and you're done
+A chat panel slides in beside your page. It **reads what's on screen**, **calls your site's
+own functions as tools**, asks before anything it can't undo, and **runs on your visitor's
+own AI** (Otari, OpenRouter, or a key they paste). You ship static files. Your visitors bring
+the model.
+
+```html
+<button id="ask">Ask</button>
+<page-side-agent name="Ask about my work" opener="#ask" agent-base="/agent/"></page-side-agent>
+```
+
+That's the whole integration. It's the assistant that runs on [Altera News](https://github.com/alexandre-k/altera-news),
+a live news site, packaged for yours.
+
+## Why you'll like it
+
+- 🧠 **An agent, not a chatbot.** Your page's actions (search, fill a form, book, send) become
+  tools the model calls on its own. Read-only ones run instantly; ones you mark
+  `irreversible` stop at a confirmation dialog **you** write, with the exact details shown.
+- 💸 **$0 inference.** Visitors sign in with their own AI account through
+  [connect-llm-provider](https://github.com/alexandre-k/connect-llm-provider), approve a key
+  with a spending limit, and come straight back. Keys never leave their browser.
+- 🧩 **Drops into your stack.** A standard custom element, so it works everywhere, plus real
+  `<PageSideAgent>` components for **React** and **Vue**, and first-class use in **Angular**.
+- 🎨 **Looks like your site, not ours.** Themes for **Tailwind CSS, Bootstrap, Bulma,
+  Foundation and Pico** pick up your colours and dark mode. Or set ~20 `--psa-*` variables.
+- 🏷️ **Your name on it.** Call it "Alexandre's concierge" or "Ask Altera". Every word is a
+  label you can change or translate, and you can even register it under your own tag.
+- 📐 **Feels native everywhere.** Resizable side panel, "beside the page" mode that reflows
+  your layout, a draggable bottom sheet on phones, keyboard and screen-reader friendly.
+- 🔍 **Shows its work.** Under each answer, "How this answer was made" lists the agents, what
+  they read, which partner sites answered and which model wrote it.
+
+## 30-second start
 
 ```html
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/page-side-agent@0.1/src/panel.css">
@@ -31,16 +54,27 @@ CSS, Bootstrap, Bulma, Foundation and Pico. You choose its name and every word i
 <script type="module" src="https://cdn.jsdelivr.net/npm/page-side-agent@0.1/src/define.js"></script>
 
 <button id="ask">Ask</button>
-<page-side-agent name="Ask about my work" opener="#ask" agent-base="/agent/"></page-side-agent>
+<page-side-agent name="Ask about my work" opener="#ask" agent-base="/agent/"
+  welcome="Ask me about my projects, or leave me a note."></page-side-agent>
 ```
 
-`agent-base` is the folder that holds your `agent-manifest.json` (the page's own folder when
-left out). [examples/site/](examples/site/) is a small one to start from, and the
-[agentify-website](https://github.com/alexandre-k/agentic-web) skill builds one for a whole
-site. The import map is only for pages with no build step: a bundler finds
-`connect-llm-provider` by itself.
+`agent-base` is the folder with your `agent-manifest.json`: the agent network that says what
+your assistant knows and which of your functions it may call. Copy
+[examples/site/](examples/site/) (three small files: one agent, two actions) and edit it, or let the
+[agentify-website](https://github.com/alexandre-k/agentic-web) skill build one for your whole
+site. The import map is only for pages without a bundler.
 
-The CDN addresses work once 0.1.0 is on npm.
+> The CDN addresses work once 0.1.0 is on npm.
+
+## How it compares
+
+| | page-side-agent | Chat UI kits (deep-chat, CopilotKit's sidebar) | [byok-ai](https://www.npmjs.com/package/@kevinwang15/byok-ai) | [page-agent](https://www.npmjs.com/package/page-agent) |
+|---|---|---|---|---|
+| Whose AI | ✅ the visitor's: sign-in or key | you connect an API | ✅ the visitor's key | you configure the model |
+| Your site's functions | ✅ as tools, with your own confirmation dialogs | you wire tools yourself | ✅ page and MCP tools | drives the page's buttons and forms |
+| Works in | HTML, React, Vue, Angular | depends on the kit | React | any page, one script |
+| Themes for Tailwind, Bootstrap, Bulma, Foundation, Pico | ✅ | — | — (unstyled) | — |
+| Agent networks and partner sites | ✅ | — | — | — |
 
 ## Install
 
