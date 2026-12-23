@@ -218,6 +218,8 @@ bun test
 The tests run in happy-dom: the panel, the element, the React and Vue components, the
 confirmation dialog, provenance, the themes, and a whole boot of the runtime on the demo site
 with its mock model. [docs/publishing.md](docs/publishing.md) says how a release reaches npm.
+[docs/agent-with-curl.md](docs/agent-with-curl.md) replays one conversation by hand with curl:
+the model on your own `llama-server`, the page's actions, and a partner over MCP.
 
 ## License
 
