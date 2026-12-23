@@ -52,6 +52,16 @@ test("boots the runtime in the panel and shows the greeting and starters", async
   expect(document.getElementById("ns-input").value).toBe("Prefilled question");
   expect(document.querySelector("#psa-heading").textContent).toBe("Ask the guesthouse");
   // The settings panel is connect-llm-provider, from npm.
-  expect(document.querySelector("connect-llm-provider")).not.toBeNull();
+  const panel = document.querySelector("connect-llm-provider");
+  expect(panel).not.toBeNull();
+  // "Use my own model" adds the paste-a-key services to its list, and shows the own-server form.
+  const ids = () => panel.providers.map((p) => p.id);
+  expect(ids()).not.toContain("anthropic");
+  expect(document.getElementById("ns-own-body").hidden).toBe(true);
+  document.getElementById("ns-own-toggle").click();
+  expect(ids()).toEqual(expect.arrayContaining(["anthropic", "xai", "openai"]));
+  expect(document.getElementById("ns-own-body").hidden).toBe(false);
+  document.getElementById("ns-own-toggle").click();
+  expect(ids()).not.toContain("anthropic");
   api.destroy();
 });

@@ -31,7 +31,12 @@ import { InUseLine } from "./in-use-line.js";
 import { EnterKey } from "./enter-key.js";
 import { isPublisherFundedRouter } from "./engine.js";
 import { trustedHtml } from "./trusted-types.js";
-import { defineConnectLlmProvider, otari, openrouter, packetwraithPay } from "connect-llm-provider";
+import { mayGoWithoutKey } from "./llm.js";
+import {
+  defineConnectLlmProvider, otari, openrouter, packetwraithPay,
+  keyProvider, anthropic, xai, openai, gemini, deepseek, fireworks, cerebras,
+  checkAddress, testConnection,
+} from "connect-llm-provider";
 
 export const AI_MODEL_SETTINGS_LABEL = "Assistant settings";
 /** The last successful endpoint test in this tab, shown again after the reload that applies it. */
@@ -349,7 +354,15 @@ fieldset.ns-w-row{min-width:0;margin:0;padding:0;border:0}
 .ns-choice-desc{color:var(--ns-muted,#666)}
 .ns-badge{font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px;border:1px solid currentColor}
 .ns-choice-note{border-top:1px solid var(--ns-border,#ddd);padding-top:8px;font-weight:600}
-.ns-choice-note[hidden],.ns-own-form[hidden],.ns-in-use[hidden]{display:none}
+.ns-choice-note[hidden],.ns-own-form[hidden],.ns-in-use[hidden],.ns-own-body[hidden],.ns-own-error[hidden]{display:none}
+.ns-own{display:flex;flex-direction:column;gap:8px;margin-top:12px;padding:14px;border:1px solid var(--ns-border,#ddd);border-radius:12px}
+.ns-own-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ns-own-title{font-weight:700}
+.ns-own-desc,.ns-own-note,.ns-own-opt{color:var(--ns-muted,#666)}
+.ns-own-body,.ns-own-server{display:flex;flex-direction:column;gap:10px}
+.ns-own-body{border-top:1px solid var(--ns-border,#ddd);padding-top:10px}
+.ns-own-field{display:flex;flex-direction:column;gap:4px}
+.ns-own-error{color:var(--ns-danger,#b3412b)}
 .ns-own-form{border-top:1px solid var(--ns-border,#ddd);padding-top:10px;display:flex;flex-direction:column;gap:10px}
 .ns-field{display:flex;flex-direction:column;gap:4px}
 .ns-field-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -405,10 +418,13 @@ export function mountApp(root, { engine, trace, manifest, connect = null, wallet
 
   const net = engine.top?.network;
   const title = manifest?.networks?.[0]?.description || net?.name || "Agent network";
-  const needsByok = !engine.mockLLM && !engine.publisherFundedLLM && (!engine.byokKey || engine.byokKey === "demo");
+  // A key is needed, except for a model server on this computer, which may take none.
+  const hasUsableSetup = () => !!(engine.byokKey && engine.byokKey !== "demo")
+    || (!engine.byokKey && !!engine.routerOverride && mayGoWithoutKey(engine.routerOverride));
+  const needsByok = !engine.mockLLM && !engine.publisherFundedLLM && !hasUsableSetup();
   // The settings panel (connect-llm-provider) offers sign-in with an AI account where the page
   // allows it (https or localhost, in its own tab), and the visitor's own model always.
-  const setupMessage = `To start, choose your AI. In ⚙ ${AI_MODEL_SETTINGS_LABEL}, sign in with an AI account such as Otari or OpenRouter, with nothing to copy. Your key is saved in this browser.`;
+  const setupMessage = `To start, choose your AI. In ⚙ ${AI_MODEL_SETTINGS_LABEL}, sign in with an AI account such as Otari or OpenRouter, paste an API key, or use your own server. Your key is saved in this browser.`;
   const chatSlot = root.querySelector('[data-ns-slot="chat"]');
   const agentsSlot = root.querySelector('[data-ns-slot="agents"]');
   const activitySlot = root.querySelector('[data-ns-slot="activity"]');
@@ -421,8 +437,9 @@ export function mountApp(root, { engine, trace, manifest, connect = null, wallet
   const siteRoute = manifest?.llm_router?.publisher_funded === true && manifest?.llm_router?.mock !== true;
   const brandName = String(manifest?.brand || net?.name || "this site").replace(/^[^\p{L}\p{N}]+/u, "").trim() || "this site";
   const ownActive = !siteRoute || !engine.publisherFundedLLM;
-  // The panel (connect-llm-provider) is OAuth sign-in only. The site's other two ways, its own
-  // model and the visitor's own server, sit above and below it as coming later.
+  // The panel (connect-llm-provider) signs in over OAuth. Below its cards, "Use my own model"
+  // adds the paste-a-key providers (Anthropic, xAI and others) to its list, and a form for the
+  // visitor's own OpenAI-compatible server. The site's own model sits above, as coming later.
   const settingsBodyHtml = `
     <div class="ns-settings-body ns-ai-choice">
       <connect-llm-provider id="ns-byok" tabindex="-1" site-name="${escapeHtml(brandName)}">
@@ -430,9 +447,30 @@ export function mountApp(root, { engine, trace, manifest, connect = null, wallet
           <span class="ns-soon-title"><span id="ns-site-name">Built-in ${escapeHtml(brandName)} helper</span> <span class="ns-soon-badge" id="ns-site-soon">Coming soon</span></span>
           <span class="ns-soon-desc" id="ns-site-desc">Works right away. This site pays for it.</span>
         </div>
-        <div slot="after-account" class="ns-soon" aria-disabled="true">
-          <span class="ns-soon-title"><span id="ns-own-name">Use my own model</span> <span class="ns-soon-badge" id="ns-own-soon">Coming soon</span></span>
-          <span class="ns-soon-desc" id="ns-own-desc">Your own server, a local model, or any OpenAI-compatible service.</span>
+        <div slot="after-account" class="ns-own" id="ns-own">
+          <div class="ns-own-head">
+            <span class="ns-own-title" id="ns-own-name">Use my own model</span>
+            <button type="button" class="ns-own-toggle" id="ns-own-toggle" aria-expanded="false" aria-controls="ns-own-body">Show</button>
+          </div>
+          <span class="ns-own-desc" id="ns-own-desc">Paste an API key from Anthropic (Claude Console), xAI (Grok), OpenAI and others, or use your own server, a local model, or any OpenAI-compatible service.</span>
+          <div class="ns-own-body" id="ns-own-body" hidden>
+            <p class="ns-own-note">The services that take a pasted key are now in the list above. Each card links to the page where you make a key.</p>
+            <form class="ns-own-server" id="ns-own-server" novalidate>
+              <span class="ns-own-sub">Your own server</span>
+              <label class="ns-own-field"><span class="ns-own-label">Address</span>
+                <input id="ns-own-url" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="http://localhost:11434/v1" />
+              </label>
+              <label class="ns-own-field"><span class="ns-own-label">API key <span class="ns-own-opt">(not needed for a server on this computer)</span></span>
+                <input id="ns-own-key" type="password" autocomplete="off" spellcheck="false" />
+              </label>
+              <label class="ns-own-field"><span class="ns-own-label">Model <span class="ns-own-opt">(optional: the first one the server lists)</span></span>
+                <input id="ns-own-model" type="text" autocomplete="off" spellcheck="false" />
+              </label>
+              <p class="ns-own-note">Works with Ollama, LM Studio, vLLM, LiteLLM or any service that speaks the OpenAI API. The server must accept requests from this page.</p>
+              <p class="ns-own-error" id="ns-own-error" role="alert" hidden></p>
+              <button type="submit" class="ns-own-connect" id="ns-own-connect">Connect</button>
+            </form>
+          </div>
         </div>
       </connect-llm-provider>
       <div id="ns-profile-hint" class="ns-hint" role="status" hidden></div>
@@ -1323,7 +1361,113 @@ export function mountApp(root, { engine, trace, manifest, connect = null, wallet
   };
   const byokProviders = [otari(), openrouter()];
   if (wallet?.app) byokProviders.push(packetwraithPay(wallet));
+  // "Use my own model": the services that take a pasted key, and the visitor's own server.
+  const keyTiles = [anthropic(), xai(), openai(), gemini(), deepseek(), fireworks(), cerebras()];
+  const OWN_PREFIX = "own-";
+  const ownIdFor = (router) => {
+    let h = 5381;
+    for (const c of router) h = ((h * 33) ^ c.charCodeAt(0)) >>> 0;
+    return OWN_PREFIX + h.toString(36);
+  };
+  const ownProviderFor = (router, model = "") => keyProvider({
+    id: ownIdFor(router), name: "My own model", by: new URL(router).host, fact: "Your own server",
+    router, model, keyUrl: router, manageUrl: "", browser: true,
+  });
+  const ownEl = root.querySelector("#ns-own");
+  const ownToggle = root.querySelector("#ns-own-toggle");
+  const ownBody = root.querySelector("#ns-own-body");
+  const ownForm = root.querySelector("#ns-own-server");
+  const ownError = root.querySelector("#ns-own-error");
+  let ownOpen = false;
+  // The tiles follow the setup in use: an own server's tile shows while it is in use, so the
+  // visitor can pick its model, test it or stop using it. Saved ones are under "Saved".
+  const syncProviders = () => {
+    // The saved setup this tab uses, as the panel finds it (its own copy has no provider).
+    const a = byokEl.store?.active?.();
+    const active = a ? byokEl.store.load().profiles.find((p) => p.router === a.router && p.key === a.key && p.model === a.model) || null : null;
+    const pid = String(active?.provider || "");
+    const list = [...byokProviders];
+    // Closed, the list still keeps the tile of the key in use, with its model and test.
+    if (ownOpen) list.push(...keyTiles);
+    else list.push(...keyTiles.filter((p) => p.id === pid));
+    if (pid.startsWith(OWN_PREFIX) && active?.router) {
+      try { list.push(ownProviderFor(active.router, active.model)); } catch {}
+    }
+    const ids = (arr) => arr.map((p) => p.id).join(",");
+    if (ids(list) !== ids(byokEl.providers || [])) byokEl.providers = list;
+    ownToggle.textContent = ownOpen ? "Hide" : "Show";
+    ownToggle.setAttribute("aria-expanded", String(ownOpen));
+    ownBody.hidden = !ownOpen;
+    ownEl.classList.toggle("open", ownOpen);
+  };
   byokEl.providers = byokProviders;
+  {
+    // Open at first when the setup in use is a pasted key or an own server.
+    const a = byokEl.store?.active?.();
+    const pid = String((a && byokEl.store.load().profiles.find((p) => p.router === a.router && p.key === a.key)?.provider) || "");
+    ownOpen = keyTiles.some((p) => p.id === pid) || pid.startsWith(OWN_PREFIX);
+  }
+  syncProviders();
+  ownToggle.addEventListener("click", () => {
+    ownOpen = !ownOpen;
+    syncProviders();
+    if (ownOpen) byokEl.shadowRoot?.querySelector(`[data-provider="${keyTiles[0].id}"]`)?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  });
+  const ownSay = (text = "") => { ownError.textContent = text; ownError.hidden = !text; };
+  ownForm.addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    ownSay("");
+    const key = root.querySelector("#ns-own-key").value.trim();
+    const typedModel = root.querySelector("#ns-own-model").value.trim();
+    const addr = checkAddress(root.querySelector("#ns-own-url").value, { key });
+    if (!addr.ok) {
+      ownSay({
+        empty: "Type the server's address, such as http://localhost:11434/v1.",
+        invalid: "That address isn't a web address. It looks like http://localhost:11434/v1.",
+        scheme: "The address has to start with http:// or https://.",
+        mixed: "This page is secure, so it can only reach your server over https://, or on this computer (localhost).",
+        "key-in-url": "Put the key in the API key field, not in the address.",
+      }[addr.reason] || "That address can't be used.");
+      return;
+    }
+    const router = addr.url;
+    if (isPublisherFundedRouter(manifest, router)) { ownSay("That is this site's own model route, which takes no key."); return; }
+    if (!key && !mayGoWithoutKey(router)) { ownSay("This server is not on this computer, so it needs an API key."); return; }
+    const button = root.querySelector("#ns-own-connect");
+    button.disabled = true;
+    button.textContent = "Checking…";
+    try {
+      const r = await testConnection(router, key);
+      if (!r.ok) {
+        ownSay(r.reason === "refused"
+          ? "The server refused the key. Check it and try again."
+          : r.reason === "http"
+            ? `The server answered with an error (HTTP ${r.status}). Check the address, which usually ends in /v1.`
+            : "The server didn't answer. Check that it is running and that it accepts requests from this page (for Ollama, set OLLAMA_ORIGINS).");
+        return;
+      }
+      const model = typedModel || r.models[0] || "";
+      if (!model) { ownSay("The server lists no models. Type the model's name."); return; }
+      const provider = ownProviderFor(router, model);
+      const profile = byokEl.store.upsert({ name: provider.name, provider: provider.id, key, router, model }, { select: true });
+      if (!profile) { ownSay("This setup couldn't be saved in this browser."); return; }
+      byokEl.store.applyToTab(profile);
+      root.querySelector("#ns-own-key").value = "";
+      syncProviders();
+      byokEl.showResult({ providerId: provider.id, status: "connected", profile, models: r.models });
+    } finally {
+      button.disabled = false;
+      button.textContent = "Connect";
+    }
+  });
+  // Side by side once the settings are wide enough for two cards.
+  const fitLayout = () => {
+    const w = byokEl.parentElement?.getBoundingClientRect().width || 0;
+    if (w >= 560) byokEl.setAttribute("layout", "horizontal");
+    else byokEl.removeAttribute("layout");
+  };
+  if (typeof ResizeObserver === "function" && byokEl.parentElement) new ResizeObserver(fitLayout).observe(byokEl.parentElement);
+  fitLayout();
   // Without a visitor-chosen model, each agent sends its declared model, then the
   // network's, or else the mock placeholder. Check the same model the runner sends.
   let everyAgentHasModel = true;
@@ -1354,16 +1498,19 @@ export function mountApp(root, { engine, trace, manifest, connect = null, wallet
     const qs = p.toString();
     try { history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "") + location.hash); } catch {}
     applyTabSetup();
+    syncProviders();
   });
-  byokEl.addEventListener("llm-remove", (ev) => { if (ev.detail?.wasActive) applyTabSetup(); });
+  byokEl.addEventListener("llm-remove", (ev) => { if (ev.detail?.wasActive) applyTabSetup(); syncProviders(); });
+  byokEl.addEventListener("llm-disconnect", () => syncProviders());
   // A sign-in finished: back to the chat, which says so. One that did not finish keeps the
   // panel open, where it shows why.
   byokEl.addEventListener("llm-signin", (ev) => {
     if (ev.detail?.status !== "connected") return;
-    const p = byokProviders.find((x) => x.id === ev.detail.providerId);
+    const p = (byokEl.providers || byokProviders).find((x) => x.id === ev.detail.providerId);
     const setup = loadTabByokSetup(getSelectedByokProfile());
     const model = setup.model ? ` with ${setup.model}` : "";
-    addBubble(msgs, "bot", `✅ Connected to ${p?.name || ev.detail.providerId}${model}. Your key is saved in this browser for this site. Ask your question below.`);
+    const saved = setup.key ? "Your key is saved in this browser for this site." : "This setup is saved in this browser for this site.";
+    addBubble(msgs, "bot", `✅ Connected to ${p?.name || ev.detail.providerId}${model}. ${saved} Ask your question below.`);
     root.dispatchEvent(new CustomEvent("ns-close-settings", { bubbles: true }));
     const d = root.querySelector(".ns-settings");
     if (d && !settingsSlot) d.open = false;
@@ -1387,10 +1534,10 @@ export function mountApp(root, { engine, trace, manifest, connect = null, wallet
     // The model check must not send a visitor's key to the router this site pays for.
     if (key && isPublisherFundedRouter(manifest, router)) return null;
     try {
-      const response = await fetch(`${router.replace(/\/$/, "")}/models`, {
-        cache: "no-store",
-        headers: key ? { Authorization: `Bearer ${key}` } : {},
-      });
+      const headers = key ? { Authorization: `Bearer ${key}` } : {};
+      // Anthropic answers a web page only with this header (see llm.js).
+      if (/^https:\/\/api\.anthropic\.com\//.test(router)) headers["anthropic-dangerous-direct-browser-access"] = "true";
+      const response = await fetch(`${router.replace(/\/$/, "")}/models`, { cache: "no-store", headers });
       if (!response.ok) return null;
       const body = await response.json();
       return (Array.isArray(body?.data) ? body.data : []).map((item) => normalizeModelName(item?.id)).filter(Boolean);
@@ -1403,7 +1550,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null, wallet
   // model the router publishes. Otherwise the panel opens with the reason.
   validateConfiguredModel = async () => {
     if (engine.mockLLM || engine.publisherFundedLLM) return true;
-    if (!engine.byokKey || engine.byokKey === "demo") {
+    if (!hasUsableSetup()) {
       setProfileHint(setupMessage, "warn");
       openSettings();
       byokEl.focus();

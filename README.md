@@ -32,7 +32,9 @@ a live news site, packaged for yours.
   `irreversible` stop at a confirmation dialog **you** write, with the exact details shown.
 - 💸 **$0 inference.** Visitors sign in with their own AI account through
   [connect-llm-provider](https://github.com/alexandre-k/connect-llm-provider), approve a key
-  with a spending limit, and come straight back. Keys never leave their browser.
+  with a spending limit, and come straight back. Or, under "Use my own model", they paste an
+  API key (Anthropic, xAI, OpenAI and others) or point to their own OpenAI-compatible server,
+  such as Ollama on their computer. Keys never leave their browser.
 - 🧩 **Drops into your stack.** A standard custom element, so it works everywhere, plus real
   `<PageSideAgent>` components for **React** and **Vue**, and first-class use in **Angular**.
 - 🎨 **Looks like your site, not ours.** Themes for **Tailwind CSS, Bootstrap, Bulma,
