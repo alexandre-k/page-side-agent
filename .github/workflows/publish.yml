@@ -42,7 +42,7 @@ jobs:
         run: |
           name=$(node -p "require('./package.json').name")
           version=$(node -p "require('./package.json').version")
-          if [ "$EVENT" = "release" ] && [ "$TAG" != "v$version" ]; then
+          if [ "$EVENT" = "release" ] && [ "$TAG" != "$version" ]; then
             echo "::error::The release tag is $TAG but package.json says $version. Tag the release v$version."
             exit 1
           fi
