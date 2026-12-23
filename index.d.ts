@@ -103,6 +103,11 @@ export interface SidePanelOptions extends PanelOptions {
    * another site's agent network (`network`), and when to use it (`use`).
    */
   partners?: Array<{ name: string; mcp?: string; network?: string; use?: string }>;
+  /**
+   * Whether visitors may add partner sites of their own in the settings (true). Each one
+   * still needs the visitor's OK before every contact.
+   */
+  visitorPartners?: boolean;
   sandboxWorkerUrl?: string;
   /** Each turn's record: question, steps, reply or error, seconds. Never the key. */
   onTurn?: (detail: Record<string, unknown>) => void;
@@ -172,6 +177,7 @@ export class PageSideAgentElement extends HTMLElement {
   guard?: SidePanelOptions["guard"];
   wallet?: SidePanelOptions["wallet"];
   partners?: SidePanelOptions["partners"];
+  visitorPartners?: SidePanelOptions["visitorPartners"];
   provenance?: SidePanelOptions["provenance"];
   onTurn?: SidePanelOptions["onTurn"];
   onExport?: SidePanelOptions["onExport"];

@@ -193,6 +193,10 @@ el.partners = [
 
 The same list fits in the element's `partners` attribute, as JSON. A partner joins the front
 agent with its `use` line, its origin is allowed, and the consent card asks "Contact
-DeepWiki on your behalf?" with what will be sent. "Agents working for you", under Advanced
-& developer tools, lists DeepWiki beside the site's own assistant and lights it up while it
+DeepWiki on your behalf?" with what will be sent. "How your assistant works", in the settings, lists DeepWiki beside the site's own assistant and lights it up while it
 works. For another site's agent network, give `network` with its address instead of `mcp`.
+
+In the same settings, under **Partner sites**, a visitor can turn DeepWiki off or add a
+partner site of their own: a name, a one-line role and the address of its MCP server. The
+change applies from the next question, with no reload. Set `visitorPartners: false` (or the
+`no-visitor-partners` attribute) to leave the adding out.

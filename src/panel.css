@@ -517,6 +517,30 @@
 .psa-sheet-body > .psa-privacy { font-size: 13px; line-height: 18px; color: var(--psa-mute); }
 .psa-card { border: 1px solid var(--psa-line); background: var(--psa-s1); border-radius: 12px; padding: 14px 16px; }
 
+/* ── Preferences and partner sites ── */
+.psa-prefs, .psa-partners { display: flex; flex-direction: column; gap: 12px; }
+.psa-pref-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px; flex-wrap: wrap; }
+.psa-pref-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.psa-pref-row > .psa-pref-text { flex: 1 1 180px; }
+.psa-pref-label { font: 500 14px/20px var(--psa-font); color: var(--psa-ink); }
+.psa-seg { display: inline-flex; gap: 6px; flex: none; }
+.psa-plist { display: flex; flex-direction: column; gap: 8px; }
+.psa-plist:empty { display: none; }
+.psa-pitem { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: var(--psa-radius); border: 1px solid var(--psa-line); background: var(--psa-bg); }
+.psa-pitem .psa-pref-text { flex: 1 1 auto; }
+.psa-pitem .psa-note { overflow-wrap: anywhere; }
+.psa-pfrom { font: 400 12px/16px var(--psa-font); color: var(--psa-mute); }
+.psa-premove { min-height: 36px; padding: 0 8px; border: 0; background: transparent; color: var(--psa-bad); font: 500 13px/18px var(--psa-font);
+  text-decoration: underline; text-underline-offset: 3px; cursor: pointer; flex: none; }
+.psa-addpartner > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font: 500 14px/20px var(--psa-font); color: var(--psa-accent); }
+.psa-addform { display: flex; flex-direction: column; gap: 12px; margin: 4px 0 0; }
+.psa-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.psa-input { width: 100%; box-sizing: border-box; }
+.psa-input[aria-invalid="true"] { border-color: var(--psa-bad); }
+.psa-formmsg:empty { display: none; }
+.psa-formmsg[data-state="bad"] { color: var(--psa-bad); }
+.psa-addform > .psa-primary-btn { align-self: flex-end; }
+
 /* ── "How your assistant works" section ── */
 .psa-works {
   display: flex; flex-direction: column; gap: 16px; margin: 4px -24px -28px; padding: 20px 24px 28px;

@@ -60,26 +60,61 @@ export function normalizePartners(list) {
  * :param frontName: The front agent's name.
  */
 export function applyPartners(config, manifest, partners, frontName) {
-  if (!partners?.length) return;
+  const added = [];
+  if (!partners?.length) return added;
   const front = (config.tools || []).find((t) => t?.name === frontName);
-  if (!front) return;
+  if (!front) return added;
   front.tools = Array.isArray(front.tools) ? front.tools : [];
   config.link_labels = { ...(config.link_labels || {}) };
   config.link_roles = { ...(config.link_roles || {}) };
   const allowed = new Set(manifest.allowed_peers || []);
-  const lines = [];
   for (const p of partners) {
-    // An object ref is always an MCP server; a URL string is another site's network.
-    const ref = p.kind === "mcp" ? { url: p.url } : p.url;
-    const already = front.tools.some((t) => (typeof t === "string" ? t : t?.url)?.replace(/\/+$/, "") === p.url);
-    if (!already) front.tools.push(ref);
+    const already = front.tools.some((t) => refUrl(t) === p.url);
+    if (!already) { front.tools.push(partnerRef(p)); added.push(p.url); }
     config.link_labels[p.url] = p.name;
     if (p.use) config.link_roles[p.url] = p.use;
     allowed.add(p.origin);
-    lines.push(`- ${p.name}${p.use ? `: ${p.use}` : ""}.`);
   }
   manifest.allowed_peers = [...allowed];
-  front.instructions = `${front.instructions || ""}\n\nPartners you may ask (the visitor approves each contact first):\n${lines.join("\n")}\n`;
+  return added;
+}
+
+/** The tool reference for a partner: an object is an MCP server, a URL another site's network. */
+export function partnerRef(p) {
+  return p.kind === "mcp" ? { url: p.url } : p.url;
+}
+
+/** A tool reference's address, without a trailing slash, or "" for a local tool. */
+export function refUrl(ref) {
+  const raw = typeof ref === "string" ? ref : ref?.url;
+  return /^https?:/i.test(raw || "") ? String(raw).replace(/\/+$/, "") : "";
+}
+
+/**
+ * The line the front agent reads each turn on the partners it may ask now.
+ *
+ * :param partners: normalizePartners(...).partners, the ones that are on.
+ * :return: Text for the front agent's instructions, or "".
+ */
+export function partnerNote(partners) {
+  if (!partners?.length) return "";
+  const lines = partners.map((p) => `- ${p.name}${p.use ? `: ${p.use}` : ""}.`);
+  return `Partners you may ask (the visitor approves each contact first):\n${lines.join("\n")}`;
+}
+
+/**
+ * The visitor's own preferences, as lines for the front agent.
+ *
+ * :param prefs: {length: "concise" | "detailed" | "", links: true | false | undefined}.
+ * :return: Text, or "" when the visitor chose nothing.
+ */
+export function preferenceNote(prefs = {}) {
+  const lines = [];
+  if (prefs.length === "concise") lines.push("Keep answers short: a few sentences, the answer first.");
+  else if (prefs.length === "detailed") lines.push("Give detailed answers, with the steps and the reasons.");
+  if (prefs.links === true) lines.push("Under each answer, list links to the pages of this site that it rests on.");
+  else if (prefs.links === false) lines.push("Do not list links to pages under your answers.");
+  return lines.length ? `The visitor's preferences:\n${lines.map((l) => `- ${l}`).join("\n")}` : "";
 }
 
 /** The name a page gave a partner at this address, else "". */

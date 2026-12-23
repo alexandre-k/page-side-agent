@@ -10,6 +10,22 @@ beforeEach(() => {
 });
 
 describe("SidePanel", () => {
+  test("the preferences are kept and announced", () => {
+    const p = new SidePanel({ storageKey: "t" });
+    const heard = [];
+    p.root.addEventListener("psa-prefs", (e) => heard.push(e.detail));
+    expect(p.prefs()).toEqual({ length: "", links: undefined });
+    p.q('[data-psa-length="concise"]').click();
+    p.q('[data-psa="links"]').click();
+    expect(p.prefs()).toEqual({ length: "concise", links: true });
+    expect(JSON.parse(localStorage.getItem("t:prefs"))).toEqual({ length: "concise", links: true });
+    expect(p.q('[data-psa-length="concise"]').getAttribute("aria-pressed")).toBe("true");
+    expect(p.q('[data-psa="links"]').getAttribute("aria-checked")).toBe("true");
+    p.q('[data-psa-length="concise"]').click(); // a second press clears it
+    expect(heard.at(-1)).toEqual({ length: "", links: true });
+    p.destroy();
+  });
+
   test("builds a hidden panel with the runtime's slots", () => {
     const p = new SidePanel();
     expect(p.root.hidden).toBe(true);

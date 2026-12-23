@@ -670,7 +670,8 @@ export async function runAgent(ctx, agentName, userText, parentSpan, chain) {
     : !catalog.length ? ""
     : !agentHasWebsiteTools(ctx, ctx.network, ctx.network.getAgentSpec(agentName)) ? ""
     : "\nWebsite operations are connected as website_* tools. CRUSE forms remain available to collect missing details in one step. Return an ordinary form without submit.actions; its submitted values arrive as CRUSE interaction data on the next turn. Then call the appropriate website tool using those values. A form submission only supplies answers; checkout still requires the tool's browser confirmation. Do not report a missing integration.\n";
-  const context = presentationContext + (presentationContext && ctx.actions ? websiteContext : "");
+  const visitorContext = ctx.isTop && agentName === ctx.frontMan && ctx.visitorNote ? `\n${ctx.visitorNote}\n` : "";
+  const context = presentationContext + (presentationContext && ctx.actions ? websiteContext : "") + visitorContext;
   const network = Object.create(ctx.network);
   network.getAgentSpec = (name) => {
     const spec = ctx.network.getAgentSpec(name);

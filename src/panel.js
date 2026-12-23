@@ -76,6 +76,33 @@ export const LABELS = {
   openHistory: "Open conversation history",
   backToChat: "Back to conversation",
   exportActive: "Export this chat",
+  // Preferences and partner sites
+  preferences: "Preferences",
+  answerLength: "Answer length",
+  answerLengthNote: "How detailed replies should be",
+  concise: "Concise",
+  detailed: "Detailed",
+  pageLinks: "Show page links in answers",
+  pageLinksNote: "Adds links to this site's pages under each reply",
+  partners: "Partner sites",
+  partnersNote: "Sites this assistant may ask when a question needs them. It asks you before each contact.",
+  partnersNone: "No partner sites on",
+  partnersOne: "1 partner site on",
+  partnersMany: "{n} partner sites on",
+  partnersEmpty: "No partner sites yet.",
+  addTitle: "Connect another partner site",
+  partnerName: "Site name",
+  partnerNamePh: "Status Page",
+  partnerUse: "One-line role",
+  partnerUsePh: "Checks whether the service is up",
+  partnerUrl: "Its tool server's address (MCP)",
+  partnerUrlPh: "https://example.com/mcp",
+  addPartner: "Add partner",
+  removePartner: "Remove",
+  partnerAdded: "{name} is added and on.",
+  partnerRemoved: "{name} is removed.",
+  fromSite: "Added by this site",
+  fromYou: "Added by you",
 };
 
 const ICONS = {
@@ -206,6 +233,40 @@ export function buildPanel(doc, labels, extra = []) {
       el(doc, "p", { class: "psa-note psa-dev-why", text: L.devWhy }),
       chips,
       el(doc, "p", { class: "psa-note", "data-psa": "cleared", "aria-live": "polite" })));
+  const field = (name, label, ph, type = "text") => el(doc, "label", { class: "psa-field" },
+    el(doc, "span", { class: "psa-field-label", text: label }),
+    el(doc, "input", { name, type, class: "psa-select psa-input", placeholder: ph, autocomplete: "off", spellcheck: "false" }));
+  const prefs = el(doc, "section", { class: "psa-card psa-prefs", "aria-labelledby": "psa-prefs-h" },
+    el(doc, "h4", { id: "psa-prefs-h", class: "psa-works-title", text: L.preferences }),
+    el(doc, "div", { class: "psa-pref-row" },
+      el(doc, "div", { class: "psa-pref-text" },
+        el(doc, "span", { id: "psa-len-l", class: "psa-pref-label", text: L.answerLength }),
+        el(doc, "span", { class: "psa-note", text: L.answerLengthNote })),
+      el(doc, "div", { class: "psa-seg", role: "group", "aria-labelledby": "psa-len-l" },
+        el(doc, "button", { type: "button", class: "psa-btn", "data-psa-length": "concise", "aria-pressed": "false", text: L.concise }),
+        el(doc, "button", { type: "button", class: "psa-btn", "data-psa-length": "detailed", "aria-pressed": "false", text: L.detailed }))),
+    el(doc, "div", { class: "psa-pref-row" },
+      el(doc, "div", { class: "psa-pref-text" },
+        el(doc, "span", { id: "psa-links-l", class: "psa-pref-label", text: L.pageLinks }),
+        el(doc, "span", { class: "psa-note", text: L.pageLinksNote })),
+      el(doc, "button", { type: "button", role: "switch", "aria-checked": "false", class: "psa-switch", "data-psa": "links", "aria-labelledby": "psa-links-l" },
+        el(doc, "span", { class: "psa-switch-knob", "aria-hidden": "true" }))));
+  const partners = el(doc, "section", { class: "psa-card psa-partners", "aria-labelledby": "psa-partners-h" },
+    el(doc, "div", { class: "psa-pref-text" },
+      el(doc, "h4", { id: "psa-partners-h", class: "psa-works-title", text: L.partners }),
+      el(doc, "span", { class: "psa-note", "data-psa": "partner-count", text: L.partnersNone })),
+    el(doc, "p", { class: "psa-note", text: L.partnersNote }),
+    el(doc, "div", { class: "psa-plist", role: "list", "aria-labelledby": "psa-partners-h", "data-psa": "partner-list" }),
+    el(doc, "p", { class: "psa-note", "data-psa": "partner-empty", text: L.partnersEmpty }),
+    el(doc, "details", { class: "psa-addpartner", "data-psa": "partner-add" },
+      el(doc, "summary", { text: L.addTitle }),
+      el(doc, "form", { class: "psa-addform", "data-psa": "partner-form", novalidate: true },
+        el(doc, "div", { class: "psa-fields" },
+          field("name", L.partnerName, L.partnerNamePh),
+          field("use", L.partnerUse, L.partnerUsePh),
+          field("url", L.partnerUrl, L.partnerUrlPh, "url")),
+        el(doc, "p", { class: "psa-note psa-formmsg", "data-psa": "partner-msg", role: "status" }),
+        el(doc, "button", { type: "submit", class: "psa-btn psa-primary-btn", text: L.addPartner }))));
   const sheet = el(doc, "div", { id: "psa-sheet", class: "psa-sheet", hidden: true, role: "region", "aria-labelledby": "psa-sheet-h" },
     el(doc, "div", { class: "psa-sheet-head" },
       el(doc, "div", { class: "psa-sheet-titles" },
@@ -216,6 +277,8 @@ export function buildPanel(doc, labels, extra = []) {
       el(doc, "div", { "data-ns-slot": "settings", "data-ns-bare": true }),
       ...extra,
       el(doc, "p", { class: "psa-note psa-privacy", text: L.privacy }),
+      prefs,
+      partners,
       works));
 
   // Left column: conversation history sidebar (280px at >= 720px, drawer below).
@@ -536,6 +599,29 @@ export class SidePanel {
     }
   }
 
+  /** The visitor's answer preferences: {length: "concise" | "detailed" | "", links: true | false | undefined}. */
+  prefs() {
+    let saved = {};
+    try { saved = JSON.parse(this.saved("prefs") || "{}") || {}; } catch { saved = {}; }
+    return {
+      length: ["concise", "detailed"].includes(saved.length) ? saved.length : "",
+      links: typeof saved.links === "boolean" ? saved.links : undefined,
+    };
+  }
+
+  /** Change one preference, keep it, show it, and tell the assistant (a "psa-prefs" event). */
+  setPref(name, value) {
+    this.save("prefs", JSON.stringify({ ...this.prefs(), [name]: value }));
+    this.showPrefs();
+    this.root.dispatchEvent(new CustomEvent("psa-prefs", { detail: this.prefs() }));
+  }
+
+  showPrefs() {
+    const prefs = this.prefs();
+    for (const b of this.root.querySelectorAll("[data-psa-length]")) b.setAttribute("aria-pressed", String(b.dataset.psaLength === prefs.length));
+    this.q('[data-psa="links"]')?.setAttribute("aria-checked", String(prefs.links === true));
+  }
+
   showToast(message) {
     const toast = this.q('[data-psa="toast"]');
     if (!toast) return;
@@ -731,6 +817,12 @@ export class SidePanel {
       this.q("#agent-app").dispatchEvent(new CustomEvent("ns-show-instructions"));
     });
     this.q('[data-psa="clear"]').addEventListener("click", () => this.clearChats());
+    // Preferences: a second press on the chosen length clears it.
+    for (const b of this.root.querySelectorAll("[data-psa-length]")) {
+      b.addEventListener("click", () => this.setPref("length", this.prefs().length === b.dataset.psaLength ? "" : b.dataset.psaLength));
+    }
+    this.q('[data-psa="links"]').addEventListener("click", () => this.setPref("links", this.prefs().links !== true));
+    this.showPrefs();
     this.q('[data-psa="change-model"]').addEventListener("click", () => {
       const slot = this.q('[data-ns-slot="settings"]');
       const target = this.q("#ns-byok") || this.q("#ns-provider-mount") || slot;
