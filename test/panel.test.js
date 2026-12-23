@@ -44,16 +44,18 @@ describe("SidePanel", () => {
     p.destroy();
   });
 
-  test("width is kept between 320px and the window less 240px", () => {
-    expect(drawerMax(1280)).toBe(720);
-    expect(drawerMax(700)).toBe(460);
-    expect(drawerMax(400)).toBe(DRAWER_MIN);
+  test("width is kept between 320px and the whole window", () => {
+    expect(drawerMax(1280)).toBe(1280);
+    expect(drawerMax(2560)).toBe(2560);
+    expect(drawerMax(700)).toBe(700);
+    expect(drawerMax(300)).toBe(DRAWER_MIN);
     expect(clamp(5, 10, 20)).toBe(10);
     const p = new SidePanel({ storageKey: "t" });
     p.open();
     p.setWidth(9999);
-    expect(localStorage.getItem("t:w")).toBe("720");
-    expect(p.root.style.getPropertyValue("--psa-w")).toBe("720px");
+    const full = String(Math.max(DRAWER_MIN, window.innerWidth));
+    expect(localStorage.getItem("t:w")).toBe(full);
+    expect(p.root.style.getPropertyValue("--psa-w")).toBe(`${full}px`);
     p.setWidth(10);
     expect(localStorage.getItem("t:w")).toBe("320");
     p.setHeight(200);

@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>How your assistant works</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Alata&family=Instrument+Sans:wght@400;500;600&family=Red+Hat+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      /* Light mode semantic tokens */
+      --surface: #FBF9F7;
+      --surface-card: #FFFFFF;
+      --surface-subtle: #F5F3F1;
+      --surface-hover: #EFEEEB;
+      --surface-active: #E8E8E6;
+      --on-surface: #313331;
+      --on-surface-muted: #5D5F5D;
+      --primary: #57615B;
+      --on-primary: #F0FAF3;
+      --primary-container: #DBE5DE;
+      --on-primary-container: #4B544F;
+      --outline: #D9DAD7;
+      --outline-strong: #B1B2B0;
+
+      /* Status colors (light) */
+      --status-idle: #8F918F;
+      --status-idle-bg: #EFEEEB;
+      --status-working: #B47B2B;
+      --status-working-bg: #FBF3E4;
+      --status-done: #3D7A5A;
+      --status-done-bg: #E6F2EB;
+
+      /* Log surface (light) */
+      --log-bg: #F2F0EF;
+      --log-border: #E2E3E0;
+      --log-text: #313331;
+      --log-muted: #5D5F5D;
+
+      --font-display: 'Alata', sans-serif;
+      --font-body: 'Instrument Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'Red Hat Mono', ui-monospace, SFMono-Regular, monospace;
+
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 8px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --surface: #0E0E0E;
+        --surface-card: #181A19;
+        --surface-subtle: #131413;
+        --surface-hover: #1E201F;
+        --surface-active: #242625;
+        --on-surface: #E5E6E3;
+        --on-surface-muted: #AAABA9;
+        --primary: #BFC9C2;
+        --on-primary: #39423E;
+        --primary-container: #404944;
+        --on-primary-container: #C9D3CC;
+        --outline: #2A2D2B;
+        --outline-strong: #464847;
+
+        --status-idle: #747674;
+        --status-idle-bg: #242625;
+        --status-working: #E5A952;
+        --status-working-bg: #2B2316;
+        --status-done: #68B88E;
+        --status-done-bg: #172820;
+
+        --log-bg: #131413;
+        --log-border: #242625;
+        --log-text: #E5E6E3;
+        --log-muted: #AAABA9;
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --surface: #0E0E0E;
+      --surface-card: #181A19;
+      --surface-subtle: #131413;
+      --surface-hover: #1E201F;
+      --surface-active: #242625;
+      --on-surface: #E5E6E3;
+      --on-surface-muted: #AAABA9;
+      --primary: #BFC9C2;
+      --on-primary: #39423E;
+      --primary-container: #404944;
+      --on-primary-container: #C9D3CC;
+      --outline: #2A2D2B;
+      --outline-strong: #464847;
+
+      --status-idle: #747674;
+      --status-idle-bg: #242625;
+      --status-working: #E5A952;
+      --status-working-bg: #2B2316;
+      --status-done: #68B88E;
+      --status-done-bg: #172820;
+
+      --log-bg: #131413;
+      --log-border: #242625;
+      --log-text: #E5E6E3;
+      --log-muted: #AAABA9;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--surface);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .assistant-section {
+      container-type: inline-size;
+      container-name: drawer-section;
+      width: 100%;
+      max-width: 1400px;
+      min-width: 320px;
+      margin: 0 auto;
+      padding: 20px 16px 24px;
+      background: var(--surface);
+      border-top: 1px solid var(--outline);
+    }
+
+    @container drawer-section (min-width: 640px) {
+      .assistant-section {
+        padding: 24px 24px 28px;
+      }
+    }
+
+    /* Header */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 17px;
+      font-weight: 400;
+      letter-spacing: -0.01em;
+      color: var(--on-surface);
+    }
+
+    .theme-toggle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      margin: -10px -10px -10px 0;
+      padding: 0;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--on-surface-muted);
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .theme-toggle:hover {
+      background: var(--surface-hover);
+      color: var(--on-surface);
+    }
+
+    .theme-toggle:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    /* 1) Model line */
+    .model-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 16px;
+      padding: 4px 14px;
+      min-height: 44px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--outline);
+      border-radius: var(--radius-md);
+      margin-bottom: 20px;
+    }
+
+    .model-summary {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13.5px;
+      color: var(--on-surface-muted);
+      padding: 6px 0;
+    }
+
+    .model-summary strong {
+      font-weight: 500;
+      color: var(--on-surface);
+    }
+
+    .model-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .text-link-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0 10px;
+      margin: -4px -10px -4px 0;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--primary);
+      font-family: var(--font-body);
+      font-size: 13.5px;
+      font-weight: 500;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      text-decoration-color: var(--outline-strong);
+      cursor: pointer;
+      transition: background-color 0.15s ease, text-decoration-color 0.15s ease;
+    }
+
+    .text-link-btn:hover {
+      background: var(--surface-hover);
+      text-decoration-color: var(--primary);
+    }
+
+    .text-link-btn:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    /* Inline model picker */
+    .model-picker {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      padding: 14px;
+      margin-top: -12px;
+      margin-bottom: 20px;
+      background: var(--surface-card);
+      border: 1px solid var(--outline);
+      border-radius: var(--radius-md);
+    }
+
+    .model-picker.is-open {
+      display: flex;
+    }
+
+    .model-picker-label {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--on-surface-muted);
+    }
+
+    .model-options {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    @container drawer-section (min-width: 640px) {
+      .model-options {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .model-option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 44px;
+      padding: 8px 12px;
+      border: 1px solid var(--outline);
+      border-radius: var(--radius-sm);
+      background: var(--surface-subtle);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: 13px;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .model-option:hover {
+      background: var(--surface-hover);
+    }
+
+    .model-option[aria-pressed="true"] {
+      border-color: var(--primary);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-weight: 500;
+    }
+
+    .model-option:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    /* 2) Who helps with your question */
+    .helpers-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .helpers-title {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--on-surface-muted);
+      letter-spacing: 0.01em;
+    }
+
+    .solo-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 0 8px;
+      margin: -10px -8px -10px 0;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--on-surface-muted);
+      font-family: var(--font-body);
+      font-size: 12.5px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .solo-toggle-btn:hover {
+      background: var(--surface-hover);
+      color: var(--on-surface);
+    }
+
+    .solo-toggle-btn:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    /* Cards grid: stacked on narrow, side-by-side when wide */
+    .helpers-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      align-items: start;
+    }
+
+    @container drawer-section (min-width: 640px) {
+      .helpers-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+    }
+
+    @container drawer-section (min-width: 1020px) {
+      .helpers-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .helper-card {
+      background: var(--surface-card);
+      border: 1px solid var(--outline);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .helper-card.is-open {
+      border-color: var(--outline-strong);
+    }
+
+    .helper-trigger {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      min-height: 60px;
+      padding: 10px 12px;
+      border: none;
+      background: transparent;
+      color: inherit;
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .helper-trigger:hover {
+      background: var(--surface-hover);
+    }
+
+    .helper-trigger:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: -2px;
+    }
+
+    .helper-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-subtle);
+      color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .helper-card.is-primary .helper-icon {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .helper-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .helper-name-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .helper-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--on-surface);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .helper-badge {
+      font-size: 11px;
+      font-weight: 500;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      flex-shrink: 0;
+    }
+
+    .helper-role {
+      margin: 1px 0 0;
+      font-size: 13px;
+      color: var(--on-surface-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .helper-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* Live status dot */
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 500;
+    }
+
+    .status-pill[data-status="idle"] {
+      background: var(--status-idle-bg);
+      color: var(--on-surface-muted);
+    }
+
+    .status-pill[data-status="working"] {
+      background: var(--status-working-bg);
+      color: var(--status-working);
+    }
+
+    .status-pill[data-status="done"] {
+      background: var(--status-done-bg);
+      color: var(--status-done);
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: currentColor;
+    }
+
+    .status-pill[data-status="working"] .status-dot {
+      animation: calm-pulse 1.8s ease-in-out infinite;
+    }
+
+    @keyframes calm-pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+
+    .chevron-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      color: var(--on-surface-muted);
+      transition: transform 0.2s ease;
+    }
+
+    .helper-card.is-open .chevron-wrap {
+      transform: rotate(180deg);
+    }
+
+    /* Accordion panel */
+    .helper-details {
+      display: none;
+      padding: 12px 14px 14px;
+      border-top: 1px solid var(--outline);
+      background: var(--surface-subtle);
+      font-size: 13px;
+    }
+
+    .helper-card.is-open .helper-details {
+      display: block;
+    }
+
+    .detail-block + .detail-block {
+      margin-top: 12px;
+    }
+
+    .detail-label {
+      margin: 0 0 4px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--on-surface-muted);
+      text-transform: none;
+    }
+
+    .detail-text {
+      margin: 0;
+      color: var(--on-surface);
+      line-height: 1.5;
+    }
+
+    .session-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .session-list li {
+      position: relative;
+      padding-left: 14px;
+      color: var(--on-surface);
+    }
+
+    .session-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 8px;
+      width: 5px;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--outline-strong);
+    }
+
+    /* Empty partners friendly sentence */
+    .solo-message {
+      display: none;
+      margin: 0;
+      padding: 14px 16px;
+      background: var(--surface-card);
+      border: 1px solid var(--outline);
+      border-radius: var(--radius-md);
+      font-size: 13.5px;
+      color: var(--on-surface-muted);
+      line-height: 1.55;
+    }
+
+    .solo-message.is-visible {
+      display: block;
+    }
+
+    /* 3) Developer view toggle + technical log */
+    .dev-footer {
+      margin-top: 18px;
+      padding-top: 12px;
+      border-top: 1px solid var(--outline);
+    }
+
+    .dev-toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 44px;
+      gap: 12px;
+    }
+
+    .dev-toggle-label {
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--on-surface-muted);
+      cursor: pointer;
+    }
+
+    .switch-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .switch-btn:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+      border-radius: var(--radius-sm);
+    }
+
+    .switch-track {
+      position: relative;
+      width: 40px;
+      height: 22px;
+      border-radius: 999px;
+      background: var(--outline-strong);
+      transition: background-color 0.2s ease;
+    }
+
+    .switch-btn[aria-checked="true"] .switch-track {
+      background: var(--primary);
+    }
+
+    .switch-thumb {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      background: var(--surface-card);
+      transition: transform 0.2s ease;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+    }
+
+    .switch-btn[aria-checked="true"] .switch-thumb {
+      transform: translateX(18px);
+      background: var(--on-primary);
+    }
+
+    .dev-log-panel {
+      display: none;
+      margin-top: 10px;
+      background: var(--log-bg);
+      border: 1px solid var(--log-border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .dev-log-panel.is-open {
+      display: block;
+    }
+
+    .dev-log-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 12px;
+      min-height: 44px;
+      border-bottom: 1px solid var(--log-border);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--log-muted);
+    }
+
+    .copy-log-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 0 10px;
+      margin-right: -8px;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--primary);
+      font-family: var(--font-body);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .copy-log-btn:hover {
+      background: var(--surface-hover);
+    }
+
+    .copy-log-btn:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    .dev-log-entries {
+      margin: 0;
+      padding: 12px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.6;
+      color: var(--log-text);
+      font-variant-numeric: tabular-nums;
+      overflow-x: auto;
+      white-space: pre;
+    }
+  </style>
+</head>
+<body>
+  <section class="assistant-section" aria-labelledby="assistant-works-heading">
+    <div class="section-header">
+      <h2 class="section-title" id="assistant-works-heading">How your assistant works</h2>
+      <button
+        type="button"
+        class="theme-toggle"
+        id="themeToggle"
+        aria-label="Switch color mode"
+        title="Switch light / dark mode"
+      >
+        <svg id="themeIconSun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+        </svg>
+        <svg id="themeIconMoon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none;">
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+        </svg>
+      </button>
+    </div>
+
+    <!-- 1) One line saying which AI answers + Change link -->
+    <div class="model-bar">
+      <div class="model-summary">
+        <span class="model-dot" aria-hidden="true"></span>
+        <span>Answers with <strong id="activeModelLabel">Claude Haiku via Anthropic, your key</strong></span>
+      </div>
+      <button
+        type="button"
+        class="text-link-btn"
+        id="changeModelBtn"
+        aria-expanded="false"
+        aria-controls="modelPicker"
+      >
+        Change
+      </button>
+    </div>
+
+    <div class="model-picker" id="modelPicker" role="region" aria-label="Choose which AI answers">
+      <span class="model-picker-label">Choose which AI answers your questions</span>
+      <div class="model-options">
+        <button type="button" class="model-option" data-model="Claude Haiku via Anthropic, your key" aria-pressed="true">
+          <span>Claude Haiku · your key</span>
+        </button>
+        <button type="button" class="model-option" data-model="Claude Sonnet via Anthropic, your key" aria-pressed="false">
+          <span>Claude Sonnet · your key</span>
+        </button>
+        <button type="button" class="model-option" data-model="Site default · no key needed" aria-pressed="false">
+          <span>Site default · included</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 2) Who helps with your question -->
+    <div class="helpers-header">
+      <h3 class="helpers-title">Who helps with your question</h3>
+      <button type="button" class="solo-toggle-btn" id="soloToggleBtn" aria-pressed="false">
+        Preview without partners
+      </button>
+    </div>
+
+    <div class="helpers-grid" id="helpersGrid">
+      <!-- First: the site's own assistant -->
+      <article class="helper-card is-primary" data-partner="false">
+        <button
+          type="button"
+          class="helper-trigger"
+          aria-expanded="false"
+          aria-controls="details-site"
+        >
+          <span class="helper-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3l1.9 4.5L18.5 9l-4.6 1.5L12 15l-1.9-4.5L5.5 9l4.6-1.5L12 3z"></path>
+              <path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z"></path>
+            </svg>
+          </span>
+          <span class="helper-meta">
+            <span class="helper-name-row">
+              <span class="helper-name">This site’s assistant</span>
+            </span>
+            <p class="helper-role">Reads this site’s pages and guides</p>
+          </span>
+          <span class="helper-right">
+            <span class="status-pill" data-status="done" aria-label="Status: done">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span>Done</span>
+            </span>
+            <span class="chevron-wrap" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m6 9 6 6 6-6"></path>
+              </svg>
+            </span>
+          </span>
+        </button>
+        <div class="helper-details" id="details-site">
+          <div class="detail-block">
+            <p class="detail-label">Instructions</p>
+            <p class="detail-text">Answer clearly using this site’s help pages first. Only reach out to a partner site when a question needs product manuals or account billing details.</p>
+          </div>
+          <div class="detail-block">
+            <p class="detail-label">What it did this session</p>
+            <ul class="session-list">
+              <li>Checked 2 help pages on workspace sharing</li>
+              <li>Asked Docs Hub for the latest export steps</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <!-- Partner 1 -->
+      <article class="helper-card" data-partner="true">
+        <button
+          type="button"
+          class="helper-trigger"
+          aria-expanded="false"
+          aria-controls="details-docs"
+        >
+          <span class="helper-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"></path>
+            </svg>
+          </span>
+          <span class="helper-meta">
+            <span class="helper-name-row">
+              <span class="helper-name">Docs Hub</span>
+            </span>
+            <p class="helper-role">Checks product manuals and release notes</p>
+          </span>
+          <span class="helper-right">
+            <span class="status-pill" data-status="working" aria-label="Status: working">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span>Working</span>
+            </span>
+            <span class="chevron-wrap" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m6 9 6 6 6-6"></path>
+              </svg>
+            </span>
+          </span>
+        </button>
+        <div class="helper-details" id="details-docs">
+          <div class="detail-block">
+            <p class="detail-label">Instructions</p>
+            <p class="detail-text">Look up public documentation and recent changelog notes when asked about features or setup steps. Never sees your private files.</p>
+          </div>
+          <div class="detail-block">
+            <p class="detail-label">What it did this session</p>
+            <ul class="session-list">
+              <li>Searching the December release notes for export options</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <!-- Partner 2 -->
+      <article class="helper-card" data-partner="true">
+        <button
+          type="button"
+          class="helper-trigger"
+          aria-expanded="false"
+          aria-controls="details-billing"
+        >
+          <span class="helper-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect width="20" height="14" x="2" y="5" rx="2"></rect>
+              <path d="M2 10h20"></path>
+            </svg>
+          </span>
+          <span class="helper-meta">
+            <span class="helper-name-row">
+              <span class="helper-name">Billing Desk</span>
+            </span>
+            <p class="helper-role">Looks up plan limits and invoices if you ask</p>
+          </span>
+          <span class="helper-right">
+            <span class="status-pill" data-status="idle" aria-label="Status: idle">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span>Idle</span>
+            </span>
+            <span class="chevron-wrap" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m6 9 6 6 6-6"></path>
+              </svg>
+            </span>
+          </span>
+        </button>
+        <div class="helper-details" id="details-billing">
+          <div class="detail-block">
+            <p class="detail-label">Instructions</p>
+            <p class="detail-text">Share general plan tiers and billing FAQ answers. Only checks your account status if you ask a billing question.</p>
+          </div>
+          <div class="detail-block">
+            <p class="detail-label">What it did this session</p>
+            <ul class="session-list">
+              <li>Standing by — hasn’t been needed yet</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <!-- Friendly sentence when there are no partners -->
+    <p class="solo-message" id="soloMessage">
+      Only this site’s assistant is helping right now — no partner sites are connected, so your questions stay right here.
+    </p>
+
+    <!-- 3) Developer view toggle + technical log -->
+    <div class="dev-footer">
+      <div class="dev-toggle-row">
+        <label class="dev-toggle-label" for="devToggleBtn">Developer view</label>
+        <button
+          type="button"
+          class="switch-btn"
+          id="devToggleBtn"
+          role="switch"
+          aria-checked="false"
+          aria-controls="devLogPanel"
+          aria-label="Developer view"
+        >
+          <span class="switch-track">
+            <span class="switch-thumb"></span>
+          </span>
+        </button>
+      </div>
+
+      <div class="dev-log-panel" id="devLogPanel">
+        <div class="dev-log-bar">
+          <span>session_log · claude-3-5-haiku-latest</span>
+          <button type="button" class="copy-log-btn" id="copyLogBtn">Copy log</button>
+        </div>
+        <pre class="dev-log-entries" id="devLogEntries">16:31:04.112  [model]    provider=anthropic model=claude-3-5-haiku-latest auth=user_key
+16:31:04.118  [site]     status=working action="search_local_kb" query="workspace sharing"
+16:31:04.402  [site]     status=done hits=2 latency_ms=284 tokens_in=410 tokens_out=128
+16:31:04.415  [partner]  target="docs-hub" status=working action="fetch_release_notes"
+16:31:04.416  [partner]  target="billing-desk" status=idle reason="not_triggered"</pre>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const themeToggle = document.getElementById('themeToggle');
+      const sunIcon = document.getElementById('themeIconSun');
+      const moonIcon = document.getElementById('themeIconMoon');
+
+      function isDarkActive() {
+        const explicit = root.getAttribute('data-theme');
+        if (explicit === 'dark') return true;
+        if (explicit === 'light') return false;
+        return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      }
+
+      function syncThemeIcon() {
+        const dark = isDarkActive();
+        sunIcon.style.display = dark ? 'none' : 'block';
+        moonIcon.style.display = dark ? 'block' : 'none';
+      }
+
+      syncThemeIcon();
+
+      themeToggle.addEventListener('click', () => {
+        const next = isDarkActive() ? 'light' : 'dark';
+        root.setAttribute('data-theme', next);
+        syncThemeIcon();
+      });
+
+      // Model change picker
+      const changeModelBtn = document.getElementById('changeModelBtn');
+      const modelPicker = document.getElementById('modelPicker');
+      const activeModelLabel = document.getElementById('activeModelLabel');
+      const modelOptions = document.querySelectorAll('.model-option');
+
+      changeModelBtn.addEventListener('click', () => {
+        const isOpen = modelPicker.classList.toggle('is-open');
+        changeModelBtn.setAttribute('aria-expanded', String(isOpen));
+      });
+
+      modelOptions.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const modelName = btn.getAttribute('data-model');
+          activeModelLabel.textContent = modelName;
+          modelOptions.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+          modelPicker.classList.remove('is-open');
+          changeModelBtn.setAttribute('aria-expanded', 'false');
+        });
+      });
+
+      // Helper card accordions
+      const triggers = document.querySelectorAll('.helper-trigger');
+      triggers.forEach((trigger) => {
+        trigger.addEventListener('click', () => {
+          const card = trigger.closest('.helper-card');
+          const willOpen = !card.classList.contains('is-open');
+          card.classList.toggle('is-open', willOpen);
+          trigger.setAttribute('aria-expanded', String(willOpen));
+        });
+      });
+
+      // Preview without partners state
+      const soloToggleBtn = document.getElementById('soloToggleBtn');
+      const helpersGrid = document.getElementById('helpersGrid');
+      const soloMessage = document.getElementById('soloMessage');
+      let soloMode = false;
+
+      soloToggleBtn.addEventListener('click', () => {
+        soloMode = !soloMode;
+        soloToggleBtn.setAttribute('aria-pressed', String(soloMode));
+        soloToggleBtn.textContent = soloMode ? 'Show partners' : 'Preview without partners';
+        helpersGrid.style.display = soloMode ? 'none' : 'grid';
+        soloMessage.classList.toggle('is-visible', soloMode);
+      });
+
+      // Developer view toggle
+      const devToggleBtn = document.getElementById('devToggleBtn');
+      const devLogPanel = document.getElementById('devLogPanel');
+
+      devToggleBtn.addEventListener('click', () => {
+        const next = devToggleBtn.getAttribute('aria-checked') !== 'true';
+        devToggleBtn.setAttribute('aria-checked', String(next));
+        devLogPanel.classList.toggle('is-open', next);
+      });
+
+      // Copy log
+      const copyLogBtn = document.getElementById('copyLogBtn');
+      const devLogEntries = document.getElementById('devLogEntries');
+
+      copyLogBtn.addEventListener('click', () => {
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(devLogEntries.textContent).catch(() => {});
+        }
+        copyLogBtn.textContent = 'Copied';
+        setTimeout(() => {
+          copyLogBtn.textContent = 'Copy log';
+        }, 1600);
+      });
+    })();
+  </script>
+</body>
+</html>

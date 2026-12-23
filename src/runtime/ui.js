@@ -31,7 +31,12 @@ import { InUseLine } from "./in-use-line.js";
 import { EnterKey } from "./enter-key.js";
 import { isPublisherFundedRouter } from "./engine.js";
 import { trustedHtml } from "./trusted-types.js";
-import { defineConnectLlmProvider, otari, openrouter, packetwraithPay } from "connect-llm-provider";
+import { mayGoWithoutKey } from "./llm.js";
+import { partnerLabel } from "./partners.js";
+import {
+  defineConnectLlmProvider, otari, openrouter, packetwraithPay,
+  anthropic, xai, openai, gemini, deepseek, fireworks, cerebras, ownServer,
+} from "connect-llm-provider";
 
 export const AI_MODEL_SETTINGS_LABEL = "Assistant settings";
 /** The last successful endpoint test in this tab, shown again after the reload that applies it. */
@@ -405,10 +410,13 @@ export function mountApp(root, { engine, trace, manifest, connect = null, wallet
 
   const net = engine.top?.network;
   const title = manifest?.networks?.[0]?.description || net?.name || "Agent network";
-  const needsByok = !engine.mockLLM && !engine.publisherFundedLLM && (!engine.byokKey || engine.byokKey === "demo");
+  // A key is needed, except for a model server on this computer, which may take none.
+  const hasUsableSetup = () => !!(engine.byokKey && engine.byokKey !== "demo")
+    || (!engine.byokKey && !!engine.routerOverride && mayGoWithoutKey(engine.routerOverride));
+  const needsByok = !engine.mockLLM && !engine.publisherFundedLLM && !hasUsableSetup();
   // The settings panel (connect-llm-provider) offers sign-in with an AI account where the page
   // allows it (https or localhost, in its own tab), and the visitor's own model always.
-  const setupMessage = `To start, choose your AI. In ⚙ ${AI_MODEL_SETTINGS_LABEL}, sign in with an AI account such as Otari or OpenRouter, with nothing to copy. Your key is saved in this browser.`;
+  const setupMessage = `To start, choose your AI. In ⚙ ${AI_MODEL_SETTINGS_LABEL}, sign in with an AI account such as Otari or OpenRouter, paste an API key, or use your own server. Your key is saved in this browser.`;
   const chatSlot = root.querySelector('[data-ns-slot="chat"]');
   const agentsSlot = root.querySelector('[data-ns-slot="agents"]');
   const activitySlot = root.querySelector('[data-ns-slot="activity"]');
@@ -421,18 +429,15 @@ export function mountApp(root, { engine, trace, manifest, connect = null, wallet
   const siteRoute = manifest?.llm_router?.publisher_funded === true && manifest?.llm_router?.mock !== true;
   const brandName = String(manifest?.brand || net?.name || "this site").replace(/^[^\p{L}\p{N}]+/u, "").trim() || "this site";
   const ownActive = !siteRoute || !engine.publisherFundedLLM;
-  // The panel (connect-llm-provider) is OAuth sign-in only. The site's other two ways, its own
-  // model and the visitor's own server, sit above and below it as coming later.
+  // The panel (connect-llm-provider) signs in over OAuth. Below its cards, its own "Use my own
+  // model" section holds the paste-a-key providers (Anthropic, xAI and others) and the
+  // visitor's own OpenAI-compatible server. The site's own model sits above, as coming later.
   const settingsBodyHtml = `
     <div class="ns-settings-body ns-ai-choice">
       <connect-llm-provider id="ns-byok" tabindex="-1" site-name="${escapeHtml(brandName)}">
         <div slot="before-account" class="ns-soon" aria-disabled="true">
           <span class="ns-soon-title"><span id="ns-site-name">Built-in ${escapeHtml(brandName)} helper</span> <span class="ns-soon-badge" id="ns-site-soon">Coming soon</span></span>
           <span class="ns-soon-desc" id="ns-site-desc">Works right away. This site pays for it.</span>
-        </div>
-        <div slot="after-account" class="ns-soon" aria-disabled="true">
-          <span class="ns-soon-title"><span id="ns-own-name">Use my own model</span> <span class="ns-soon-badge" id="ns-own-soon">Coming soon</span></span>
-          <span class="ns-soon-desc" id="ns-own-desc">Your own server, a local model, or any OpenAI-compatible service.</span>
         </div>
       </connect-llm-provider>
       <div id="ns-profile-hint" class="ns-hint" role="status" hidden></div>
@@ -1022,7 +1027,8 @@ export function mountApp(root, { engine, trace, manifest, connect = null, wallet
         if (!nodeMeta.has(u.host)) nodeMeta.set(u.host, { label: label, role: "partner network", icon: "🏢", kind: "remote", origin: u.origin, address: addressOf(u) });
       } else if (c.kind === "mcp") {
         const u = new URL(typeof ref === "string" ? ref : ref.url);
-        if (!nodeMeta.has(u.host)) nodeMeta.set(u.host, { label: "Destination service", role: "hosted MCP server", icon: "🌐", kind: "mcp", origin: u.origin, address: addressOf(u) });
+        const named = partnerLabel(net, u.href);
+        if (!nodeMeta.has(u.host)) nodeMeta.set(u.host, { label: named || "Destination service", role: named ? "partner service" : "hosted MCP server", icon: "🌐", kind: "mcp", origin: u.origin, address: addressOf(u) });
       }
     } catch {}
   }
@@ -1323,7 +1329,18 @@ export function mountApp(root, { engine, trace, manifest, connect = null, wallet
   };
   const byokProviders = [otari(), openrouter()];
   if (wallet?.app) byokProviders.push(packetwraithPay(wallet));
+  // "Use my own model" (the panel draws it): the services that take a pasted key, then the
+  // visitor's own server, such as Ollama or llama.cpp on their computer.
+  byokProviders.push(anthropic(), xai(), openai(), gemini(), deepseek(), fireworks(), cerebras(), ownServer());
   byokEl.providers = byokProviders;
+  // Side by side once the settings are wide enough for two cards.
+  const fitLayout = () => {
+    const w = byokEl.parentElement?.getBoundingClientRect().width || 0;
+    if (w >= 560) byokEl.setAttribute("layout", "horizontal");
+    else byokEl.removeAttribute("layout");
+  };
+  if (typeof ResizeObserver === "function" && byokEl.parentElement) new ResizeObserver(fitLayout).observe(byokEl.parentElement);
+  fitLayout();
   // Without a visitor-chosen model, each agent sends its declared model, then the
   // network's, or else the mock placeholder. Check the same model the runner sends.
   let everyAgentHasModel = true;
@@ -1363,7 +1380,8 @@ export function mountApp(root, { engine, trace, manifest, connect = null, wallet
     const p = byokProviders.find((x) => x.id === ev.detail.providerId);
     const setup = loadTabByokSetup(getSelectedByokProfile());
     const model = setup.model ? ` with ${setup.model}` : "";
-    addBubble(msgs, "bot", `✅ Connected to ${p?.name || ev.detail.providerId}${model}. Your key is saved in this browser for this site. Ask your question below.`);
+    const saved = setup.key ? "Your key is saved in this browser for this site." : "This setup is saved in this browser for this site.";
+    addBubble(msgs, "bot", `✅ Connected to ${p?.name || ev.detail.providerId}${model}. ${saved} Ask your question below.`);
     root.dispatchEvent(new CustomEvent("ns-close-settings", { bubbles: true }));
     const d = root.querySelector(".ns-settings");
     if (d && !settingsSlot) d.open = false;
@@ -1387,10 +1405,10 @@ export function mountApp(root, { engine, trace, manifest, connect = null, wallet
     // The model check must not send a visitor's key to the router this site pays for.
     if (key && isPublisherFundedRouter(manifest, router)) return null;
     try {
-      const response = await fetch(`${router.replace(/\/$/, "")}/models`, {
-        cache: "no-store",
-        headers: key ? { Authorization: `Bearer ${key}` } : {},
-      });
+      const headers = key ? { Authorization: `Bearer ${key}` } : {};
+      // Anthropic answers a web page only with this header (see llm.js).
+      if (/^https:\/\/api\.anthropic\.com\//.test(router)) headers["anthropic-dangerous-direct-browser-access"] = "true";
+      const response = await fetch(`${router.replace(/\/$/, "")}/models`, { cache: "no-store", headers });
       if (!response.ok) return null;
       const body = await response.json();
       return (Array.isArray(body?.data) ? body.data : []).map((item) => normalizeModelName(item?.id)).filter(Boolean);
@@ -1403,7 +1421,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null, wallet
   // model the router publishes. Otherwise the panel opens with the reason.
   validateConfiguredModel = async () => {
     if (engine.mockLLM || engine.publisherFundedLLM) return true;
-    if (!engine.byokKey || engine.byokKey === "demo") {
+    if (!hasUsableSetup()) {
       setProfileHint(setupMessage, "warn");
       openSettings();
       byokEl.focus();

@@ -9,6 +9,19 @@ function hostOf(url) {
   try { return new URL(url).host; } catch { return url || "?"; }
 }
 
+/**
+ * Whether a router may be called with no key: a model server on this computer (Ollama,
+ * LM Studio and the like on localhost) usually takes none. Every other router needs one.
+ */
+export function mayGoWithoutKey(url) {
+  try {
+    const host = new URL(url).hostname.toLowerCase().replace(/^\[|\]$/g, "");
+    return host === "localhost" || host === "127.0.0.1" || host === "::1" || host.endsWith(".localhost");
+  } catch {
+    return false;
+  }
+}
+
 export function isMockResponse(configuredMock, routeKind, model) {
   return !!configuredMock || routeKind === "mock" || /neuro-san-mock/.test(model || "");
 }
@@ -72,8 +85,9 @@ export class LlmClient {
     // placeholder "demo" to a live provider (which returns a confusing 401). This
     // happens e.g. when a shared/reloaded URL keeps the proxy router but no saved
     // BYOK profile/key is available in this browser.
-    if (!this.mock && !this.publisherFunded && (!this.apiKey || this.apiKey === "demo")) {
-      throw new Error(`An AI provider key is required for ${hostOf(this.baseUrl) || "the configured provider"}. Open ⚙ Assistant settings and sign in with an AI account. Your key stays in this browser and is sent only to the configured provider.`);
+    // A model server on this computer may take no key.
+    if (!this.mock && !this.publisherFunded && (!this.apiKey || this.apiKey === "demo") && !(!this.apiKey && mayGoWithoutKey(this.baseUrl))) {
+      throw new Error(`An AI provider key is required for ${hostOf(this.baseUrl) || "the configured provider"}. Open ⚙ Assistant settings and sign in with an AI account or paste an API key. Your key stays in this browser and is sent only to the configured provider.`);
     }
     assertModelForRouter(model, this.mock, hostOf(this.baseUrl));
     const span = this.trace?.start("model_call", {

@@ -203,7 +203,11 @@ Added files:
   package lives at https://github.com/alexandre-k/connect-llm-provider). It saves setups where `byok.js` reads them and reloads the page to apply one.
   `index.js` finishes its sign-ins at boot with `finishSignIn`. The older
   `openrouter-connect.js` and `otari-connect.js` below still finish a sign-in an older page
-  started; the panel no longer starts them. Parts of the notes above about the panel's
+  started; the panel no longer starts them. Since Dec 23, 2026 (connect-llm-provider 0.5) the
+  panel's own "Use my own model" section holds its paste-a-key providers (Anthropic, xAI,
+  OpenAI, Gemini, DeepSeek, Fireworks, Cerebras) and `ownServer()`, the visitor's own
+  OpenAI-compatible server. A server on this computer (localhost) may take no key (`llm.js`,
+  `mayGoWithoutKey`). The provider cards go side by side once the settings are 560px wide. Parts of the notes above about the panel's
   fields, provider links and Test & save describe the panel before this change.
 - `openrouter-connect.js` runs the Connect with OpenRouter sign-in (OAuth with PKCE). It
   sends the visitor to OpenRouter, checks the reply, swaps the one-time code for a key on

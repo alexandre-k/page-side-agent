@@ -39,6 +39,7 @@ test("boots the runtime in the panel and shows the greeting and starters", async
     welcome: "Ask about rooms.",
     starters: [{ label: "Rooms?", prompt: "Which rooms are free?" }],
     provenance: false,
+    partners: [{ name: "DeepWiki", mcp: "https://mcp.deepwiki.com/mcp", use: "questions about this project's code" }],
     onReady: (e) => { ready = e; },
   });
   const engine = await api.open("Prefilled question");
@@ -52,6 +53,18 @@ test("boots the runtime in the panel and shows the greeting and starters", async
   expect(document.getElementById("ns-input").value).toBe("Prefilled question");
   expect(document.querySelector("#psa-heading").textContent).toBe("Ask the guesthouse");
   // The settings panel is connect-llm-provider, from npm.
-  expect(document.querySelector("connect-llm-provider")).not.toBeNull();
+  // The page's partner joined the front agent, is allowed, and is listed by name.
+  const front = engine.top.network.getAgentSpec(engine.top.network.findFrontMan());
+  expect(front.tools).toContainEqual({ url: "https://mcp.deepwiki.com/mcp" });
+  expect(engine.top.manifest.allowed_peers).toContain("https://mcp.deepwiki.com");
+  expect(document.getElementById("ns-anodes").textContent).toContain("DeepWiki");
+  const panel = document.querySelector("connect-llm-provider");
+  expect(panel).not.toBeNull();
+  // The panel's "Use my own model" holds the paste-a-key services and the visitor's own server.
+  expect(panel.providers.map((p) => p.id)).toEqual(expect.arrayContaining(["otari", "openrouter", "anthropic", "xai", "own-server"]));
+  const shown = () => [...panel.shadowRoot.querySelectorAll("[data-provider]")].map((t) => t.dataset.provider);
+  expect(shown()).toEqual(["otari", "openrouter"]);
+  panel.shadowRoot.querySelector(".own-toggle").click();
+  expect(shown()).toEqual(expect.arrayContaining(["anthropic", "xai", "own-server"]));
   api.destroy();
 });

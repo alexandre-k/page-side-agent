@@ -48,6 +48,9 @@ export function returningFromSignIn(loc, store) {
  * :param options.provenance: {siteName, agents, tools} for "How this answer was made",
  *   or false to leave it out.
  * :param options.wallet: {app} for a credits wallet in connect-llm-provider.
+ * :param options.partners: Partners the assistant may ask, each after the visitor's OK:
+ *   [{name, mcp | network, use}], e.g. {name: "DeepWiki", mcp: "https://mcp.deepwiki.com/mcp",
+ *   use: "questions about this project's code"}. See runtime/partners.js.
  * :param options.onTurn: Called with each turn's record (question, steps, reply), never the key.
  * :param options.onReady: Called with the runtime's engine once the assistant can answer.
  * :param options.storageKey: Prefix of what the panel keeps in localStorage ("psa").

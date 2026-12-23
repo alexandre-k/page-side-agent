@@ -1,7 +1,7 @@
 // panel.js: the side panel's shell, without the assistant inside it.
 //
 // A calm panel on the right of the page. On a wide screen the visitor drags its left
-// edge (320–720px, arrow keys when focused, double-click resets) and can put it beside
+// edge (from 320px up to the whole window, arrow keys when focused, double-click resets) and can put it beside
 // the page, which then narrows instead of being covered. On a phone it is a bottom
 // sheet, dragged up or down on its top edge (35–92% of the screen). The settings sheet
 // covers the chat and opens with the gear. Width, height and "beside the page" are kept
@@ -11,7 +11,8 @@
 // "Explore & discuss" drawer.
 
 export const DRAWER_MIN = 320;
-export const DRAWER_MAX = 720;
+// No upper limit of its own: the visitor may make the panel as wide as the window.
+export const DRAWER_MAX = Infinity;
 export const SHEET_MIN = 35;
 export const SHEET_MAX = 92;
 
@@ -56,12 +57,12 @@ export function clamp(n, lo, hi) {
 }
 
 /**
- * The widest the panel may be: never more than DRAWER_MAX, and 240px of page always shows.
+ * The widest the panel may be: the whole window, as the visitor chooses.
  *
  * :param viewport: The window's inner width.
  */
 export function drawerMax(viewport) {
-  return Math.max(DRAWER_MIN, Math.min(DRAWER_MAX, viewport - 240));
+  return Math.max(DRAWER_MIN, Math.min(DRAWER_MAX, viewport));
 }
 
 /** Fill {name} placeholders. */

@@ -32,7 +32,9 @@ a live news site, packaged for yours.
   `irreversible` stop at a confirmation dialog **you** write, with the exact details shown.
 - 💸 **$0 inference.** Visitors sign in with their own AI account through
   [connect-llm-provider](https://github.com/alexandre-k/connect-llm-provider), approve a key
-  with a spending limit, and come straight back. Keys never leave their browser.
+  with a spending limit, and come straight back. Or, under "Use my own model", they paste an
+  API key (Anthropic, xAI, OpenAI and others) or point to their own OpenAI-compatible server,
+  such as Ollama on their computer. Keys never leave their browser.
 - 🧩 **Drops into your stack.** A standard custom element, so it works everywhere, plus real
   `<PageSideAgent>` components for **React** and **Vue**, and first-class use in **Angular**.
 - 🎨 **Looks like your site, not ours.** Themes for **Tailwind CSS, Bootstrap, Bulma,
@@ -49,7 +51,7 @@ a live news site, packaged for yours.
 ```html
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/page-side-agent@0.1/src/panel.css">
 <script type="importmap">
-{ "imports": { "connect-llm-provider": "https://cdn.jsdelivr.net/npm/connect-llm-provider@0.4/src/index.js" } }
+{ "imports": { "connect-llm-provider": "https://cdn.jsdelivr.net/npm/connect-llm-provider@0.5/src/index.js" } }
 </script>
 <script type="module" src="https://cdn.jsdelivr.net/npm/page-side-agent@0.1/src/define.js"></script>
 
@@ -99,6 +101,7 @@ import "page-side-agent/themes/tailwind.css"; // optional: one of five themes
 | A welcome card and one-tap questions | `welcome="…"` and `el.starters = [{ label, prompt }]` |
 | The confirmation dialog for each irreversible action | `el.dialogs = { draft_email: { title, sentence, confirm, decline } }` and `el.reviewDetails = (action, args) => ({ To: args.to })` |
 | Your own cards in the settings sheet | children with `slot="settings"` |
+| Partners it may ask (each after the visitor's OK) | `el.partners = [{ name: "DeepWiki", mcp: "https://mcp.deepwiki.com/mcp", use: "questions about this project's code" }]` |
 | The element's own tag | `definePageSideAgent("my-concierge")`, then `<my-concierge>` |
 | Colours, fonts, corners | the `--psa-*` variables, or a theme (below) |
 
@@ -184,6 +187,7 @@ Any other site sets the variables itself: `--psa-bg`, `--psa-s1` to `--psa-s3` (
 | `sandbox-worker-url` | `sandboxWorkerUrl` | Where the runtime's sandbox worker is served |
 | `open` | | Present: the panel is open |
 | `no-provenance` | `provenance: false` | Leaves out "How this answer was made" |
+| `partners` | `partners` | Partners the assistant may ask: `[{ name, mcp \| network, use }]`, as JSON in the attribute. Each joins the front agent with a line on when to use it, its origin is allowed, and the consent card and "Agents working for you" show its name. The visitor still approves each contact |
 | | `labels` | Every word of the panel |
 | | `starters` | One-tap questions: `{label, prompt}`, or `{label, run(panel)}` |
 | | `dialogs`, `reviewDetails` | The confirmation dialog for irreversible actions |
@@ -216,6 +220,8 @@ bun test
 The tests run in happy-dom: the panel, the element, the React and Vue components, the
 confirmation dialog, provenance, the themes, and a whole boot of the runtime on the demo site
 with its mock model. [docs/publishing.md](docs/publishing.md) says how a release reaches npm.
+[docs/agent-with-curl.md](docs/agent-with-curl.md) replays one conversation by hand with curl:
+the model on your own `llama-server`, the page's actions, and a partner over MCP.
 
 ## License
 

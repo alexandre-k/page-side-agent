@@ -1,0 +1,87 @@
+// partners.js - partners a page adds to its assistant with one option, instead of editing
+// the network file and the manifest.
+//
+//   partners: [{ name: "DeepWiki", mcp: "https://mcp.deepwiki.com/mcp",
+//                use: "questions about this project's code" }]
+//
+// Each partner is an MCP server (`mcp`) or another site's agent network (`network`). The
+// front agent gets it as a tool and a line on when to use it, the manifest allows its
+// origin, and the consent card and "Agents working for you" show its name. A partner is
+// still contacted only after the visitor says yes on the consent card.
+
+const LOOPBACK = new Set(["localhost", "127.0.0.1", "[::1]", "::1"]);
+
+/**
+ * Check the partners a page gave, and keep those that can be used.
+ *
+ * :param list: [{name, mcp | network, use}], or a JSON string of it (the element's attribute).
+ * :return: {partners: [{name, kind, url, use, origin}], problems: [text]}.
+ */
+export function normalizePartners(list) {
+  const problems = [];
+  let raw = list;
+  if (typeof raw === "string") {
+    try { raw = JSON.parse(raw); } catch { return { partners: [], problems: ["partners is not valid JSON."] }; }
+  }
+  if (!raw) return { partners: [], problems };
+  if (!Array.isArray(raw)) return { partners: [], problems: ["partners must be a list."] };
+  const partners = [];
+  const seen = new Set();
+  for (const p of raw) {
+    const name = String(p?.name || "").trim().slice(0, 60);
+    const kind = p?.mcp ? "mcp" : p?.network ? "network" : "";
+    const address = String(p?.mcp || p?.network || "").trim();
+    if (!name || !kind) { problems.push(`A partner needs a name and an mcp or network address: ${JSON.stringify(p)}`); continue; }
+    let url;
+    try { url = new URL(address); } catch { problems.push(`${name}: "${address}" is not an address.`); continue; }
+    if (url.protocol !== "https:" && !(url.protocol === "http:" && LOOPBACK.has(url.hostname))) {
+      problems.push(`${name}: a partner's address must use https (or http on localhost).`);
+      continue;
+    }
+    if (url.username || url.password || /[?&](api[_-]?key|key|token|access_token)=/i.test(url.search)) {
+      problems.push(`${name}: put no key in a partner's address; anyone can read the page.`);
+      continue;
+    }
+    const href = url.href.replace(/\/+$/, "");
+    if (seen.has(href)) continue;
+    seen.add(href);
+    partners.push({ name, kind, url: href, use: String(p?.use || "").trim().slice(0, 200), origin: url.origin });
+  }
+  return { partners, problems };
+}
+
+/**
+ * Add partners to the top network's config and manifest, before the network is compiled.
+ * The config and manifest are changed in place.
+ *
+ * :param config: The parsed network file, with `tools`.
+ * :param manifest: The site's agent-manifest.json.
+ * :param partners: normalizePartners(...).partners.
+ * :param frontName: The front agent's name.
+ */
+export function applyPartners(config, manifest, partners, frontName) {
+  if (!partners?.length) return;
+  const front = (config.tools || []).find((t) => t?.name === frontName);
+  if (!front) return;
+  front.tools = Array.isArray(front.tools) ? front.tools : [];
+  config.link_labels = { ...(config.link_labels || {}) };
+  const allowed = new Set(manifest.allowed_peers || []);
+  const lines = [];
+  for (const p of partners) {
+    // An object ref is always an MCP server; a URL string is another site's network.
+    const ref = p.kind === "mcp" ? { url: p.url } : p.url;
+    const already = front.tools.some((t) => (typeof t === "string" ? t : t?.url)?.replace(/\/+$/, "") === p.url);
+    if (!already) front.tools.push(ref);
+    config.link_labels[p.url] = p.name;
+    allowed.add(p.origin);
+    lines.push(`- ${p.name}${p.use ? `: ${p.use}` : ""}.`);
+  }
+  manifest.allowed_peers = [...allowed];
+  front.instructions = `${front.instructions || ""}\n\nPartners you may ask (the visitor approves each contact first):\n${lines.join("\n")}\n`;
+}
+
+/** The name a page gave a partner at this address, else "". */
+export function partnerLabel(network, url) {
+  const href = String(url || "").replace(/\/+$/, "");
+  return network?.linkLabels?.[href] || "";
+}

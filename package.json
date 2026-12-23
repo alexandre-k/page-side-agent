@@ -35,7 +35,7 @@
     "test": "bun test"
   },
   "dependencies": {
-    "connect-llm-provider": "^0.4.1"
+    "connect-llm-provider": "^0.5.0"
   },
   "peerDependencies": {
     "react": ">=18",
