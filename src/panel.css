@@ -155,30 +155,6 @@
 .psa-panel #agent-app .ns-soon-badge { font: 700 11px/1 var(--psa-font); letter-spacing: .02em; padding: 4px 8px; border-radius: var(--psa-pill); border: 1px solid var(--psa-line);
   color: var(--psa-mute); white-space: nowrap; }
 .psa-panel #agent-app .ns-soon-desc { font-size: 14px; color: var(--psa-mute); }
-/* "Use my own model": a card under the sign-in cards, with the visitor's own server. */
-.psa-panel #agent-app .ns-own { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; padding: 16px; border-radius: 16px; border: 1px solid var(--psa-line);
-  background: var(--psa-bg); color: var(--psa-ink); }
-.psa-panel #agent-app .ns-own-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-.psa-panel #agent-app .ns-own-title { font: 600 19px/1.25 var(--psa-font-display); }
-.psa-panel #agent-app .ns-own-toggle { min-height: 36px; padding: 0 16px; border-radius: var(--psa-pill); border: 1px solid var(--psa-outline); background: transparent;
-  color: var(--psa-ink); font: 600 13px/1 var(--psa-font); cursor: pointer; }
-.psa-panel #agent-app .ns-own-toggle:hover { background: var(--psa-s2); }
-.psa-panel #agent-app .ns-own-desc, .psa-panel #agent-app .ns-own-note { margin: 0; font-size: 14px; line-height: 20px; color: var(--psa-mute); }
-.psa-panel #agent-app .ns-own-body { display: flex; flex-direction: column; gap: 12px; border-top: 1px solid var(--psa-line); padding-top: 12px; margin-top: 4px; }
-.psa-panel #agent-app .ns-own-body[hidden] { display: none; }
-.psa-panel #agent-app .ns-own-server { display: flex; flex-direction: column; gap: 10px; margin: 0; max-width: 560px; }
-.psa-panel #agent-app .ns-own-sub { font: 600 15px/1.3 var(--psa-font); }
-.psa-panel #agent-app .ns-settings-body label.ns-own-field { display: flex; flex-direction: column; gap: 6px; margin: 0; font: 600 13px/18px var(--psa-font); color: var(--psa-ink); }
-.psa-panel #agent-app .ns-own-label { display: flex; flex-wrap: wrap; gap: 0 6px; }
-.psa-panel #agent-app .ns-own-opt { font-weight: 400; color: var(--psa-mute); }
-.psa-panel #agent-app .ns-own-field input { width: 100%; min-height: 44px; margin: 0; padding: 0 12px; border-radius: 8px; border: 1px solid var(--psa-outline);
-  background: var(--psa-bg); color: var(--psa-ink); font: 400 15px/20px var(--psa-font); box-shadow: none; }
-.psa-panel #agent-app .ns-own-field input:focus { border-color: var(--psa-accent); outline: 2px solid var(--psa-accent); outline-offset: 1px; }
-.psa-panel #agent-app .ns-own-error { margin: 0; font-size: 14px; line-height: 20px; color: var(--psa-bad); }
-.psa-panel #agent-app .ns-own-error[hidden] { display: none; }
-.psa-panel #agent-app .ns-own-connect { width: 100%; min-height: 44px; border-radius: 8px; border: 0; background: var(--psa-accent); color: var(--psa-on-accent);
-  font: 600 14px/18px var(--psa-font); cursor: pointer; }
-.psa-panel #agent-app .ns-own-connect:disabled { opacity: .6; cursor: progress; }
 /* "How this answer was made" (provenance.js), closed by default under each reply. */
 .psa-panel #agent-app .ns-provenance { margin-top: .6em; font-size: .86em; opacity: .85; }
 .psa-panel #agent-app .ns-provenance > summary { cursor: pointer; font-weight: 600; }

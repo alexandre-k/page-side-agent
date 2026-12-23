@@ -51,7 +51,7 @@ a live news site, packaged for yours.
 ```html
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/page-side-agent@0.1/src/panel.css">
 <script type="importmap">
-{ "imports": { "connect-llm-provider": "https://cdn.jsdelivr.net/npm/connect-llm-provider@0.4/src/index.js" } }
+{ "imports": { "connect-llm-provider": "https://cdn.jsdelivr.net/npm/connect-llm-provider@0.5/src/index.js" } }
 </script>
 <script type="module" src="https://cdn.jsdelivr.net/npm/page-side-agent@0.1/src/define.js"></script>
 

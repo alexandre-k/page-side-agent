@@ -54,14 +54,11 @@ test("boots the runtime in the panel and shows the greeting and starters", async
   // The settings panel is connect-llm-provider, from npm.
   const panel = document.querySelector("connect-llm-provider");
   expect(panel).not.toBeNull();
-  // "Use my own model" adds the paste-a-key services to its list, and shows the own-server form.
-  const ids = () => panel.providers.map((p) => p.id);
-  expect(ids()).not.toContain("anthropic");
-  expect(document.getElementById("ns-own-body").hidden).toBe(true);
-  document.getElementById("ns-own-toggle").click();
-  expect(ids()).toEqual(expect.arrayContaining(["anthropic", "xai", "openai"]));
-  expect(document.getElementById("ns-own-body").hidden).toBe(false);
-  document.getElementById("ns-own-toggle").click();
-  expect(ids()).not.toContain("anthropic");
+  // The panel's "Use my own model" holds the paste-a-key services and the visitor's own server.
+  expect(panel.providers.map((p) => p.id)).toEqual(expect.arrayContaining(["otari", "openrouter", "anthropic", "xai", "own-server"]));
+  const shown = () => [...panel.shadowRoot.querySelectorAll("[data-provider]")].map((t) => t.dataset.provider);
+  expect(shown()).toEqual(["otari", "openrouter"]);
+  panel.shadowRoot.querySelector(".own-toggle").click();
+  expect(shown()).toEqual(expect.arrayContaining(["anthropic", "xai", "own-server"]));
   api.destroy();
 });
