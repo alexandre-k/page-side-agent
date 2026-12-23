@@ -3,11 +3,41 @@
 Every example matches the `design/stitch_ai_side_panel_history/` design system (cobalt
 `#004AC6` primary, split `280px` conversation history sidebar at `>= 720px`, search, select
 mode, Export & Share dialog, and `@agent` mentions) and uses the demo site in [site/](site/)
-with the **DeepWiki** partner site.
+with 6 public no-auth MCP partner sites (plus optional **Hermes**):
+
+| Partner | `@handle` | URL |
+|---|---|---|
+| **DeepWiki** | `@deepwiki` | `https://mcp.deepwiki.com/mcp` |
+| **Context7** | `@context7` | `https://mcp.context7.com/mcp` |
+| **Cloudflare Docs** | `@cloudflare-docs` | `https://docs.mcp.cloudflare.com/mcp` |
+| **Microsoft Learn** | `@microsoft-learn` | `https://learn.microsoft.com/api/mcp` |
+| **Hugging Face** | `@hugging-face` | `https://huggingface.co/mcp` |
+| **Firecrawl** | `@firecrawl` | `https://mcp.firecrawl.dev/v2/mcp` |
+| **Hermes** *(optional)* | `@hermes` | Configured via env var / global (below) |
+
+### Trying Hermes
+
+Hermes (`hermes mcp serve`) runs locally or on your own host rather than at a single shared
+public URL. It is omitted automatically when unset:
+
+- **React / Vue (Vite):** set `VITE_HERMES_MCP_URL` in your environment or `.env.local`:
+  ```sh
+  VITE_HERMES_MCP_URL=http://localhost:8080/mcp npm run dev
+  ```
+- **Plain HTML / CSS demos / Angular:** set `window.HERMES_MCP_URL` before the module loads
+  (for example in a `<script>` tag in `index.html`):
+  ```html
+  <script>window.HERMES_MCP_URL = "http://localhost:8080/mcp";</script>
+  ```
+
+`page-side-agent` accepts `https://` URLs and `http://` URLs on `localhost` / `127.0.0.1`
+(put no API keys in the URL). Because calls run in the visitor's browser, your Hermes server
+or proxy must allow CORS from the example origin.
 
 Customization works uniformly across HTML, React, Vue, and Angular via attributes/props:
 `accent`, `theme` (`"auto" | "light" | "dark"`), `default-width` / `defaultWidth`,
-`no-history` / `noHistory`, `partners`, `labels`, `starters`, `dialogs`, `onExport`
+`mobile-margin` / `mobileMargin` (default `12px` on viewports `<= 720px`),
+`no-copy` / `noCopy`, `no-history` / `noHistory`, `partners`, `labels`, `starters`, `dialogs`, `onExport`
 (`psa-export`), and the `settings` slot.
 
 In **Assistant settings**, open **How your assistant works** to see which model answers,

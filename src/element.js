@@ -2,6 +2,12 @@
 // any framework (React, Vue, Angular, Svelte…). The element itself stays where you put
 // it and shows nothing; the panel it adds is fixed to the right of the window.
 //
+// Standard reused:
+// - W3C Custom Elements / Web Components (`HTMLElement`, `customElements.define`,
+//   `observedAttributes`, `connectedCallback`): makes the panel reusable across
+//   plain HTML and any frontend framework without coupling to a framework runtime.
+//   Settings UI slot children use standard `slot="settings"` semantics.
+//
 //   <button id="ask">Ask</button>
 //   <page-side-agent name="Ask Altera" opener="#ask" agent-base="/agent/"></page-side-agent>
 //
@@ -16,12 +22,12 @@
 
 import { createSidePanel } from "./index.js";
 
-const PROPS = ["labels", "starters", "dialogs", "reviewDetails", "guard", "wallet", "provenance", "onTurn", "onExport", "sandboxWorkerUrl", "partners"];
+const PROPS = ["labels", "starters", "dialogs", "reviewDetails", "guard", "wallet", "provenance", "onTurn", "onExport", "renderProvider", "sandboxWorkerUrl", "partners"];
 
 const Base = typeof HTMLElement === "function" ? HTMLElement : class {};
 
 export class PageSideAgentElement extends Base {
-  static get observedAttributes() { return ["name", "subtitle", "open", "accent", "theme", "default-width", "no-history"]; }
+  static get observedAttributes() { return ["name", "subtitle", "open", "accent", "theme", "default-width", "mobile-margin", "no-history", "no-copy"]; }
 
   constructor() {
     super();
@@ -58,8 +64,12 @@ export class PageSideAgentElement extends Base {
       this._api.panel.setTheme(value || "auto");
     } else if (name === "default-width") {
       this._api.panel.setDefaultWidth(value);
+    } else if (name === "mobile-margin") {
+      this._api.panel.setMobileMargin(value);
     } else if (name === "no-history") {
       this._api.panel.setShowHistory(value === null);
+    } else if (name === "no-copy") {
+      this._api.panel.setShowCopy(value === null);
     }
   }
 
@@ -80,6 +90,8 @@ export class PageSideAgentElement extends Base {
       accent: a("accent") || undefined,
       theme: a("theme") || undefined,
       defaultWidth: a("default-width") ? parseInt(a("default-width"), 10) : undefined,
+      mobileMargin: a("mobile-margin") || undefined,
+      showCopy: !this.hasAttribute("no-copy"),
       showHistory: !this.hasAttribute("no-history"),
       sandboxWorkerUrl: a("sandbox-worker-url") || this._props.sandboxWorkerUrl,
       partners: this._props.partners || a("partners") || undefined,

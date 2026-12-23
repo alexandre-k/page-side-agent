@@ -25,6 +25,31 @@ the model.
 That's the whole integration. It's the assistant that runs on [Altera News](https://github.com/alexandre-k/altera-news),
 a live news site, packaged for yours.
 
+<p align="center">
+  <table>
+    <tr>
+      <td align="center">
+        <a href="docs/screenshots/panel-chat.png">
+          <img src="docs/screenshots/panel-chat.png" width="260" alt="Side panel with conversation history sidebar" />
+        </a><br />
+        <sub><b>Chat &amp; history sidebar</b> (click to enlarge)</sub>
+      </td>
+      <td align="center">
+        <a href="docs/screenshots/panel-mentions.png">
+          <img src="docs/screenshots/panel-mentions.png" width="260" alt="Agent autocomplete menu triggered by typing @" />
+        </a><br />
+        <sub><b><code>@agent</code> autocomplete</b> (click to enlarge)</sub>
+      </td>
+      <td align="center">
+        <a href="docs/screenshots/panel-settings.png">
+          <img src="docs/screenshots/panel-settings.png" width="260" alt="Assistant settings sheet with provider sign-in" />
+        </a><br />
+        <sub><b>Assistant settings</b> (click to enlarge)</sub>
+      </td>
+    </tr>
+  </table>
+</p>
+
 ## Why you'll like it
 
 - 🧠 **An agent, not a chatbot.** Your page's actions (search, fill a form, book, send) become
@@ -210,6 +235,15 @@ One panel per page: the runtime gives its chat fixed ids.
 | [react/](examples/react/), [vue/](examples/vue/) | `npm install && npm run dev` in its folder |
 | [angular/](examples/angular/) | `npm install && npm start` in its folder |
 
+## Documentation
+
+- [HOWTO.md](HOWTO.md) — step-by-step setup, customization, replacing `connect-llm-provider`, and plugging in MCP / Hermes / federated agents
+- [docs/api.md](docs/api.md) — full API reference, options, events, and public RFCs / MVS details
+- [ARCHITECTURE.md](ARCHITECTURE.md) — module layout, routing flows, and standards overview
+- [STATUS.md](STATUS.md) — current implementation status, test results, and known issues
+- [docs/agent-with-curl.md](docs/agent-with-curl.md) — replay one conversation by hand with `curl`
+- [docs/publishing.md](docs/publishing.md) — how a release reaches npm
+
 ## Develop
 
 ```sh
@@ -219,9 +253,7 @@ bun test
 
 The tests run in happy-dom: the panel, the element, the React and Vue components, the
 confirmation dialog, provenance, the themes, and a whole boot of the runtime on the demo site
-with its mock model. [docs/publishing.md](docs/publishing.md) says how a release reaches npm.
-[docs/agent-with-curl.md](docs/agent-with-curl.md) replays one conversation by hand with curl:
-the model on your own `llama-server`, the page's actions, and a partner over MCP.
+with its mock model.
 
 ## License
 

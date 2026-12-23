@@ -13,8 +13,12 @@ export interface PageSideAgentProps extends Omit<SidePanelOptions, "container" |
   theme?: "auto" | "light" | "dark";
   /** Default panel width in px when no saved width exists. */
   defaultWidth?: number;
+  /** Outer margin around the panel on mobile (<= 720px), e.g. "12px" or 16. */
+  mobileMargin?: string | number;
   /** Hide the conversation history sidebar. */
   noHistory?: boolean;
+  /** Hide the small copy button on chat messages. */
+  noCopy?: boolean;
   noProvenance?: boolean;
   /** True opens the panel, false closes it. */
   open?: boolean;

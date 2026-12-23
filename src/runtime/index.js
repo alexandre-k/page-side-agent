@@ -81,6 +81,7 @@ export async function boot(rootSelector = "#app", opts = {}) {
     manifest,
     connect,
     wallet: opts.wallet || null,
+    renderProvider: opts.renderProvider ?? null,
   });
   {
     const status = document.createElement("details");

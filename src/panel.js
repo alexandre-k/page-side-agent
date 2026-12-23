@@ -67,6 +67,7 @@ export const LABELS = {
   exportOnePage: "One page per chat",
   copyMarkdown: "Copy Markdown",
   downloadMarkdown: "Download .md",
+  downloadAllMarkdown: "Export all (.md)",
   copiedMarkdown: "Copied Markdown to clipboard.",
   exportedToast: "Exported {n} {chats} to {app}.",
   deletedToast: "Deleted {n} {chats}.",
@@ -85,6 +86,7 @@ const ICONS = {
   search: '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>',
   share: '<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>',
   close: '<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>',
+  dock: '<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="15" y1="4" x2="15" y2="20"/><rect class="psa-dock-fill" x="15" y="4" width="6" height="16" rx="1" fill="currentColor" fill-opacity="0.18" stroke="none"/></svg>',
   doc: '<svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2.5h6.5L15 6v11.5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-14a1 1 0 0 1 1-1z"/><line x1="7" y1="9.5" x2="12.5" y2="9.5"/><line x1="7" y1="12.5" x2="12.5" y2="12.5"/><line x1="7" y1="15.5" x2="10.5" y2="15.5"/></svg>',
   copy: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
   download: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>',
@@ -264,9 +266,13 @@ export function buildPanel(doc, labels, extra = []) {
           titles),
         el(doc, "div", { class: "psa-actions" },
           iconBtn(doc, ICONS.share, { class: "psa-icon-btn", "data-psa": "export-active", "aria-label": L.exportActive, title: L.exportActive }),
-          el(doc, "button", { type: "button", class: "psa-btn only-wide psa-dock-btn", "data-psa": "dock", "aria-pressed": "false", text: L.beside }),
+          el(doc, "button", { type: "button", class: "psa-icon-btn only-wide psa-dock-btn", "data-psa": "dock", "aria-pressed": "false", "aria-label": L.beside, title: L.beside },
+            iconSpan(doc, ICONS.dock),
+            el(doc, "span", { class: "psa-sr", text: L.beside })),
           gear(doc, L, "narrow"),
-          el(doc, "button", { type: "button", class: "psa-btn psa-close-btn", "data-psa": "close", text: L.close }))),
+          el(doc, "button", { type: "button", class: "psa-icon-btn psa-close-btn", "data-psa": "close", "aria-label": L.close, title: L.close },
+            iconSpan(doc, ICONS.close),
+            el(doc, "span", { class: "psa-sr", text: L.close })))),
       el(doc, "div", { class: "psa-statusrow" }, statusLine)),
     el(doc, "div", { class: "psa-body" }, el(doc, "div", { "data-ns-slot": "chat" })));
 
@@ -311,7 +317,10 @@ export function buildPanel(doc, labels, extra = []) {
             el(doc, "span", { text: L.copyMarkdown })),
           el(doc, "button", { type: "button", class: "psa-btn", "data-psa": "export-download-md" },
             iconSpan(doc, ICONS.download),
-            el(doc, "span", { text: L.downloadMarkdown })))),
+            el(doc, "span", { text: L.downloadMarkdown })),
+          el(doc, "button", { type: "button", class: "psa-btn", "data-psa": "export-all-md" },
+            iconSpan(doc, ICONS.download),
+            el(doc, "span", { text: L.downloadAllMarkdown })))),
       el(doc, "footer", { class: "psa-modal-foot" },
         el(doc, "button", { type: "button", class: "psa-btn", "data-psa": "export-cancel", text: L.cancel }),
         el(doc, "button", { type: "button", class: "psa-btn psa-primary-btn", "data-psa": "export-submit", text: L.exportBtn }))));
@@ -367,6 +376,8 @@ export class SidePanel {
 
     if (options.accent) this.setAccent(options.accent);
     if (options.theme) this.setTheme(options.theme);
+    if (options.mobileMargin !== undefined) this.setMobileMargin(options.mobileMargin);
+    if (options.showCopy === false) this.setShowCopy(false);
     if (options.showHistory === false) this.setShowHistory(false);
 
     const opener = options.opener;
@@ -401,6 +412,20 @@ export class SidePanel {
     if (show === false) this.root.dataset.psaHistory = "off";
     else delete this.root.dataset.psaHistory;
     this.layout();
+  }
+
+  setShowCopy(show) {
+    if (show === false) this.root.dataset.psaCopy = "off";
+    else delete this.root.dataset.psaCopy;
+  }
+
+  setMobileMargin(value) {
+    if (value === null || value === undefined || value === "") {
+      this.root.style.removeProperty("--psa-mobile-margin");
+      return;
+    }
+    const raw = typeof value === "number" ? `${value}px` : String(value).trim();
+    this.root.style.setProperty("--psa-mobile-margin", /^\d+(\.\d+)?$/.test(raw) ? `${raw}px` : raw);
   }
 
   setDefaultWidth(px) {
@@ -604,8 +629,28 @@ export class SidePanel {
     this._syncSelectBar(chats);
   }
 
+  _downloadMarkdown(chats, filename) {
+    const md = formatChatMarkdown(chats);
+    try {
+      const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = this.doc.createElement("a");
+      a.href = url;
+      a.download = filename || (chats.length === 1 ? "chat.md" : "chats.md");
+      a.style.display = "none";
+      this.doc.body.append(a);
+      a.click();
+      a.remove();
+      setTimeout(() => { try { URL.revokeObjectURL(url); } catch {} }, 1000);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   _openExportDialog(chats) {
-    this._exportTargets = chats.length ? chats : [{ title: this.labels.title, updatedAt: Date.now(), messages: [] }];
+    const all = this.history.list();
+    this._exportTargets = chats.length ? chats : (all.length ? all : [{ title: this.labels.title, updatedAt: Date.now(), messages: [] }]);
     const n = this._exportTargets.length;
     this.q('[data-psa="export-title"]').textContent = n === 1 ? this.labels.exportTitle : `${this.labels.exportTitle} (${n})`;
     this.q('[data-psa="export-md-preview"]').textContent = formatChatMarkdown(this._exportTargets);
@@ -688,7 +733,7 @@ export class SidePanel {
     this.q('[data-psa="clear"]').addEventListener("click", () => this.clearChats());
     this.q('[data-psa="change-model"]').addEventListener("click", () => {
       const slot = this.q('[data-ns-slot="settings"]');
-      const target = this.q("#ns-byok") || slot;
+      const target = this.q("#ns-byok") || this.q("#ns-provider-mount") || slot;
       slot?.scrollIntoView?.({ behavior: "smooth", block: "start" });
       target?.focus?.();
     });
@@ -751,7 +796,8 @@ export class SidePanel {
     this.q('[data-psa="export-active"]').addEventListener("click", () => {
       const id = this.history.activeId();
       const active = id ? this.history.get(id) : null;
-      this._openExportDialog(active ? [active] : []);
+      const targets = active && active.messages?.length ? [active] : this.history.list();
+      this._openExportDialog(targets);
     });
 
     // Export dialog controls.
@@ -768,26 +814,38 @@ export class SidePanel {
       this.showToast(this.labels.copiedMarkdown);
     });
     this.q('[data-psa="export-download-md"]').addEventListener("click", () => {
-      const md = formatChatMarkdown(this._exportTargets);
-      try {
-        const blob = new Blob([md], { type: "text/markdown" });
-        const a = this.doc.createElement("a");
-        a.href = URL.createObjectURL(blob);
-        a.download = this._exportTargets.length === 1 ? "chat.md" : "chats.md";
-        a.click();
-      } catch {}
+      this._downloadMarkdown(this._exportTargets);
+      this.showToast(fill(this.labels.exportedToast, {
+        n: this._exportTargets.length,
+        chats: this._exportTargets.length === 1 ? "chat" : "chats",
+        app: "Markdown",
+      }));
+    });
+    this.q('[data-psa="export-all-md"]').addEventListener("click", () => {
+      const all = this.history.list();
+      const targets = all.length ? all : this._exportTargets;
+      this._downloadMarkdown(targets, "all-chats.md");
+      this.showToast(fill(this.labels.exportedToast, {
+        n: targets.length,
+        chats: targets.length === 1 ? "chat" : "chats",
+        app: "Markdown",
+      }));
     });
     this.q('[data-psa="export-submit"]').addEventListener("click", async () => {
+      const mdTabActive = this.q('[data-psa="export-tab-md"]').getAttribute("aria-selected") === "true";
+      const app = mdTabActive ? "Markdown" : this.q('[data-psa="export-app"]').value;
+      const targets = this._exportTargets;
       const payload = {
-        app: this.q('[data-psa="export-app"]').value,
+        app,
         destination: this.q('[data-psa="export-dest"]').value,
         onePagePerChat: onePage.getAttribute("aria-checked") === "true",
-        chats: this._exportTargets,
-        markdown: formatChatMarkdown(this._exportTargets),
+        chats: targets,
+        markdown: formatChatMarkdown(targets),
       };
       this.root.dispatchEvent(new CustomEvent("psa-export", { detail: payload, bubbles: true }));
       const handled = this.onExport ? await this.onExport(payload) : undefined;
-      if (handled !== false && payload.app === "Markdown") {
+      if (handled !== false && (payload.app === "Markdown" || mdTabActive)) {
+        this._downloadMarkdown(targets);
         await copyText(this.doc, this.win, payload.markdown);
       }
       this._closeDialog(this.exportDialog);

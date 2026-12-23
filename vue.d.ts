@@ -8,7 +8,9 @@ export interface PageSideAgentProps extends Omit<SidePanelOptions, "container" |
   accent?: string;
   theme?: "auto" | "light" | "dark";
   defaultWidth?: number | string;
+  mobileMargin?: number | string;
   noHistory?: boolean;
+  noCopy?: boolean;
   noProvenance?: boolean;
   open?: boolean;
 }

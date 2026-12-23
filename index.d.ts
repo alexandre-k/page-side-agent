@@ -12,8 +12,16 @@ export interface Labels {
   exportBtn: string; deleteBtn: string; cancel: string; emptyHistory: string; emptySearch: string; clearSearch: string;
   exportTitle: string; exportSub: string; exportTabWiki: string; exportTabMd: string;
   exportAppLabel: string; exportDestLabel: string; exportOnePage: string;
-  copyMarkdown: string; downloadMarkdown: string; copiedMarkdown: string; exportedToast: string; deletedToast: string;
+  copyMarkdown: string; downloadMarkdown: string; downloadAllMarkdown: string; copiedMarkdown: string; exportedToast: string; deletedToast: string;
   deleteConfirmTitle: string; deleteConfirmBody: string; openHistory: string; backToChat: string; exportActive: string;
+}
+
+export interface ProviderContext {
+  engine: any;
+  manifest: any;
+  applySetup: (setup: { router?: string; model?: string; key?: string }) => boolean;
+  closeSettings: () => void;
+  setHint: (text?: string, cls?: string) => void;
 }
 
 export interface ExportPayload {
@@ -54,8 +62,12 @@ export interface PanelOptions {
   theme?: "auto" | "light" | "dark";
   /** Default panel width in px when no saved width exists. */
   defaultWidth?: number;
+  /** Outer margin around the panel on mobile (<= 720px), e.g. "12px" or 16. */
+  mobileMargin?: string | number;
   /** Show the conversation history sidebar (default true). */
   showHistory?: boolean;
+  /** Show the small copy button on chat messages (default true). */
+  showCopy?: boolean;
   /** Optional handler invoked when exporting chats from the Export & share dialog. */
   onExport?: (payload: ExportPayload) => boolean | void | Promise<boolean | void>;
   /** Nodes added to the settings sheet, under the AI choice. */
@@ -81,6 +93,11 @@ export interface SidePanelOptions extends PanelOptions {
   provenance?: false | { siteName?: string; agents?: Record<string, string>; tools?: Record<string, string | null> };
   /** A credits wallet in connect-llm-provider. */
   wallet?: { app: string } | null;
+  /**
+   * Replace or disable the built-in connect-llm-provider UI inside Assistant settings.
+   * Pass a callback to render your own provider picker, or `false` to omit it completely.
+   */
+  renderProvider?: false | ((container: HTMLElement, context: ProviderContext) => void);
   /**
    * Partners the assistant may ask, each after the visitor's OK: an MCP server (`mcp`) or
    * another site's agent network (`network`), and when to use it (`use`).
@@ -110,6 +127,8 @@ export class SidePanel {
   setTheme(mode: "auto" | "light" | "dark"): void;
   setShowHistory(show: boolean): void;
   setDefaultWidth(px: number | string | null): void;
+  setMobileMargin(value: string | number | null): void;
+  setShowCopy(show: boolean): void;
   setSelectMode(on: boolean): void;
   renderHistory(): void;
   status(): "busy" | "warn" | "ok" | null;
@@ -156,6 +175,7 @@ export class PageSideAgentElement extends HTMLElement {
   provenance?: SidePanelOptions["provenance"];
   onTurn?: SidePanelOptions["onTurn"];
   onExport?: SidePanelOptions["onExport"];
+  renderProvider?: SidePanelOptions["renderProvider"];
   welcome?: string;
   greeting?: string;
   open(prefill?: string): Promise<any | null>;

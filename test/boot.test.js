@@ -156,3 +156,34 @@ test("shows the calm empty-partners sentence when no partner sites are connected
   expect(note.textContent).toContain("Only this site’s assistant is helping right now");
   api.destroy();
 });
+
+test("renderProvider replaces connect-llm-provider with a custom UI", async () => {
+  document.body.innerHTML = '<button id="ask">Ask</button>';
+  localStorage.clear();
+  let ctx = null;
+  const { createSidePanel } = await import("../src/index.js");
+  const api = createSidePanel({
+    name: "Custom provider demo",
+    agentBase: "/agent/",
+    opener: "#ask",
+    storageKey: "custom-prov",
+    provenance: false,
+    renderProvider: (container, context) => {
+      ctx = context;
+      const btn = document.createElement("button");
+      btn.id = "my-custom-provider";
+      btn.textContent = "Use custom provider";
+      container.append(btn);
+    },
+  });
+  const engine = await api.open();
+  expect(engine).not.toBeNull();
+  await tick(20);
+  expect(document.querySelector("connect-llm-provider")).toBeNull();
+  expect(document.getElementById("my-custom-provider")).not.toBeNull();
+  expect(ctx.engine).toBe(engine);
+  expect(typeof ctx.applySetup).toBe("function");
+  expect(typeof ctx.closeSettings).toBe("function");
+  expect(typeof ctx.setHint).toBe("function");
+  api.destroy();
+});

@@ -1,9 +1,15 @@
 // openrouter-connect.js — the "Connect with OpenRouter" sign-in.
 // Added by agentic-web. See README.md in this folder.
 //
-// OpenRouter's sign-in (OAuth with PKCE) gives this page a key for the visitor's own
-// OpenRouter account, so the visitor does not copy and paste one. Sites need no app
-// registration. The key is saved like a pasted key (byok.js).
+// Standards reused:
+// - OAuth 2.0 Authorization Code flow (RFC 6749) with PKCE (RFC 7636, S256):
+//   Generates a random code verifier, hashes it with SHA-256 + unpadded base64url
+//   encoding for `code_challenge`, verifies `state` on redirect, and exchanges the
+//   one-time `code` for a visitor-owned API key with no client secret.
+// - Minimum Viable Specification for a Worldwide Agentic Web (MVS):
+//   Supports visitor-owned inference so sites do not pay for or hold user API keys.
+//
+// The key is saved like a pasted key (byok.js). Sites need no app registration.
 
 import { loadByokStore, saveTabByokSetup, upsertByokProfile } from "./byok.js";
 

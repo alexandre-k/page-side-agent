@@ -1,6 +1,11 @@
 // trusted-types.js: the runtime's one Trusted Types policy, "agentify-website".
 // Added by agentic-web. See README.md in this folder.
 //
+// Standard reused:
+// - W3C Trusted Types (DOM XSS defense under `require-trusted-types-for 'script'`):
+//   Wraps HTML and script-URL sinks in a single named policy so CSP-strict pages
+//   can run the assistant without disabling Trusted Types.
+//
 // The policy returns each string unchanged. That is safe because every value the runtime
 // puts in its own HTML goes through escapeHtml, a model's HTML goes only through
 // renderSafeHtml (cruse-render.js), pages parsed with DOMParser stay out of the live

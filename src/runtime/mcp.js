@@ -1,11 +1,16 @@
 // mcp.js — an MCP (Model Context Protocol) client.
 //
-// Lets a browser-run agent call a HOSTED MCP server over JSON-RPC 2.0 / HTTP
-// (protocol 2025-06-18): initialize -> notifications/initialized -> tools/list ->
-// tools/call. This is fully compatible with the serverless model — the browser is
-// an MCP *client*; the MCP server is hosted elsewhere. The only constraint is CORS:
-// the hosted server (or a proxy) must allow the browser origin. Per-server auth
-// headers can be supplied via sly_data.http_headers[serverUrl].
+// Standards reused:
+// - Model Context Protocol (MCP) 2025-06-18 over JSON-RPC 2.0 / HTTP + SSE:
+//   Runs the standard handshake (initialize -> notifications/initialized ->
+//   tools/list -> tools/call), sends `MCP-Protocol-Version`, and persists the
+//   server's `Mcp-Session-Id` header across calls.
+// - Fetch Standard & CORS:
+//   Because this runs directly in the visitor's browser, there is no backend
+//   proxy; the hosted MCP server must allow this page's origin and headers via CORS.
+//   Per-server auth headers can be supplied via sly_data.http_headers[serverUrl].
+// - Minimum Viable Specification for a Worldwide Agentic Web (MVS):
+//   Lets a site's browser-run agent network compose with external MCP tool servers.
 
 const PROTOCOL_VERSION = "2025-06-18";
 

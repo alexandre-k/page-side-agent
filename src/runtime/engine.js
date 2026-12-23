@@ -3,6 +3,19 @@
 // compile it (HOCON -> filter chain -> validate -> AgentNetwork), and run it. Owns
 // the intrinsics (LLM client, sandbox, trace) and implements resolveRemote, the
 // fetch-and-run-locally bridge that turns a peer URL into a runnable Session.
+//
+// Standards & specs reused:
+// - Minimum Viable Specification for a Worldwide Agentic Web (MVS, `nsdeploy` protocol):
+//   * Discovers site config via `agent-manifest.json` / `.well-known/nsdeploy.json`.
+//   * Runs agent networks in the visitor's browser using the visitor's own model/key,
+//     or a keyless publisher-funded default router (`llm_router.publisher_funded`, Spec §4).
+//   * Enforces cross-site federation rules: visitor consent, caller-chosen model and
+//     step limits (so a peer cannot dictate inference cost), and `sly_data` allowlists
+//     (`to_downstream`, `from_downstream`, `to_upstream`).
+// - Fetch Standard & CORS:
+//   Peer manifests, HOCON networks, and MCP calls are fetched directly from the browser.
+// - W3C Subresource Integrity (SRI):
+//   Forwards optional `coded_tools.integrity` digests to `ToolSandbox`.
 
 import { parseHocon } from "./hocon.js";
 import { AgentNetwork, validateNetwork, parseExternalAgent, redactSlyData, ChatMessageType, filterSlyData, allowedUpstreamSly } from "./kernel.js";

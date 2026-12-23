@@ -1,6 +1,12 @@
 // Changed by agentic-web. See README.md in this folder for what changed.
 // CRUSE's wire contract. Proposals are returned to the caller, never published
 // directly to the user by a child agent. This module is shared by both runners.
+//
+// Specs reused (from nsdeploy / Minimum Viable Specification for a Worldwide Agentic Web):
+// - CRUSE (`cruse-ui`): structured generative-UI payloads (forms, tables, choices,
+//   reports, action proposals) validated before rendering.
+// - AAOSA envelopes: preserves agent-to-agent metadata for parent agents while
+//   exposing the human-readable answer to the visitor.
 const object = (v) => !!v && typeof v === "object" && !Array.isArray(v);
 const kinds = new Set(["form", "choice", "confirm", "info", "report", "table", "chart", "html", "action"]);
 

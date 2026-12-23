@@ -104,6 +104,7 @@ export async function mountAgent(panel, options = {}) {
     sandboxWorkerUrl: options.sandboxWorkerUrl || new URL("./runtime/sandbox-worker.js", import.meta.url).href,
     wallet: options.wallet || null,
     partners: options.partners || null,
+    renderProvider: options.renderProvider ?? null,
   });
   // This page is connect-llm-provider's sign-in window: it handed its code back and is closing.
   if (booted.relayed) return { relayed: true };

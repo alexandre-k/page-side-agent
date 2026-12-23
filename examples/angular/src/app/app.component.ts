@@ -48,7 +48,17 @@ export class AppComponent {
   theme = "light";
   noHistory = false;
   accents = ["#004ac6", "#15803d", "#7c3aed", "#c2410c"];
-  partners = [{ name: "DeepWiki", mcp: "https://mcp.deepwiki.com/mcp", use: "Questions about how page-side-agent works" }];
+  // Set window.HERMES_MCP_URL (e.g. in index.html) to enable Hermes.
+  private hermesUrl = (globalThis as { HERMES_MCP_URL?: string }).HERMES_MCP_URL || "";
+  partners = [
+    { name: "DeepWiki", mcp: "https://mcp.deepwiki.com/mcp", use: "Questions about how page-side-agent works" },
+    { name: "Context7", mcp: "https://mcp.context7.com/mcp", use: "Up-to-date library and framework documentation" },
+    { name: "Cloudflare Docs", mcp: "https://docs.mcp.cloudflare.com/mcp", use: "Questions about Cloudflare products and APIs" },
+    { name: "Microsoft Learn", mcp: "https://learn.microsoft.com/api/mcp", use: "Microsoft Learn technical docs and code samples" },
+    { name: "Hugging Face", mcp: "https://huggingface.co/mcp", use: "Finding ML models, datasets, and Hub repositories" },
+    { name: "Firecrawl", mcp: "https://mcp.firecrawl.dev/v2/mcp", use: "Extracting readable text from public web pages" },
+    ...(this.hermesUrl ? [{ name: "Hermes", mcp: this.hermesUrl, use: "Delegating tasks to your Hermes agent" }] : []),
+  ];
   starters = [
     { label: "@demo-page What is this page about?", prompt: "@demo-page What is this page about?" },
     { label: "@demo-page Leave a note saying I liked it", prompt: "@demo-page Leave a note for the owner saying I liked the demo." },

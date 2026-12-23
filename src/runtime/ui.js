@@ -310,7 +310,10 @@ fieldset.ns-w-row{min-width:0;margin:0;padding:0;border:0}
 .ns-queue-tag{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:6px;font-size:12px;opacity:.85}
 .ns-queue-cancel{min-height:26px;padding:2px 10px;font:inherit;font-weight:600;border-radius:999px;border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer}
 .ns-msg.user.ns-withdrawn{opacity:.55}
-.ns-msg-meta{margin-top:4px;font-size:11px;opacity:.7}
+.ns-msg-meta{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:12px;line-height:16px;opacity:.75;white-space:normal}
+.ns-msg-copy{position:static;display:inline-flex;align-items:center;justify-content:center;flex:none;width:28px;height:28px;min-width:28px;min-height:28px;padding:4px;border:0;border-radius:6px;background:transparent;box-shadow:none;color:inherit;line-height:1;cursor:pointer;box-sizing:border-box}
+.ns-msg-copy:hover{background:rgba(127,127,127,.14)}
+.ns-msg-copy svg{width:16px!important;height:16px!important;max-width:16px;max-height:16px;display:block;flex-shrink:0}
 .ns-msg-meta a{color:inherit}
 .ns-journal-sep{align-self:center;margin:6px 0;font-size:12px;opacity:.7}
 .ns-journal-sep::before,.ns-journal-sep::after{content:"—";margin:0 8px}
@@ -426,7 +429,7 @@ const KIND_TAG = {
   tool_result: "RESULT",
 };
 
-export function mountApp(root, { engine, trace, manifest, connect = null, wallet = null }) {
+export function mountApp(root, { engine, trace, manifest, connect = null, wallet = null, renderProvider = null }) {
   // A strict page policy (style-src 'self') blocks an inline <style>, which left the
   // runtime unstyled. A constructed stylesheet is not inline markup, so policies allow
   // it; an older browser without one still gets the <style>.
@@ -473,7 +476,14 @@ export function mountApp(root, { engine, trace, manifest, connect = null, wallet
   // The panel (connect-llm-provider) signs in over OAuth. Below its cards, its own "Use my own
   // model" section holds the paste-a-key providers (Anthropic, xAI and others) and the
   // visitor's own OpenAI-compatible server. The site's own model sits above, as coming later.
-  const settingsBodyHtml = `
+  const useCustomProvider = renderProvider === false || typeof renderProvider === "function";
+  const settingsBodyHtml = useCustomProvider
+    ? `
+    <div class="ns-settings-body ns-ai-choice">
+      <div id="ns-provider-mount" tabindex="-1"></div>
+      <div id="ns-profile-hint" class="ns-hint" role="status" hidden></div>
+    </div>`
+    : `
     <div class="ns-settings-body ns-ai-choice">
       <connect-llm-provider id="ns-byok" tabindex="-1" site-name="${escapeHtml(brandName)}">
         <div slot="before-account" class="ns-soon" aria-disabled="true">
@@ -623,6 +633,39 @@ export function mountApp(root, { engine, trace, manifest, connect = null, wallet
   // too, so a reload from the model settings does not lose it.
   const draftKey = journalKey + ":draft";
   const draftSave = (v) => { try { if (v && v.trim()) journalStore?.setItem(draftKey, v.slice(0, 12000)); else journalStore?.removeItem(draftKey); } catch {} };
+  const COPY_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+  const CHECK_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+  const attachCopyButton = (bubble, getText) => {
+    if (!bubble || bubble.querySelector(".ns-msg-copy") || bubble.classList.contains("ns-error")) return;
+    let bar = bubble.querySelector(".ns-msg-meta");
+    if (!bar) {
+      bar = document.createElement("div");
+      bar.className = "ns-msg-meta";
+      bubble.append(bar);
+    }
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "ns-msg-copy";
+    btn.setAttribute("aria-label", "Copy message");
+    btn.title = "Copy";
+    btn.innerHTML = trustedHtml(COPY_ICON);
+    btn.addEventListener("click", async () => {
+      const ok = await copyPlain(getText());
+      if (ok) {
+        btn.dataset.copied = "true";
+        btn.setAttribute("aria-label", "Copied");
+        btn.title = "Copied";
+        btn.innerHTML = trustedHtml(CHECK_ICON);
+        setTimeout(() => {
+          delete btn.dataset.copied;
+          btn.setAttribute("aria-label", "Copy message");
+          btn.title = "Copy";
+          btn.innerHTML = trustedHtml(COPY_ICON);
+        }, 1800);
+      }
+    });
+    bar.append(btn);
+  };
   const metaLine = (bubble, e) => {
     const m = document.createElement("div");
     m.className = "ns-msg-meta";
@@ -639,6 +682,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null, wallet
       m.append(" · ", a);
     }
     bubble.append(m);
+    if (e.text) attachCopyButton(bubble, () => e.text);
   };
 
   renderNodes(nodesEl, net, new Set());
@@ -881,8 +925,12 @@ export function mountApp(root, { engine, trace, manifest, connect = null, wallet
       // The host page may keep a record of each turn (Altera News: its server log).
       root.dispatchEvent(new CustomEvent("ns-turn-log", { bubbles: true, detail: { question: text, steps: log, seconds: Math.round((Date.now() - t0) / 100) / 10, reply: clean, raw: String(result.text || "").slice(0, 20000) } }));
       asked.state = "done";
-      if (clean) journalAdd({ role: "bot", text: clean, debug: currentBot.dataset.debug });
-      else saveJournal();
+      if (clean) {
+        const botEntry = journalAdd({ role: "bot", text: clean, debug: currentBot.dataset.debug });
+        metaLine(currentBot, botEntry);
+      } else {
+        saveJournal();
+      }
       if (!clean) currentBot.remove();
       renderPresentation(msgs, result.presentation, runUserTurn, result.turnId);
       renderPrivateNote(msgs, result.privateData);
@@ -1552,13 +1600,9 @@ export function mountApp(root, { engine, trace, manifest, connect = null, wallet
   // The page's settings may show the front agent's instructions (Advanced tools).
   root.addEventListener("ns-show-instructions", () => openInspector(localHost));
 
-  // AI model settings: the connect-llm-provider panel (../connect-llm-provider, also published as the npm
-  // package connect-llm-provider). It saves setups where byok.js reads them and pins the chosen
-  // one to this tab; the engine switches to it at once (engine.applySetup), with no reload.
-  // Router, model and key never go in the URL, and the key goes only to the router it
-  // belongs to.
-  defineConnectLlmProvider();
-  const byokEl = root.querySelector("#ns-byok");
+  // AI model settings: connect-llm-provider by default, or replaced/omitted via renderProvider.
+  const byokEl = useCustomProvider ? null : root.querySelector("#ns-byok");
+  const providerMount = useCustomProvider ? root.querySelector("#ns-provider-mount") : null;
   const profileHintEl = root.querySelector("#ns-profile-hint");
   // Settings are wanted (no key, a model to fix): the page opens its settings sheet.
   const openSettings = () => {
@@ -1571,20 +1615,23 @@ export function mountApp(root, { engine, trace, manifest, connect = null, wallet
     profileHintEl.textContent = text;
     profileHintEl.hidden = !text;
   };
-  const byokProviders = [otari(), openrouter()];
-  if (wallet?.app) byokProviders.push(packetwraithPay(wallet));
-  // "Use my own model" (the panel draws it): cap to at most MAX_OWN_PROVIDERS (2) key providers.
-  byokProviders.push(...[anthropic(), openai()].slice(0, MAX_OWN_PROVIDERS));
-  byokEl.setAttribute("max-own-providers", String(MAX_OWN_PROVIDERS));
-  byokEl.providers = byokProviders;
-  // Side by side once the settings are wide enough for two cards.
-  const fitLayout = () => {
-    const w = byokEl.parentElement?.getBoundingClientRect().width || 0;
-    if (w >= 560) byokEl.setAttribute("layout", "horizontal");
-    else byokEl.removeAttribute("layout");
-  };
-  if (typeof ResizeObserver === "function" && byokEl.parentElement) new ResizeObserver(fitLayout).observe(byokEl.parentElement);
-  fitLayout();
+  const byokProviders = byokEl ? [otari(), openrouter()] : [];
+  if (byokEl) {
+    defineConnectLlmProvider();
+    if (wallet?.app) byokProviders.push(packetwraithPay(wallet));
+    // "Use my own model" (the panel draws it): cap to at most MAX_OWN_PROVIDERS (2) key providers.
+    byokProviders.push(...[anthropic(), openai()].slice(0, MAX_OWN_PROVIDERS));
+    byokEl.setAttribute("max-own-providers", String(MAX_OWN_PROVIDERS));
+    byokEl.providers = byokProviders;
+    // Side by side once the settings are wide enough for two cards.
+    const fitLayout = () => {
+      const w = byokEl.parentElement?.getBoundingClientRect().width || 0;
+      if (w >= 560) byokEl.setAttribute("layout", "horizontal");
+      else byokEl.removeAttribute("layout");
+    };
+    if (typeof ResizeObserver === "function" && byokEl.parentElement) new ResizeObserver(fitLayout).observe(byokEl.parentElement);
+    fitLayout();
+  }
   // Without a visitor-chosen model, each agent sends its declared model, then the
   // network's, or else the mock placeholder. Check the same model the runner sends.
   let everyAgentHasModel = true;
@@ -1628,7 +1675,30 @@ export function mountApp(root, { engine, trace, manifest, connect = null, wallet
     emitModelSummary();
   };
   emitModelSummary();
-  byokEl.addEventListener("llm-apply", (ev) => {
+  if (typeof renderProvider === "function" && providerMount) {
+    renderProvider(providerMount, {
+      engine,
+      manifest,
+      applySetup: (setup) => {
+        if (setup?.router && isPublisherFundedRouter(manifest, setup.router)) {
+          setProfileHint("That setup points at this site's own model route, which takes no key.", "warn");
+          return false;
+        }
+        engine.applySetup(setup || {});
+        setProfileHint("");
+        emitModelSummary();
+        return true;
+      },
+      closeSettings: () => {
+        root.dispatchEvent(new CustomEvent("ns-close-settings", { bubbles: true }));
+        const d = root.querySelector(".ns-settings");
+        if (d && !settingsSlot) d.open = false;
+        root.querySelector(".ns-inputbar input")?.focus();
+      },
+      setHint: setProfileHint,
+    });
+  }
+  byokEl?.addEventListener("llm-apply", (ev) => {
     const router = ev.detail?.setup?.router || "";
     // A visitor's key never goes to the route this site pays for.
     if (router && isPublisherFundedRouter(manifest, router)) {
@@ -1644,10 +1714,10 @@ export function mountApp(root, { engine, trace, manifest, connect = null, wallet
     try { history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "") + location.hash); } catch {}
     applyTabSetup();
   });
-  byokEl.addEventListener("llm-remove", (ev) => { if (ev.detail?.wasActive) applyTabSetup(); });
+  byokEl?.addEventListener("llm-remove", (ev) => { if (ev.detail?.wasActive) applyTabSetup(); });
   // A sign-in finished: back to the chat, which says so. One that did not finish keeps the
   // panel open, where it shows why.
-  byokEl.addEventListener("llm-signin", (ev) => {
+  byokEl?.addEventListener("llm-signin", (ev) => {
     if (ev.detail?.status !== "connected") return;
     const p = byokProviders.find((x) => x.id === ev.detail.providerId);
     const setup = loadTabByokSetup(getSelectedByokProfile());
@@ -1662,7 +1732,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null, wallet
   });
   // Report the sign-in that boot() finished before this panel existed. Older sign-ins
   // (otari-connect.js, openrouter-connect.js) report a message; the panel's own a result.
-  if (connect?.providerId) {
+  if (connect?.providerId && byokEl) {
     // Its llm-signin event says so in the chat (above), or keeps the panel open.
     byokEl.showResult(connect, { apply: false });
     if (connect.status !== "connected") openSettings();
@@ -1697,7 +1767,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null, wallet
     if (!hasUsableSetup()) {
       setProfileHint(setupMessage, "warn");
       openSettings();
-      byokEl.focus();
+      (byokEl || providerMount)?.focus?.();
       addBubble(msgs, "bot", `⚠️ ${setupMessage}`);
       return false;
     }

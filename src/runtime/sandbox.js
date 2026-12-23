@@ -1,6 +1,14 @@
 // sandbox.js — host side of the coded-tool sandbox (the ToolSandbox intrinsic).
 // Changed by agentic-web. See README.md in this folder for what changed.
 //
+// Standards reused:
+// - W3C Subresource Integrity (SRI):
+//   Optionally verifies `coded_tools.integrity` (`sha256-`, `sha384-`, `sha512-`)
+//   using Web Crypto before executing a fetched coded-tool bundle, failing closed
+//   on digest mismatch.
+// - W3C Trusted Types (via trusted-types.js):
+//   Passes the sandbox worker URL through `trustedScriptUrl()`.
+//
 // Spawns the worker (same-origin as the page, so it is trusted host glue) and
 // brokers requests to it. The worker is where untrusted tool code actually runs.
 

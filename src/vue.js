@@ -9,7 +9,7 @@
 import { defineComponent, h, onMounted, ref, watch } from "vue";
 import { definePageSideAgent } from "./element.js";
 
-const PROPS = ["labels", "starters", "dialogs", "reviewDetails", "guard", "wallet", "provenance", "onTurn", "onExport", "sandboxWorkerUrl", "partners"];
+const PROPS = ["labels", "starters", "dialogs", "reviewDetails", "guard", "wallet", "provenance", "onTurn", "onExport", "renderProvider", "sandboxWorkerUrl", "partners"];
 
 export const PageSideAgent = defineComponent({
   name: "PageSideAgent",
@@ -25,7 +25,9 @@ export const PageSideAgent = defineComponent({
     accent: String,
     theme: String,
     defaultWidth: [Number, String],
+    mobileMargin: [Number, String],
     noHistory: Boolean,
+    noCopy: Boolean,
     noProvenance: Boolean,
     open: { type: Boolean, default: undefined },
     labels: Object,
@@ -37,6 +39,7 @@ export const PageSideAgent = defineComponent({
     provenance: [Object, Boolean],
     onTurn: Function,
     onExport: Function,
+    renderProvider: [Function, Boolean],
     partners: Array,
     sandboxWorkerUrl: String,
   },
@@ -70,7 +73,9 @@ export const PageSideAgent = defineComponent({
       accent: props.accent,
       theme: props.theme,
       "default-width": props.defaultWidth !== undefined ? String(props.defaultWidth) : undefined,
+      "mobile-margin": props.mobileMargin !== undefined ? String(props.mobileMargin) : undefined,
       "no-history": props.noHistory ? "" : undefined,
+      "no-copy": props.noCopy ? "" : undefined,
       "no-provenance": props.noProvenance ? "" : undefined,
       onPsaOpen: () => emit("open"),
       onPsaClose: () => emit("close"),

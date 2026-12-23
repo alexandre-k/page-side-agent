@@ -1,5 +1,14 @@
 // llm.js — the LlmClient intrinsic: an OpenAI-compatible chat-completions client.
 // Changed by agentic-web. See README.md in this folder for what changed.
+//
+// Standards reused:
+// - OpenAI-compatible Chat Completions API (`/chat/completions`, `/models`):
+//   Speaks the standard REST + SSE streaming request/response shape so visitors can
+//   use any compatible hosted router or local server (e.g. Ollama, LM Studio, llama-server).
+// - Fetch Standard & CORS:
+//   Runs directly from the browser; remote routers must expose CORS headers.
+// - Minimum Viable Specification for a Worldwide Agentic Web (MVS §4):
+//   Supports visitor-owned keys as well as keyless publisher-funded default routers.
 
 import { assertModelForRouter, normalizeModelName } from "./model.js";
 import { ProviderError } from "./provider-error.js";

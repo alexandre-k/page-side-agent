@@ -160,13 +160,22 @@ describe("SidePanel", () => {
     p.destroy();
   });
 
-  test("customization options apply accent, theme, defaultWidth, and showHistory", () => {
-    const p = new SidePanel({ accent: "#15803d", theme: "dark", defaultWidth: 820, showHistory: false });
+  test("customization options apply accent, theme, defaultWidth, mobileMargin, and showHistory", () => {
+    const p = new SidePanel({ accent: "#15803d", theme: "dark", defaultWidth: 820, mobileMargin: 16, showHistory: false });
     p.open();
     expect(p.root.style.getPropertyValue("--psa-accent")).toBe("#15803d");
     expect(p.root.dataset.psaTheme).toBe("dark");
     expect(p.root.dataset.psaHistory).toBe("off");
     expect(p.root.style.getPropertyValue("--psa-w")).toBe("820px");
+    expect(p.root.style.getPropertyValue("--psa-mobile-margin")).toBe("16px");
+    p.setMobileMargin("20px");
+    expect(p.root.style.getPropertyValue("--psa-mobile-margin")).toBe("20px");
+    p.setMobileMargin(null);
+    expect(p.root.style.getPropertyValue("--psa-mobile-margin")).toBe("");
+    p.setShowCopy(false);
+    expect(p.root.dataset.psaCopy).toBe("off");
+    p.setShowCopy(true);
+    expect(p.root.dataset.psaCopy).toBeUndefined();
     p.setAccent("#7c3aed");
     expect(p.root.style.getPropertyValue("--psa-accent")).toBe("#7c3aed");
     p.setTheme("light");
@@ -213,6 +222,29 @@ describe("SidePanel", () => {
     p.q('[data-psa="delete-selected"]').click();
     p.q('[data-psa="delete-confirm"]').click();
     expect(p.root.querySelectorAll(".psa-hist-row").length).toBe(0);
+
+    // Export all chats as Markdown triggers a connected <a download="all-chats.md"> click.
+    p.history.create("First chat", Date.now());
+    p.q("#agent-app").dispatchEvent(new CustomEvent("ns-turn-log", {
+      detail: { question: "First question", reply: "First answer." },
+      bubbles: true,
+    }));
+    p.history.create("Second chat", Date.now());
+    p.q("#agent-app").dispatchEvent(new CustomEvent("ns-turn-log", {
+      detail: { question: "Second question", reply: "Second answer." },
+      bubbles: true,
+    }));
+    const clicked = [];
+    const origClick = win.HTMLAnchorElement.prototype.click;
+    win.HTMLAnchorElement.prototype.click = function () { clicked.push({ download: this.download, inDoc: this.isConnected }); };
+    try {
+      p.q('[data-psa="export-active"]').click();
+      p.q('[data-psa="export-tab-md"]').click();
+      p.q('[data-psa="export-all-md"]').click();
+    } finally {
+      win.HTMLAnchorElement.prototype.click = origClick;
+    }
+    expect(clicked).toEqual([{ download: "all-chats.md", inDoc: true }]);
     p.destroy();
   });
 

@@ -1,5 +1,15 @@
 // Site-owned executable capabilities. Agent output is data, never executable code.
 // Changed by agentic-web. See README.md in this folder for what changed.
+//
+// Standards & specs reused:
+// - JSON Schema (bounded subset):
+//   `checkSchema()` validates action parameter definitions against an allowlist of
+//   standard JSON Schema keywords (`type`, `properties`, `required`, etc.) and fails
+//   closed on unsupported keywords rather than silently ignoring them.
+// - Minimum Viable Specification for a Worldwide Agentic Web (MVS):
+//   Models site actions exposed as `website_*` tools (`actions.agentTools`), with
+//   `irreversible` confirmation gates and `slyData: { reads, writes }` so private
+//   values never enter model prompts.
 export const plain = (v) => !!v && typeof v === "object" && !Array.isArray(v);
 const badKeys = new Set(["__proto__", "prototype", "constructor"]);
 export function cloneData(value) {

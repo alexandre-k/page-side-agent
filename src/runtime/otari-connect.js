@@ -1,10 +1,15 @@
 // otari-connect.js — the "Connect with Otari" sign-in.
 // Added by agentic-web. See README.md in this folder.
 //
-// Otari's app sign-in (OAuth with PKCE) gives this page a key for the visitor's own
-// otari.ai workspace, so the visitor does not copy and paste one. Sites need no app
-// registration: a site's client ID is its own origin. The key is saved like a pasted key
-// (byok.js).
+// Standards reused:
+// - OAuth 2.0 Authorization Code flow (RFC 6749) with PKCE (RFC 7636, S256):
+//   Uses the site's origin as `client_id`, sends an S256 `code_challenge` (unpadded
+//   base64url), checks both `state` and `iss` (issuer) on redirect, and swaps the
+//   one-time `code` for a visitor-owned workspace key without a client secret.
+// - Minimum Viable Specification for a Worldwide Agentic Web (MVS):
+//   Supports visitor-owned inference so sites do not pay for or hold user API keys.
+//
+// The key is saved like a pasted key (byok.js). Sites need no app registration.
 
 import { loadByokStore, saveTabByokSetup, upsertByokProfile } from "./byok.js";
 

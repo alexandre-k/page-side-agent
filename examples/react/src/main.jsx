@@ -8,8 +8,16 @@ const starters = [
   { label: "@demo-page Leave a note saying I liked it", prompt: "@demo-page Leave a note for the owner saying I liked the demo." },
   { label: "@deepwiki How does page-side-agent work?", prompt: "@deepwiki How does page-side-agent work?" },
 ];
+// Set VITE_HERMES_MCP_URL in your environment (e.g. .env.local) to enable Hermes.
+const hermesUrl = import.meta.env.VITE_HERMES_MCP_URL || "";
 const partners = [
   { name: "DeepWiki", mcp: "https://mcp.deepwiki.com/mcp", use: "Questions about how page-side-agent works" },
+  { name: "Context7", mcp: "https://mcp.context7.com/mcp", use: "Up-to-date library and framework documentation" },
+  { name: "Cloudflare Docs", mcp: "https://docs.mcp.cloudflare.com/mcp", use: "Questions about Cloudflare products and APIs" },
+  { name: "Microsoft Learn", mcp: "https://learn.microsoft.com/api/mcp", use: "Microsoft Learn technical docs and code samples" },
+  { name: "Hugging Face", mcp: "https://huggingface.co/mcp", use: "Finding ML models, datasets, and Hub repositories" },
+  { name: "Firecrawl", mcp: "https://mcp.firecrawl.dev/v2/mcp", use: "Extracting readable text from public web pages" },
+  ...(hermesUrl ? [{ name: "Hermes", mcp: hermesUrl, use: "Delegating tasks to your Hermes agent" }] : []),
 ];
 const dialogs = { leave_note: { title: "Leave this note?", sentence: "The note is kept for the page's owner.", confirm: "Leave the note", decline: "Don't leave it" } };
 const ACCENTS = ["#004ac6", "#15803d", "#7c3aed", "#c2410c"];
