@@ -1,0 +1,1307 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interactive Prototype — page-side-agent</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#004AC6',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#2563EB',
+        'light-on-primary-container': '#EEEFFF',
+        'light-secondary': '#495C95',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#EEF0FF',
+        'light-on-secondary-container': '#394C84',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-success': '#15803D',
+        'light-on-success': '#FFFFFF',
+        'light-background': '#FAF8FF',
+        'light-on-background': '#191B23',
+        'light-surface': '#FAF8FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F3F3FE',
+        'light-surface-container': '#EDEDF9',
+        'light-surface-container-high': '#E7E7F3',
+        'light-on-surface': '#191B23',
+        'light-on-surface-variant': '#434655',
+        'light-outline': '#737686',
+        'light-outline-variant': '#C3C6D7',
+        'dark-primary': '#B4C5FF',
+        'dark-on-primary': '#002A78',
+        'dark-primary-container': '#2563EB',
+        'dark-on-primary-container': '#EEEFFF',
+        'dark-secondary': '#B4C5FF',
+        'dark-on-secondary': '#182D63',
+        'dark-secondary-container': '#33467E',
+        'dark-on-secondary-container': '#DBE1FF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-success': '#4ADE80',
+        'dark-on-success': '#052E16',
+        'dark-background': '#11131B',
+        'dark-on-background': '#E1E2ED',
+        'dark-surface': '#11131B',
+        'dark-surface-container-lowest': '#0C0E16',
+        'dark-surface-container-low': '#191B23',
+        'dark-surface-container': '#1D1F27',
+        'dark-surface-container-high': '#282A32',
+        'dark-on-surface': '#E1E2ED',
+        'dark-on-surface-variant': '#C3C6D7',
+        'dark-outline': '#8D90A0',
+        'dark-outline-variant': '#434655',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'touch-target': '44px',
+      },
+      fontFamily: {
+        'headline': ['"Red Hat Display"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-sm': ['15px', { lineHeight: '20px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    dialog::backdrop { background-color: rgba(17, 19, 27, 0.45); }
+    @keyframes pulse-cursor { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+    .streaming-cursor { display: inline-block; width: 2px; height: 1em; vertical-align: text-bottom; animation: pulse-cursor 0.8s infinite; }
+  </style>
+</head>
+<body class="bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background font-body antialiased transition-colors duration-state-change">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Prototype Controls Header -->
+    <header class="border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low px-gutter-md sm:px-gutter-lg py-gutter-sm shrink-0">
+      <div class="flex flex-wrap items-center justify-between gap-gutter-sm sm:gap-gutter-md">
+        <div class="flex flex-wrap items-center gap-gutter-xs sm:gap-gutter-sm min-w-0">
+          <span class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">page-side-agent</span>
+          <span class="text-light-outline-variant dark:text-dark-outline-variant hidden sm:inline" aria-hidden="true">/</span>
+          <span class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant hidden sm:inline" data-design-text-token="body-md">Interactive prototype</span>
+          <span id="panel-width-badge" data-design-text-token="mono-sm" class="font-mono text-mono-sm px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">760px · Split (&gt;720px)</span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-gutter-sm max-w-full">
+          <nav aria-label="Linked screens" class="inline-flex max-w-full overflow-x-auto rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container p-gutter-xs gap-gutter-xs">
+            <a href="../mobile-chat-interface/MobileChatInterface.html" class="inline-flex items-center min-h-9 px-gutter-sm rounded-sm font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-lowest dark:hover:bg-dark-surface-container-high hover:text-light-on-surface dark:hover:text-dark-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary shrink-0">Mobile Drawer</a>
+            <a href="../export-share-modal/ExportShareModal.html" class="inline-flex items-center min-h-9 px-gutter-sm rounded-sm font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-lowest dark:hover:bg-dark-surface-container-high hover:text-light-on-surface dark:hover:text-dark-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary shrink-0">Export &amp; Share</a>
+            <a href="../chat-settings-panel/ChatSettingsPanel.html" class="inline-flex items-center min-h-9 px-gutter-sm rounded-sm font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-lowest dark:hover:bg-dark-surface-container-high hover:text-light-on-surface dark:hover:text-dark-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary shrink-0">Settings</a>
+            <a href="../conversation-history/ConversationHistory.html" class="inline-flex items-center min-h-9 px-gutter-sm rounded-sm font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-lowest dark:hover:bg-dark-surface-container-high hover:text-light-on-surface dark:hover:text-dark-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary shrink-0">History States</a>
+          </nav>
+
+          <div class="inline-flex max-w-full overflow-x-auto rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container p-gutter-xs" role="group" aria-label="Panel width presets">
+            <button type="button" data-preset-width="320" class="preset-btn min-h-9 px-gutter-sm sm:px-gutter-md rounded-sm font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary shrink-0">
+              <span data-design-text-token="label-lg">320px</span>
+            </button>
+            <button type="button" data-preset-width="360" class="preset-btn min-h-9 px-gutter-sm sm:px-gutter-md rounded-sm font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary shrink-0">
+              <span data-design-text-token="label-lg">360px</span>
+            </button>
+            <button type="button" data-preset-width="760" class="preset-btn min-h-9 px-gutter-sm sm:px-gutter-md rounded-sm font-label text-label-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary shrink-0">
+              <span data-design-text-token="label-lg">760px</span>
+            </button>
+            <button type="button" data-preset-width="full" class="preset-btn min-h-9 px-gutter-sm sm:px-gutter-md rounded-sm font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary shrink-0">
+              <span data-design-text-token="label-lg">Full</span>
+            </button>
+          </div>
+
+          <button id="proto-theme-toggle" type="button" aria-label="Toggle dark mode" class="inline-flex items-center justify-center gap-gutter-xs min-h-touch-target px-gutter-md rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span id="proto-theme-icon" class="material-symbols-outlined text-[18px]" aria-hidden="true">dark_mode</span>
+            <span id="proto-theme-label" data-design-text-token="label-lg" class="font-label text-label-lg">Dark mode</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Browser + Side Panel Workspace -->
+    <main id="workspace-frame" class="flex-1 flex min-h-[calc(1024px-64px)] sm:min-h-[760px] overflow-hidden" data-stitch-vh="min-h-[calc(1024px-64px)]===min-h-[calc(100dvh-64px)]">
+
+      <!-- Left: Simulated Host Website -->
+      <div id="host-webpage" class="flex-1 min-w-0 bg-light-surface dark:bg-dark-surface overflow-y-auto p-gutter-md sm:p-gutter-xl">
+        <div class="max-w-2xl mx-auto flex flex-col gap-gutter-lg">
+          <div id="host-mobile-back-bar" hidden class="flex items-center justify-between gap-gutter-sm pb-gutter-sm border-b border-light-outline-variant dark:border-dark-outline-variant">
+            <button id="btn-back-to-panel" type="button" class="inline-flex items-center gap-gutter-xs min-h-touch-target px-gutter-md rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Back to assistant</span>
+            </button>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Host page preview</span>
+          </div>
+          <div class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low">
+            <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-hidden="true">lock</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">https://docs.internal/engineering/rfc-q4-storage-migration</span>
+          </div>
+
+          <article class="flex flex-col gap-gutter-lg rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low p-gutter-xl">
+            <header class="flex flex-col gap-gutter-xs border-b border-light-outline-variant dark:border-dark-outline-variant pb-gutter-md">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary dark:text-dark-primary">RFC-2026-Q4 · Draft</span>
+              <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Q4 Storage Partition Migration</h1>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Owner: Core Storage · Reviewers: Billing Platform, SRE</p>
+            </header>
+
+            <section id="cite-target-1" class="rounded p-gutter-md transition-colors duration-state-change">
+              <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface mb-gutter-xs">3.2 Migration window &amp; dual-write latency</h2>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">
+                The schema backfill runs Thursday 02:00–06:00 UTC, overlapping with the weekly billing batch. Dual-writes add 12–18ms p99 latency on primary checkout writes until cutover completes.
+              </p>
+            </section>
+
+            <section id="cite-target-2" class="rounded p-gutter-md transition-colors duration-state-change">
+              <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface mb-gutter-xs">Appendix B: Rollback SLA</h2>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">
+                Legacy secondary indexes must remain warm for 72 hours post-cutover so SRE can revert traffic within 5 minutes without re-indexing.
+              </p>
+            </section>
+          </article>
+        </div>
+      </div>
+
+      <!-- Draggable Resize Handle -->
+      <div id="panel-resizer" role="separator" aria-orientation="vertical" aria-label="Resize side panel" tabindex="0" class="w-2 cursor-col-resize bg-light-surface-container dark:bg-dark-surface-container hover:bg-light-primary/30 dark:hover:bg-dark-primary/30 border-l border-r border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+        <div class="w-0.5 h-8 rounded-full bg-light-outline dark:bg-dark-outline"></div>
+      </div>
+
+      <!-- Right: page-side-agent Side Panel -->
+      <aside id="side-panel" style="width: 760px;" class="relative flex bg-light-surface-container-lowest dark:bg-dark-surface-container-low shrink-0 min-h-0 overflow-hidden">
+
+        <!-- HISTORY COLUMN (280px in wide mode, 100% in narrow mode when view === 'history') -->
+        <section id="history-pane" aria-label="Conversation history" class="flex flex-col border-r border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low min-h-0 shrink-0">
+          <!-- Default History Header -->
+          <div id="history-header-default" class="flex items-center justify-between px-gutter-sm py-gutter-xs border-b border-light-outline-variant dark:border-dark-outline-variant min-h-[52px] shrink-0">
+            <div class="flex items-center gap-gutter-xs">
+              <button id="btn-history-back" type="button" aria-label="Back to conversation" class="inline-flex items-center justify-center min-w-touch-target min-h-touch-target rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+              </button>
+              <h2 data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface px-gutter-xs">Chats</h2>
+            </div>
+
+            <div class="flex items-center gap-gutter-xs">
+              <button id="btn-export-settings" type="button" aria-label="Export settings" title="Default export destination" class="inline-flex items-center justify-center min-w-touch-target min-h-touch-target rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">tune</span>
+              </button>
+              <button id="proto-btn-select" type="button" class="inline-flex items-center justify-center min-h-touch-target px-gutter-md rounded font-label text-label-lg text-light-primary dark:text-dark-primary hover:bg-light-surface-container dark:hover:bg-dark-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                <span data-design-text-token="label-lg">Select</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Select Mode Header (hidden in default mode) -->
+          <div id="history-header-select" hidden class="flex items-center justify-between px-gutter-md py-gutter-xs border-b border-light-outline-variant dark:border-dark-outline-variant min-h-[52px] shrink-0">
+            <label class="inline-flex items-center gap-gutter-sm min-h-touch-target cursor-pointer select-none">
+              <input id="proto-select-all" type="checkbox" class="w-5 h-5 rounded-sm border-light-outline dark:border-dark-outline bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-primary dark:text-dark-primary focus:ring-2 focus:ring-light-primary focus:ring-offset-0">
+              <span data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">Select all</span>
+            </label>
+            <span id="proto-selected-count" data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">0 selected</span>
+          </div>
+
+          <!-- New Chat + Search (hidden in select mode) -->
+          <div id="history-top-controls" class="p-gutter-md flex flex-col gap-gutter-sm border-b border-light-outline-variant dark:border-dark-outline-variant shrink-0">
+            <button id="proto-btn-new-chat" type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm min-h-touch-target px-gutter-md rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:bg-light-primary-container dark:hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">New chat</span>
+            </button>
+
+            <div class="relative flex items-center w-full">
+              <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant dark:text-dark-on-surface-variant absolute left-gutter-md pointer-events-none" aria-hidden="true">search</span>
+              <input id="proto-search-input" type="search" aria-label="Search chats" placeholder="Search chats" class="w-full min-h-touch-target pl-9 pr-gutter-md rounded bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant font-body text-body-md focus:outline-none focus:border-light-primary dark:focus:border-dark-primary focus:ring-2 focus:ring-light-primary/25">
+            </div>
+          </div>
+
+          <!-- Scrollable List -->
+          <div id="proto-list-scroll" class="flex-1 overflow-y-auto p-gutter-sm"></div>
+
+          <!-- Empty State -->
+          <div id="proto-empty-state" hidden class="flex-1 flex flex-col items-center justify-center p-gutter-xl text-center gap-gutter-lg">
+            <p id="proto-empty-text" data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty max-w-[240px]">
+              No chats yet. Start a conversation about this page.
+            </p>
+            <div class="flex flex-wrap items-center justify-center gap-gutter-sm">
+              <button id="proto-btn-clear-search" type="button" hidden class="inline-flex items-center justify-center min-h-touch-target px-gutter-lg rounded bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Clear search</span>
+              </button>
+              <button id="proto-btn-empty-new" type="button" class="inline-flex items-center justify-center gap-gutter-sm min-h-touch-target px-gutter-lg rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add</span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">New chat</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Sticky Bottom Select Bar -->
+          <div id="proto-select-bar" hidden class="sticky bottom-0 z-10 border-t border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low px-gutter-sm py-gutter-sm flex items-center justify-between gap-gutter-xs shrink-0">
+            <div class="flex items-center gap-gutter-xs">
+              <button id="proto-btn-export" type="button" class="inline-flex items-center justify-center gap-gutter-xs min-h-touch-target px-gutter-sm rounded bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary disabled:opacity-40">
+                <svg class="w-4 h-4 shrink-0 text-light-on-surface-variant dark:text-dark-on-surface-variant" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M3.5 2.25C3.5 1.83579 3.83579 1.5 4.25 1.5H9.68934C9.88825 1.5 10.079 1.57902 10.2197 1.71967L12.7803 4.28033C12.921 4.42098 13 4.61175 13 4.81066V13.75C13 14.1642 12.6642 14.5 12.25 14.5H4.25C3.83579 14.5 3.5 14.1642 3.5 13.75V2.25Z" stroke="currentColor" stroke-width="1.35"></path>
+                  <path d="M5.75 7.5H10.25M5.75 10H10.25M5.75 12H8.25" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"></path>
+                </svg>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Export</span>
+              </button>
+              <button id="proto-btn-delete" type="button" class="inline-flex items-center justify-center min-h-touch-target px-gutter-sm rounded bg-light-error dark:bg-dark-error text-light-on-error dark:text-dark-on-error hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-error disabled:opacity-40">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Delete</span>
+              </button>
+            </div>
+            <button id="proto-btn-cancel-select" type="button" class="inline-flex items-center justify-center min-h-touch-target px-gutter-sm rounded font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+              <span data-design-text-token="label-lg">Cancel</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- OPEN CONVERSATION PANE -->
+        <section id="chat-pane" aria-label="Open conversation" class="flex-1 flex flex-col min-w-0 bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest">
+          <!-- Conversation Header -->
+          <div class="flex items-center justify-between gap-gutter-sm px-gutter-md py-gutter-xs border-b border-light-outline-variant dark:border-dark-outline-variant min-h-[52px] shrink-0">
+            <div class="flex items-center gap-gutter-xs min-w-0">
+              <button id="btn-open-history" type="button" aria-label="Open conversation history" class="inline-flex items-center justify-center min-w-touch-target min-h-touch-target rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu</span>
+              </button>
+              <h3 id="active-chat-title" data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface truncate">Summarize Q4 RFC draft</h3>
+            </div>
+
+            <div class="flex items-center gap-gutter-xs shrink-0">
+              <button id="btn-mobile-view-page" type="button" hidden aria-label="View host page" title="View host page" class="inline-flex items-center justify-center min-w-touch-target min-h-touch-target rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">article</span>
+              </button>
+              <button id="btn-export-active" type="button" aria-label="Export this chat" class="inline-flex items-center justify-center min-w-touch-target min-h-touch-target rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">ios_share</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Messages Thread -->
+          <div id="chat-messages" class="flex-1 overflow-y-auto p-gutter-lg flex flex-col gap-gutter-lg"></div>
+
+          <!-- Composer + Quick Suggestions -->
+          <div class="p-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-sm shrink-0">
+            <div class="flex flex-wrap gap-gutter-xs">
+              <button type="button" class="prompt-chip min-h-8 px-gutter-sm rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high font-label text-label-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary" data-prompt="Summarize this page in 5 concise bullet points">Summarize this page</button>
+              <button type="button" class="prompt-chip min-h-8 px-gutter-sm rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high font-label text-label-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary" data-prompt="Draft a structured wiki note from this RFC for our team space">Draft wiki note</button>
+              <button type="button" class="prompt-chip min-h-8 px-gutter-sm rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high font-label text-label-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary" data-prompt="List the action items and owners from this RFC">List action items</button>
+              <button type="button" class="prompt-chip min-h-8 px-gutter-sm rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high font-label text-label-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary" data-prompt="What is the rollback SLA if dual-write latency spikes?">Check rollback SLA</button>
+            </div>
+
+            <form id="composer-form" class="flex items-center gap-gutter-sm rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container px-gutter-md py-gutter-xs">
+              <input id="composer-input" type="text" placeholder="Ask about this page…" aria-label="Ask about this page" class="flex-1 bg-transparent border-0 font-body text-body-lg text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:ring-0">
+              <button id="btn-send-message" type="submit" aria-label="Send message" class="inline-flex items-center justify-center min-w-touch-target min-h-touch-target rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_upward</span>
+              </button>
+            </form>
+          </div>
+        </section>
+
+      </aside>
+    </main>
+
+    <!-- Floating Row Context Menu -->
+    <div id="proto-context-menu" hidden role="menu" aria-label="Chat options" class="fixed z-40 w-52 p-gutter-xs rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant shadow-lg">
+      <ul class="flex flex-col gap-gutter-xs">
+        <li role="none">
+          <button id="proto-menu-rename" role="menuitem" type="button" class="w-full flex items-center gap-gutter-sm min-h-touch-target px-gutter-md rounded text-left text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-hidden="true">edit</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md">Rename</span>
+          </button>
+        </li>
+        <li role="none">
+          <button id="proto-menu-export" role="menuitem" type="button" class="w-full flex items-center gap-gutter-sm min-h-touch-target px-gutter-md rounded text-left text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-hidden="true">description</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md">Export to wiki / notes</span>
+          </button>
+        </li>
+        <li role="none">
+          <button id="proto-menu-delete" role="menuitem" type="button" class="w-full flex items-center gap-gutter-sm min-h-touch-target px-gutter-md rounded text-left text-light-error dark:text-dark-error hover:bg-light-error-container/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-error">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md">Delete</span>
+          </button>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Delete Confirmation Dialog -->
+    <dialog id="proto-dialog-delete" role="alertdialog" aria-labelledby="proto-delete-title" aria-describedby="proto-delete-desc" class="p-0 rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant shadow-xl max-w-sm w-[calc(100%-32px)] m-auto">
+      <div class="p-gutter-lg flex flex-col gap-gutter-md">
+        <header>
+          <h2 id="proto-delete-title" data-design-text-token="title-md" class="font-headline text-title-md">Delete 3 chats?</h2>
+        </header>
+        <p id="proto-delete-desc" data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">They are removed from this browser and can&#39;t be recovered.</p>
+        <footer class="flex items-center justify-end gap-gutter-sm pt-gutter-sm">
+          <button id="proto-delete-cancel" type="button" class="min-h-touch-target px-gutter-lg rounded bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Cancel</span>
+          </button>
+          <button id="proto-delete-confirm" type="button" class="min-h-touch-target px-gutter-lg rounded bg-light-error dark:bg-dark-error text-light-on-error dark:text-dark-on-error hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-error">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Delete</span>
+          </button>
+        </footer>
+      </div>
+    </dialog>
+
+    <!-- Export to Wiki / Notes Sheet -->
+    <dialog id="proto-dialog-export" aria-labelledby="proto-export-title" class="p-0 rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant shadow-xl max-w-sm w-[calc(100%-32px)] m-auto">
+      <div class="p-gutter-lg flex flex-col gap-gutter-md">
+        <header class="flex items-center justify-between gap-gutter-sm">
+          <h2 id="proto-export-title" data-design-text-token="title-md" class="font-headline text-title-md">Export 3 chats</h2>
+          <button id="proto-export-close" type="button" aria-label="Close export sheet" class="inline-flex items-center justify-center min-w-touch-target min-h-touch-target -mr-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+          </button>
+        </header>
+
+        <div id="proto-export-form" class="flex flex-col gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="proto-export-app" data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Destination app</label>
+            <select id="proto-export-app" class="w-full min-h-touch-target px-gutter-md rounded bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant font-body text-body-md focus:outline-none focus:border-light-primary focus:ring-2 focus:ring-light-primary/25">
+              <option value="Notion">Notion</option>
+              <option value="Confluence">Confluence</option>
+              <option value="Obsidian">Obsidian</option>
+              <option value="Apple Notes">Apple Notes</option>
+              <option value="Markdown">Markdown (.md)</option>
+            </select>
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="proto-export-dest" data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Page or folder</label>
+            <select id="proto-export-dest" class="w-full min-h-touch-target px-gutter-md rounded bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant font-body text-body-md focus:outline-none focus:border-light-primary focus:ring-2 focus:ring-light-primary/25">
+              <option value="Research Notes">Research Notes</option>
+              <option value="Product Specs">Product Specs</option>
+              <option value="Engineering Wiki">Engineering Wiki</option>
+              <option value="Reading List">Reading List</option>
+            </select>
+          </div>
+
+          <div class="flex items-center justify-between gap-gutter-md min-h-touch-target">
+            <label id="proto-one-page-label" for="proto-one-page-toggle" data-design-text-token="body-md" class="font-body text-body-md cursor-pointer">One page per chat</label>
+            <button id="proto-one-page-toggle" type="button" role="switch" aria-checked="true" aria-labelledby="proto-one-page-label" class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-light-primary dark:bg-dark-primary transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+              <span id="proto-one-page-knob" class="pointer-events-none inline-block h-5 w-5 translate-x-5 rounded-full bg-light-on-primary dark:bg-dark-on-primary shadow-sm transition-transform duration-state-change"></span>
+            </button>
+          </div>
+        </div>
+
+        <div id="proto-export-progress" hidden class="py-gutter-lg flex flex-col gap-gutter-sm">
+          <div class="flex items-center gap-gutter-md">
+            <span class="material-symbols-outlined text-[22px] text-light-primary dark:text-dark-primary animate-spin" aria-hidden="true">progress_activity</span>
+            <span id="proto-export-progress-text" data-design-text-token="body-md" class="font-body text-body-md">Exporting 3 chats…</span>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-light-surface-container dark:bg-dark-surface-container overflow-hidden">
+            <div id="proto-export-progress-bar" class="h-full w-1/4 rounded-full bg-light-primary dark:bg-dark-primary transition-all duration-surface-enter"></div>
+          </div>
+        </div>
+
+        <footer id="proto-export-footer" class="flex items-center justify-between gap-gutter-sm pt-gutter-sm">
+          <a href="../export-share-modal/ExportShareModal.html" class="inline-flex items-center gap-gutter-xs min-h-touch-target font-label text-label-lg text-light-primary dark:text-dark-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-sm">
+            <span>Full Export &amp; Share</span>
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">open_in_new</span>
+          </a>
+          <div class="flex items-center gap-gutter-sm">
+            <button id="proto-export-cancel" type="button" class="min-h-touch-target px-gutter-lg rounded bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Cancel</span>
+            </button>
+            <button id="proto-export-submit" type="button" class="min-h-touch-target px-gutter-lg rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Export</span>
+            </button>
+          </div>
+        </footer>
+      </div>
+    </dialog>
+
+    <!-- Exported Note Preview Dialog -->
+    <dialog id="proto-dialog-export-preview" aria-labelledby="proto-export-preview-title" class="p-0 rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant shadow-xl w-[520px] max-w-[calc(100vw-32px)] backdrop:bg-black/40">
+      <div class="p-gutter-xl flex flex-col gap-gutter-md">
+        <header class="flex items-start justify-between gap-gutter-md">
+          <div>
+            <h3 id="proto-export-preview-title" data-design-text-token="title-md" class="font-headline text-title-md">Exported note</h3>
+            <p id="proto-export-preview-meta" data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant mt-gutter-xs"></p>
+          </div>
+          <button id="proto-export-preview-close" type="button" aria-label="Close exported note" class="inline-flex items-center justify-center min-w-touch-target min-h-touch-target rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+          </button>
+        </header>
+        <pre id="proto-export-preview-body" class="p-gutter-md rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface whitespace-pre-wrap max-h-[300px] overflow-y-auto"></pre>
+        <footer class="flex items-center justify-end gap-gutter-sm">
+          <button id="proto-export-preview-copy" type="button" class="inline-flex items-center gap-gutter-xs min-h-touch-target px-gutter-lg rounded bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">content_copy</span>
+            <span id="proto-export-preview-copy-label" data-design-text-token="label-lg" class="font-label text-label-lg">Copy Markdown</span>
+          </button>
+          <button id="proto-export-preview-done" type="button" class="min-h-touch-target px-gutter-lg rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Done</span>
+          </button>
+        </footer>
+      </div>
+    </dialog>
+
+    <!-- Default Export Settings Dialog -->
+    <dialog id="proto-dialog-settings" aria-labelledby="proto-settings-title" class="p-0 rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant shadow-xl w-[420px] max-w-[calc(100vw-32px)] backdrop:bg-black/40">
+      <div class="p-gutter-xl flex flex-col gap-gutter-lg">
+        <header class="flex items-start justify-between gap-gutter-md">
+          <div>
+            <h3 id="proto-settings-title" data-design-text-token="title-md" class="font-headline text-title-md">Default export destination</h3>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant mt-gutter-xs">Pre-fills your wiki or notes app whenever you export.</p>
+          </div>
+          <button id="proto-settings-close" type="button" aria-label="Close settings" class="inline-flex items-center justify-center min-w-touch-target min-h-touch-target rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+          </button>
+        </header>
+
+        <div class="flex flex-col gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="proto-settings-app" data-design-text-token="label-lg" class="font-label text-label-lg">Default wiki or notes app</label>
+            <select id="proto-settings-app" class="w-full min-h-touch-target px-gutter-md rounded bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant font-body text-body-md focus:outline-none focus:border-light-primary focus:ring-2 focus:ring-light-primary/25">
+              <option value="Notion">Notion</option>
+              <option value="Confluence">Confluence</option>
+              <option value="Obsidian">Obsidian</option>
+              <option value="Apple Notes">Apple Notes</option>
+              <option value="Markdown">Markdown (.md)</option>
+            </select>
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="proto-settings-dest" data-design-text-token="label-lg" class="font-label text-label-lg">Default destination</label>
+            <select id="proto-settings-dest" class="w-full min-h-touch-target px-gutter-md rounded bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant font-body text-body-md focus:outline-none focus:border-light-primary focus:ring-2 focus:ring-light-primary/25"></select>
+          </div>
+
+          <div class="flex items-center justify-between min-h-touch-target gap-gutter-md">
+            <div>
+              <div data-design-text-token="body-lg" class="font-body text-body-lg">One page per chat</div>
+              <div data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Default behavior when exporting multiple chats</div>
+            </div>
+            <button id="proto-settings-one-page-toggle" type="button" role="switch" aria-checked="true" aria-label="Default one page per chat" class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-light-primary dark:bg-dark-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+              <span id="proto-settings-one-page-knob" class="pointer-events-none inline-block h-5 w-5 translate-x-5 rounded-full bg-white shadow transition-transform"></span>
+            </button>
+          </div>
+        </div>
+
+        <footer class="flex items-center justify-between gap-gutter-sm">
+          <a href="../chat-settings-panel/ChatSettingsPanel.html" class="inline-flex items-center gap-gutter-xs min-h-touch-target font-label text-label-lg text-light-primary dark:text-dark-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-sm">
+            <span>Full Settings panel</span>
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">open_in_new</span>
+          </a>
+          <div class="flex items-center gap-gutter-sm">
+            <button id="proto-settings-cancel" type="button" class="min-h-touch-target px-gutter-lg rounded bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Cancel</span>
+            </button>
+            <button id="proto-settings-save" type="button" class="min-h-touch-target px-gutter-lg rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Save default</span>
+            </button>
+          </div>
+        </footer>
+      </div>
+    </dialog>
+
+    <!-- Success Toast -->
+    <div id="proto-toast" hidden role="status" aria-live="polite" class="fixed bottom-gutter-md left-gutter-md right-gutter-md sm:bottom-gutter-xl sm:left-auto sm:right-gutter-xl z-50 inline-flex items-center justify-between sm:justify-start gap-gutter-md min-h-touch-target px-gutter-md rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant shadow-lg">
+      <span class="material-symbols-outlined text-[20px] text-light-success dark:text-dark-success shrink-0" aria-hidden="true">check_circle</span>
+      <span id="proto-toast-text" data-design-text-token="body-md" class="font-body text-body-md flex-1 sm:flex-none truncate">Saved to Notion</span>
+      <button id="proto-toast-open" type="button" class="font-label text-label-lg text-light-primary dark:text-dark-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-sm px-gutter-xs min-h-8 shrink-0">Open</button>
+      <button type="button" aria-label="Dismiss notification" onclick="document.getElementById(&#39;proto-toast&#39;).hidden = true;" class="inline-flex items-center justify-center min-w-[32px] min-h-[32px] rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container shrink-0">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+      </button>
+    </div>
+
+  </div>
+
+  <script>
+    (function () {
+      const appFolders = {
+        Notion: ['Research Notes', 'Product Specs', 'Engineering Wiki', 'Reading List'],
+        Confluence: ['Core Storage Space', 'Engineering RFCs', 'SRE Runbooks'],
+        Obsidian: ['Vault / Inbox', 'Vault / Projects', 'Vault / Clippings'],
+        'Apple Notes': ['Work Notes', 'Quick Captures', 'Reading'],
+        Markdown: ['Downloads / page-side-agent', 'Desktop / Exports']
+      };
+
+      let chats = [
+        {
+          id: 'c1', group: 'Today', title: 'Summarize Q4 RFC draft',
+          preview: 'Key risks center on migration timing and dual-write...', time: '2:14 PM',
+          messages: [
+            { role: 'user', text: 'Summarize the open risks in this RFC and list which teams need to sign off.' },
+            {
+              role: 'assistant',
+              text: 'Key risks center on migration timing and dual-write latency during peak traffic. The Thursday 02:00 UTC backfill overlaps with the weekly billing batch, and legacy indexes must stay warm for 72 hours.',
+              citations: [
+                { label: 'Section 3.2: Migration window', target: 'cite-target-1' },
+                { label: 'Appendix B: Rollback SLA', target: 'cite-target-2' }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'c2', group: 'Today', title: 'Compare Stripe vs Adyen webhooks',
+          preview: 'Stripe retries exponentially up to 72 hours while...', time: '10:42 AM',
+          messages: [
+            { role: 'user', text: 'How do webhook retry windows compare between Stripe and Adyen?' },
+            { role: 'assistant', text: 'Stripe retries exponentially up to 72 hours in live mode. Adyen retries for up to 7 days with configurable backoff intervals.' }
+          ]
+        },
+        {
+          id: 'c3', group: 'Yesterday', title: 'Extract pricing tiers from competitor page',
+          preview: 'Pro plan starts at $24/seat billed annually with...', time: 'Yesterday',
+          messages: [
+            { role: 'user', text: 'Pull the per-seat pricing tiers from this page.' },
+            { role: 'assistant', text: 'Starter is free up to 3 seats. Pro starts at $24/seat billed annually, and Enterprise requires custom volume quoting.' }
+          ]
+        },
+        {
+          id: 'c4', group: 'Previous 7 days', title: 'Debug CSS grid overflow in sidebar',
+          preview: 'Adding min-w-0 to the flex child prevents...', time: 'Dec 18',
+          messages: [
+            { role: 'user', text: 'Why is my truncated chat title pushing the sidebar wider?' },
+            { role: 'assistant', text: 'Flex and grid children default to min-width: auto. Adding min-w-0 on the text wrapper allows text-overflow: ellipsis to clamp properly.' }
+          ]
+        },
+        {
+          id: 'c5', group: 'Older', title: 'Audit accessibility contrast ratios',
+          preview: 'Muted text should use on-surface-variant for 4.5:1...', time: 'Nov 29',
+          messages: [
+            { role: 'user', text: 'Check whether our secondary text meets WCAG AA.' },
+            { role: 'assistant', text: 'Use on-surface-variant (#434655 on #FAF8FF) for 4.5:1+ body contrast, and reserve outline (#737686) for borders.' }
+          ]
+        }
+      ];
+
+      let activeChatId = 'c1';
+      let selectMode = false;
+      let selectedIds = new Set();
+      let narrowView = 'chat'; // 'history' | 'chat' when panel <= 720px
+      let panelWidth = 760;
+      let mobilePagePeek = false;
+      let searchQuery = '';
+      let renamingId = null;
+      let contextTargetId = null;
+      let deleteTargetIds = [];
+      let exportTargetIds = [];
+      let longPressTimer = null;
+      let streamTimer = null;
+
+      const sidePanel = document.getElementById('side-panel');
+      const historyPane = document.getElementById('history-pane');
+      const chatPane = document.getElementById('chat-pane');
+      const listScroll = document.getElementById('proto-list-scroll');
+      const emptyState = document.getElementById('proto-empty-state');
+      const emptyText = document.getElementById('proto-empty-text');
+      const widthBadge = document.getElementById('panel-width-badge');
+      const contextMenu = document.getElementById('proto-context-menu');
+
+      function esc(str) {
+        return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+      }
+
+      function updateLayout() {
+        const viewportW = window.innerWidth;
+        const isMobileViewport = viewportW <= 720;
+        const effectiveWidth = isMobileViewport
+          ? viewportW
+          : (panelWidth === 'full' ? viewportW : Math.min(panelWidth, viewportW));
+        const isWide = !isMobileViewport && effectiveWidth > 720;
+        const isFullOverlay = isMobileViewport || panelWidth === 'full';
+
+        widthBadge.textContent = `${isFullOverlay ? '100%' : panelWidth + 'px'} · ${isWide ? 'Split (>720px)' : 'Stacked (≤720px)'}`;
+
+        const hostWebpage = document.getElementById('host-webpage');
+        const hostMobileBar = document.getElementById('host-mobile-back-bar');
+        const btnMobileViewPage = document.getElementById('btn-mobile-view-page');
+
+        if (isFullOverlay) {
+          document.getElementById('panel-resizer').hidden = true;
+          btnMobileViewPage.hidden = false;
+          if (mobilePagePeek) {
+            hostWebpage.hidden = false;
+            hostMobileBar.hidden = false;
+            sidePanel.hidden = true;
+          } else {
+            hostWebpage.hidden = true;
+            hostMobileBar.hidden = true;
+            sidePanel.hidden = false;
+            sidePanel.style.width = '100%';
+          }
+        } else {
+          mobilePagePeek = false;
+          hostWebpage.hidden = false;
+          hostMobileBar.hidden = true;
+          btnMobileViewPage.hidden = true;
+          sidePanel.hidden = false;
+          document.getElementById('panel-resizer').hidden = false;
+          sidePanel.style.width = effectiveWidth + 'px';
+        }
+
+        if (isWide) {
+          historyPane.hidden = false;
+          historyPane.style.width = '280px';
+          chatPane.hidden = false;
+          document.getElementById('btn-history-back').hidden = true;
+          document.getElementById('btn-open-history').hidden = true;
+        } else {
+          historyPane.style.width = '100%';
+          document.getElementById('btn-history-back').hidden = false;
+          document.getElementById('btn-open-history').hidden = false;
+          historyPane.hidden = (narrowView !== 'history');
+          chatPane.hidden = (narrowView !== 'chat');
+        }
+      }
+      window.addEventListener('resize', updateLayout);
+      document.getElementById('btn-mobile-view-page').addEventListener('click', () => {
+        mobilePagePeek = true;
+        updateLayout();
+      });
+      document.getElementById('btn-back-to-panel').addEventListener('click', () => {
+        mobilePagePeek = false;
+        updateLayout();
+      });
+
+      function renderHistory() {
+        document.getElementById('history-header-default').hidden = selectMode;
+        document.getElementById('history-header-select').hidden = !selectMode;
+        document.getElementById('history-top-controls').hidden = selectMode;
+        document.getElementById('proto-select-bar').hidden = !selectMode;
+
+        const q = searchQuery.trim().toLowerCase();
+        const filtered = chats.filter(c => !q || c.title.toLowerCase().includes(q) || c.preview.toLowerCase().includes(q));
+
+        if (filtered.length === 0) {
+          listScroll.hidden = true;
+          emptyState.hidden = false;
+          const hasQuery = q.length > 0 && chats.length > 0;
+          document.getElementById('proto-btn-clear-search').hidden = !hasQuery;
+          emptyText.textContent = chats.length === 0
+            ? 'No chats yet. Start a conversation about this page.'
+            : 'No matching chats found.';
+          return;
+        }
+        listScroll.hidden = false;
+        emptyState.hidden = true;
+
+        const groups = ['Today', 'Yesterday', 'Previous 7 days', 'Older'];
+        let html = '';
+        groups.forEach(group => {
+          const items = filtered.filter(c => c.group === group);
+          if (!items.length) return;
+          html += `<div class="mb-gutter-md"><div class="px-gutter-sm py-gutter-xs font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">${group}</div><ul class="flex flex-col gap-gutter-xs">`;
+          items.forEach(chat => {
+            if (selectMode) {
+              const checked = selectedIds.has(chat.id);
+              html += `<li>
+                <label class="flex items-center gap-gutter-sm min-h-touch-target rounded px-gutter-sm py-gutter-xs cursor-pointer ${checked ? 'bg-light-secondary-container/60 dark:bg-dark-secondary-container/60' : 'hover:bg-light-surface-container dark:hover:bg-dark-surface-container'}">
+                  <input type="checkbox" class="proto-row-check w-5 h-5 rounded-sm border-light-outline dark:border-dark-outline bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-primary dark:text-dark-primary focus:ring-2 focus:ring-light-primary shrink-0" data-id="${chat.id}" ${checked ? 'checked' : ''} />
+                  <div class="flex-1 min-w-0 py-gutter-xs">
+                    <div class="flex items-baseline justify-between gap-gutter-sm">
+                      <span class="font-title text-title-sm truncate">${esc(chat.title)}</span>
+                      <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums shrink-0">${esc(chat.time)}</span>
+                    </div>
+                    <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">${esc(chat.preview)}</p>
+                  </div>
+                </label>
+              </li>`;
+            } else {
+              const isActive = chat.id === activeChatId;
+              const rowCls = isActive
+                ? 'bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container'
+                : 'hover:bg-light-surface-container dark:hover:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface';
+              if (renamingId === chat.id) {
+                html += `<li class="flex items-center min-h-touch-target rounded px-gutter-sm py-gutter-xs bg-light-surface-container dark:bg-dark-surface-container">
+                  <input type="text" id="inline-rename-input" value="${esc(chat.title)}" class="w-full min-h-[36px] px-gutter-sm rounded border border-light-primary bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest font-title text-title-sm focus:outline-none" />
+                </li>`;
+              } else {
+                html += `<li class="group relative flex items-center gap-gutter-xs min-h-touch-target rounded px-gutter-sm py-gutter-xs ${rowCls}">
+                  <button type="button" class="proto-row-btn flex-1 min-w-0 text-left py-gutter-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-sm" data-id="${chat.id}">
+                    <div class="flex items-baseline justify-between gap-gutter-sm">
+                      <span class="font-title text-title-sm truncate">${esc(chat.title)}</span>
+                      <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums shrink-0 group-hover:hidden group-focus-within:hidden">${esc(chat.time)}</span>
+                    </div>
+                    <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">${esc(chat.preview)}</p>
+                  </button>
+                  <button type="button" aria-label="More options" data-menu-id="${chat.id}" class="proto-more-btn opacity-0 group-hover:opacity-100 focus-visible:opacity-100 group-focus-within:opacity-100 inline-flex items-center justify-center min-w-touch-target min-h-touch-target -mr-gutter-xs rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary shrink-0">
+                    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">more_horiz</span>
+                  </button>
+                </li>`;
+              }
+            }
+          });
+          html += `</ul></div>`;
+        });
+        listScroll.innerHTML = html;
+
+        if (renamingId) {
+          const inp = document.getElementById('inline-rename-input');
+          if (inp) {
+            inp.focus();
+            inp.select();
+            const commit = () => {
+              const val = inp.value.trim();
+              const target = chats.find(c => c.id === renamingId);
+              if (target && val) target.title = val;
+              renamingId = null;
+              renderHistory();
+              renderConversation();
+            };
+            inp.addEventListener('blur', commit);
+            inp.addEventListener('keydown', e => {
+              if (e.key === 'Enter') commit();
+              if (e.key === 'Escape') { renamingId = null; renderHistory(); }
+            });
+          }
+        }
+
+        if (selectMode) {
+          const count = selectedIds.size;
+          document.getElementById('proto-selected-count').textContent = `${count} selected`;
+          const sa = document.getElementById('proto-select-all');
+          sa.checked = count > 0 && count === chats.length;
+          sa.indeterminate = count > 0 && count < chats.length;
+          document.getElementById('proto-btn-export').disabled = count === 0;
+          document.getElementById('proto-btn-delete').disabled = count === 0;
+        }
+      }
+
+      function renderConversation() {
+        const chat = chats.find(c => c.id === activeChatId);
+        const msgBox = document.getElementById('chat-messages');
+        if (!chat || chat.messages.length === 0) {
+          document.getElementById('active-chat-title').textContent = chat ? chat.title : 'New chat';
+          msgBox.innerHTML = `<div class="my-auto text-center flex flex-col items-center gap-gutter-sm px-gutter-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+            <p class="font-body text-body-lg text-pretty max-w-xs">Ask anything about <span class="text-light-on-surface dark:text-dark-on-surface font-medium">Q4 Storage Partition Migration</span> or pick a quick prompt below.</p>
+          </div>`;
+          return;
+        }
+        document.getElementById('active-chat-title').textContent = chat.title;
+        let html = '';
+        chat.messages.forEach(m => {
+          if (m.role === 'user') {
+            html += `<div class="self-end max-w-[85%] rounded-md bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container px-gutter-lg py-gutter-md">
+              <p class="font-body text-body-lg">${esc(m.text)}</p>
+            </div>`;
+          } else {
+            html += `<div class="flex flex-col gap-gutter-sm max-w-prose">
+              <p class="font-body text-body-lg text-light-on-surface dark:text-dark-on-surface text-pretty">${esc(m.text)}${m.streaming ? '<span class="streaming-cursor bg-light-primary dark:bg-dark-primary ml-1"></span>' : ''}</p>`;
+            if (m.citations && m.citations.length) {
+              html += `<div class="flex flex-wrap gap-gutter-xs">`;
+              m.citations.forEach((cit, idx) => {
+                html += `<button type="button" class="cite-pill inline-flex items-center gap-gutter-xs min-h-[32px] px-gutter-sm rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container text-light-primary dark:text-dark-primary hover:bg-light-surface-container font-label text-label-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary" data-target="${cit.target}">
+                  <span>[${idx + 1}]</span>
+                  <span>${esc(cit.label)}</span>
+                </button>`;
+              });
+              html += `</div>`;
+            }
+            html += `</div>`;
+          }
+        });
+        msgBox.innerHTML = html;
+        msgBox.scrollTop = msgBox.scrollHeight;
+      }
+
+      // Citation click highlights host webpage section (and opens page peek on mobile/full-width)
+      document.getElementById('chat-messages').addEventListener('click', function (e) {
+        const pill = e.target.closest('.cite-pill');
+        if (!pill) return;
+        const targetEl = document.getElementById(pill.getAttribute('data-target'));
+        if (!targetEl) return;
+        if (window.innerWidth <= 720 || panelWidth === 'full') {
+          mobilePagePeek = true;
+          updateLayout();
+        }
+        targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        targetEl.classList.add('bg-light-secondary-container/60', 'dark:bg-dark-secondary-container/60');
+        setTimeout(() => targetEl.classList.remove('bg-light-secondary-container/60', 'dark:bg-dark-secondary-container/60'), 1400);
+      });
+
+      document.addEventListener('keydown', e => {
+        if (e.key !== 'Escape') return;
+        if (!contextMenu.hidden) {
+          contextMenu.hidden = true;
+          return;
+        }
+        if (selectMode) {
+          selectMode = false;
+          selectedIds.clear();
+          renderHistory();
+        }
+      });
+
+      // Stream simulated response
+      let activeStreamingMsg = null;
+      const sendBtn = document.getElementById('btn-send-message');
+      const sendBtnIcon = sendBtn.querySelector('.material-symbols-outlined');
+
+      function setStreamingUi(isStreaming) {
+        sendBtn.setAttribute('aria-label', isStreaming ? 'Stop generating' : 'Send message');
+        sendBtnIcon.textContent = isStreaming ? 'stop' : 'arrow_upward';
+      }
+
+      function stopStreaming() {
+        if (streamTimer) {
+          clearInterval(streamTimer);
+          streamTimer = null;
+        }
+        if (activeStreamingMsg) {
+          activeStreamingMsg.streaming = false;
+          activeStreamingMsg = null;
+        }
+        setStreamingUi(false);
+        renderHistory();
+        renderConversation();
+      }
+
+      function sendUserPrompt(text) {
+        const trimmed = text.trim();
+        if (!trimmed) return;
+        let chat = chats.find(c => c.id === activeChatId);
+        if (!chat) {
+          chat = { id: 'c_' + Date.now(), group: 'Today', title: trimmed.slice(0, 42), preview: trimmed, time: 'Just now', messages: [] };
+          chats.unshift(chat);
+          activeChatId = chat.id;
+        }
+        chat.messages.push({ role: 'user', text: trimmed });
+        chat.preview = trimmed;
+        const replyMsg = {
+          role: 'assistant',
+          text: '',
+          streaming: true,
+          citations: [{ label: 'Section 3.2: Migration window', target: 'cite-target-1' }]
+        };
+        activeStreamingMsg = replyMsg;
+        chat.messages.push(replyMsg);
+        setStreamingUi(true);
+        renderHistory();
+        renderConversation();
+
+        const fullReply = 'Based on the RFC on this page, Core Storage, Billing Platform, and SRE must sign off before Thursday 02:00 UTC so the 12–18ms dual-write window is monitored.';
+        const words = fullReply.split(' ');
+        let i = 0;
+        if (streamTimer) clearInterval(streamTimer);
+        streamTimer = setInterval(() => {
+          replyMsg.text += (i > 0 ? ' ' : '') + words[i++];
+          if (i >= words.length) {
+            chat.preview = replyMsg.text;
+            stopStreaming();
+          } else {
+            renderConversation();
+          }
+        }, 45);
+      }
+
+      document.getElementById('composer-form').addEventListener('submit', e => {
+        e.preventDefault();
+        if (streamTimer) {
+          stopStreaming();
+          return;
+        }
+        const inp = document.getElementById('composer-input');
+        sendUserPrompt(inp.value);
+        inp.value = '';
+      });
+      document.querySelectorAll('.prompt-chip').forEach(chip => {
+        chip.addEventListener('click', () => sendUserPrompt(chip.getAttribute('data-prompt')));
+      });
+
+      // New chat
+      function createNewChat() {
+        const newId = 'c_' + Date.now();
+        chats.unshift({ id: newId, group: 'Today', title: 'New conversation', preview: 'Ask anything about this page...', time: 'Just now', messages: [] });
+        activeChatId = newId;
+        narrowView = 'chat';
+        updateLayout();
+        renderHistory();
+        renderConversation();
+        document.getElementById('composer-input').focus();
+      }
+      document.getElementById('proto-btn-new-chat').addEventListener('click', createNewChat);
+      document.getElementById('proto-btn-empty-new').addEventListener('click', createNewChat);
+
+      // Search
+      const searchInputEl = document.getElementById('proto-search-input');
+      searchInputEl.addEventListener('input', e => {
+        searchQuery = e.target.value;
+        renderHistory();
+      });
+      searchInputEl.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && searchInputEl.value) {
+          e.stopPropagation();
+          searchInputEl.value = '';
+          searchQuery = '';
+          renderHistory();
+        }
+      });
+      document.getElementById('proto-btn-clear-search').addEventListener('click', () => {
+        searchQuery = '';
+        const input = document.getElementById('proto-search-input');
+        input.value = '';
+        renderHistory();
+        input.focus();
+      });
+
+      // Select mode
+      document.getElementById('proto-btn-select').addEventListener('click', () => {
+        selectMode = true;
+        renderHistory();
+      });
+      document.getElementById('proto-btn-cancel-select').addEventListener('click', () => {
+        selectMode = false;
+        selectedIds.clear();
+        renderHistory();
+      });
+      document.getElementById('proto-select-all').addEventListener('change', e => {
+        if (e.target.checked) chats.forEach(c => selectedIds.add(c.id));
+        else selectedIds.clear();
+        renderHistory();
+      });
+
+      // List interactions
+      listScroll.addEventListener('change', e => {
+        if (e.target.classList.contains('proto-row-check')) {
+          const id = e.target.getAttribute('data-id');
+          if (e.target.checked) selectedIds.add(id);
+          else selectedIds.delete(id);
+          renderHistory();
+        }
+      });
+      listScroll.addEventListener('pointerdown', e => {
+        const btn = e.target.closest('.proto-row-btn');
+        if (!btn) return;
+        const id = btn.getAttribute('data-id');
+        longPressTimer = setTimeout(() => {
+          selectMode = true;
+          selectedIds.add(id);
+          renderHistory();
+        }, 500);
+      });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => {
+        listScroll.addEventListener(ev, () => { if (longPressTimer) clearTimeout(longPressTimer); });
+      });
+      listScroll.addEventListener('click', e => {
+        const more = e.target.closest('.proto-more-btn');
+        if (more) {
+          e.stopPropagation();
+          contextTargetId = more.getAttribute('data-menu-id');
+          const r = more.getBoundingClientRect();
+          contextMenu.style.top = Math.min(r.bottom + 4, window.innerHeight - 160) + 'px';
+          contextMenu.style.left = Math.min(r.right - 208, window.innerWidth - 220) + 'px';
+          contextMenu.hidden = false;
+          return;
+        }
+        const row = e.target.closest('.proto-row-btn');
+        if (row) {
+          activeChatId = row.getAttribute('data-id');
+          narrowView = 'chat';
+          updateLayout();
+          renderHistory();
+          renderConversation();
+        }
+      });
+      listScroll.addEventListener('contextmenu', e => {
+        const row = e.target.closest('.proto-row-btn');
+        if (!row) return;
+        e.preventDefault();
+        contextTargetId = row.getAttribute('data-id');
+        contextMenu.style.top = Math.min(e.clientY + 4, window.innerHeight - 160) + 'px';
+        contextMenu.style.left = Math.min(e.clientX, window.innerWidth - 220) + 'px';
+        contextMenu.hidden = false;
+      });
+      document.addEventListener('click', e => {
+        if (!contextMenu.hidden && !contextMenu.contains(e.target) && !e.target.closest('.proto-more-btn')) {
+          contextMenu.hidden = true;
+        }
+      });
+
+      // Context menu actions
+      document.getElementById('proto-menu-rename').addEventListener('click', () => {
+        contextMenu.hidden = true;
+        renamingId = contextTargetId;
+        renderHistory();
+      });
+      document.getElementById('proto-menu-export').addEventListener('click', () => {
+        contextMenu.hidden = true;
+        openExport([contextTargetId]);
+      });
+      document.getElementById('proto-menu-delete').addEventListener('click', () => {
+        contextMenu.hidden = true;
+        openDelete([contextTargetId]);
+      });
+
+      // Delete flow
+      const delDialog = document.getElementById('proto-dialog-delete');
+      function openDelete(ids) {
+        deleteTargetIds = ids;
+        const n = ids.length;
+        document.getElementById('proto-delete-title').textContent = `Delete ${n} ${n === 1 ? 'chat' : 'chats'}?`;
+        document.getElementById('proto-delete-desc').textContent = n === 1
+          ? "It is removed from this browser and can't be recovered."
+          : "They are removed from this browser and can't be recovered.";
+        delDialog.showModal();
+      }
+      document.getElementById('proto-btn-delete').addEventListener('click', () => openDelete(Array.from(selectedIds)));
+      document.getElementById('proto-delete-cancel').addEventListener('click', () => delDialog.close());
+      document.getElementById('proto-delete-confirm').addEventListener('click', () => {
+        chats = chats.filter(c => !deleteTargetIds.includes(c.id));
+        deleteTargetIds.forEach(id => selectedIds.delete(id));
+        if (!chats.some(c => c.id === activeChatId)) {
+          activeChatId = chats[0] ? chats[0].id : null;
+        }
+        if (selectedIds.size === 0) selectMode = false;
+        delDialog.close();
+        renderHistory();
+        renderConversation();
+      });
+
+      // Export flow & Default Export Settings
+      let exportDefaults = { app: 'Notion', dest: 'Research Notes', onePerChat: true };
+      const expDialog = document.getElementById('proto-dialog-export');
+      const expAppSelect = document.getElementById('proto-export-app');
+      const expDestSelect = document.getElementById('proto-export-dest');
+      function refreshFolders(appSelect = expAppSelect, destSelect = expDestSelect) {
+        const folders = appFolders[appSelect.value] || [];
+        destSelect.innerHTML = folders.map(f => `<option value="${esc(f)}">${esc(f)}</option>`).join('');
+      }
+      expAppSelect.addEventListener('change', () => refreshFolders(expAppSelect, expDestSelect));
+      refreshFolders(expAppSelect, expDestSelect);
+
+      const onePageBtn = document.getElementById('proto-one-page-toggle');
+      const onePageKnob = document.getElementById('proto-one-page-knob');
+      function setSwitchState(btn, knob, checked) {
+        btn.setAttribute('aria-checked', String(checked));
+        btn.classList.toggle('bg-light-primary', checked);
+        btn.classList.toggle('dark:bg-dark-primary', checked);
+        btn.classList.toggle('bg-light-outline-variant', !checked);
+        knob.classList.toggle('translate-x-5', checked);
+        knob.classList.toggle('translate-x-0', !checked);
+      }
+
+      function openExport(ids) {
+        exportTargetIds = ids;
+        const n = ids.length;
+        expAppSelect.value = exportDefaults.app;
+        refreshFolders(expAppSelect, expDestSelect);
+        expDestSelect.value = exportDefaults.dest;
+        setSwitchState(onePageBtn, onePageKnob, exportDefaults.onePerChat);
+        document.getElementById('proto-export-title').textContent = `Export ${n} ${n === 1 ? 'chat' : 'chats'}`;
+        document.getElementById('proto-export-form').hidden = false;
+        document.getElementById('proto-export-footer').hidden = false;
+        document.getElementById('proto-export-progress').hidden = true;
+        expDialog.showModal();
+      }
+      document.getElementById('proto-btn-export').addEventListener('click', () => openExport(Array.from(selectedIds)));
+      document.getElementById('btn-export-active').addEventListener('click', () => openExport(activeChatId ? [activeChatId] : []));
+      document.getElementById('proto-export-close').addEventListener('click', () => expDialog.close());
+      document.getElementById('proto-export-cancel').addEventListener('click', () => expDialog.close());
+
+      onePageBtn.addEventListener('click', () => {
+        setSwitchState(onePageBtn, onePageKnob, onePageBtn.getAttribute('aria-checked') !== 'true');
+      });
+
+      const settingsDialog = document.getElementById('proto-dialog-settings');
+      const settingsApp = document.getElementById('proto-settings-app');
+      const settingsDest = document.getElementById('proto-settings-dest');
+      const settingsOneBtn = document.getElementById('proto-settings-one-page-toggle');
+      const settingsOneKnob = document.getElementById('proto-settings-one-page-knob');
+      settingsApp.addEventListener('change', () => refreshFolders(settingsApp, settingsDest));
+      settingsOneBtn.addEventListener('click', () => {
+        setSwitchState(settingsOneBtn, settingsOneKnob, settingsOneBtn.getAttribute('aria-checked') !== 'true');
+      });
+      document.getElementById('btn-export-settings').addEventListener('click', () => {
+        settingsApp.value = exportDefaults.app;
+        refreshFolders(settingsApp, settingsDest);
+        settingsDest.value = exportDefaults.dest;
+        setSwitchState(settingsOneBtn, settingsOneKnob, exportDefaults.onePerChat);
+        settingsDialog.showModal();
+      });
+      document.getElementById('proto-settings-close').addEventListener('click', () => settingsDialog.close());
+      document.getElementById('proto-settings-cancel').addEventListener('click', () => settingsDialog.close());
+      document.getElementById('proto-settings-save').addEventListener('click', () => {
+        exportDefaults = {
+          app: settingsApp.value,
+          dest: settingsDest.value,
+          onePerChat: settingsOneBtn.getAttribute('aria-checked') === 'true'
+        };
+        settingsDialog.close();
+        document.getElementById('proto-toast-text').textContent = `Default export: ${exportDefaults.app} · ${exportDefaults.dest}`;
+        document.getElementById('proto-toast-open').hidden = true;
+        const t = document.getElementById('proto-toast');
+        t.hidden = false;
+        setTimeout(() => {
+          t.hidden = true;
+          document.getElementById('proto-toast-open').hidden = false;
+        }, 4000);
+      });
+
+      let lastExportSummary = { app: 'Notion', dest: 'Engineering Wiki', body: '' };
+      const expPreviewDialog = document.getElementById('proto-dialog-export-preview');
+      document.getElementById('proto-export-preview-close').addEventListener('click', () => expPreviewDialog.close());
+      document.getElementById('proto-export-preview-done').addEventListener('click', () => expPreviewDialog.close());
+      document.getElementById('proto-export-preview-copy').addEventListener('click', () => {
+        const label = document.getElementById('proto-export-preview-copy-label');
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(lastExportSummary.body).catch(() => {});
+        }
+        label.textContent = 'Copied';
+        setTimeout(() => { label.textContent = 'Copy Markdown'; }, 1800);
+      });
+      document.getElementById('proto-toast-open').addEventListener('click', () => {
+        document.getElementById('proto-toast').hidden = true;
+        document.getElementById('proto-export-preview-title').textContent = `Saved to ${lastExportSummary.app}`;
+        document.getElementById('proto-export-preview-meta').textContent = `Destination: ${lastExportSummary.dest}`;
+        document.getElementById('proto-export-preview-body').textContent = lastExportSummary.body;
+        expPreviewDialog.showModal();
+      });
+
+      document.getElementById('proto-export-submit').addEventListener('click', () => {
+        const app = expAppSelect.value;
+        const dest = expDestSelect.value;
+        const onePerChat = onePageBtn.getAttribute('aria-checked') === 'true';
+        const exportedChats = chats.filter(c => exportTargetIds.includes(c.id));
+        const list = exportedChats.length ? exportedChats : (activeChatId ? chats.filter(c => c.id === activeChatId) : []);
+        const n = list.length || 1;
+        lastExportSummary = {
+          app,
+          dest: `${dest}${onePerChat ? ' · One page per chat' : ' · Combined page'}`,
+          body: list.map(c => {
+            const msgs = c.messages.map(m => `**${m.role === 'user' ? 'You' : 'Assistant'}:** ${m.text}`).join('\n\n');
+            return `# ${c.title}\n_Group: ${c.group} · ${c.time}_\n\n${msgs || c.preview}`;
+          }).join('\n\n---\n\n')
+        };
+
+        document.getElementById('proto-export-form').hidden = true;
+        document.getElementById('proto-export-footer').hidden = true;
+        document.getElementById('proto-export-progress').hidden = false;
+        const bar = document.getElementById('proto-export-progress-bar');
+        const txt = document.getElementById('proto-export-progress-text');
+        txt.textContent = `Exporting ${n} ${n === 1 ? 'chat' : 'chats'} to ${app}…`;
+        bar.style.width = '30%';
+        setTimeout(() => { bar.style.width = '75%'; }, 300);
+        setTimeout(() => { bar.style.width = '100%'; }, 650);
+        setTimeout(() => {
+          expDialog.close();
+          selectMode = false;
+          selectedIds.clear();
+          renderHistory();
+          document.getElementById('proto-toast-text').textContent = `Saved to ${app}`;
+          const t = document.getElementById('proto-toast');
+          t.hidden = false;
+          setTimeout(() => { t.hidden = true; }, 5000);
+        }, 950);
+      });
+
+      // Narrow navigation (Back arrow <-> History)
+      document.getElementById('btn-open-history').addEventListener('click', () => {
+        narrowView = 'history';
+        updateLayout();
+      });
+      document.getElementById('btn-history-back').addEventListener('click', () => {
+        narrowView = 'chat';
+        updateLayout();
+      });
+
+      // Width presets & Drag resizer
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const val = btn.getAttribute('data-preset-width');
+          panelWidth = val === 'full' ? 'full' : parseInt(val, 10);
+          document.querySelectorAll('.preset-btn').forEach(b => {
+            const active = b === btn;
+            b.classList.toggle('bg-light-surface-container-lowest', active);
+            b.classList.toggle('dark:bg-dark-surface-container-high', active);
+            b.classList.toggle('text-light-on-surface', active);
+            b.classList.toggle('dark:text-dark-on-surface', active);
+            b.classList.toggle('shadow-sm', active);
+          });
+          updateLayout();
+        });
+      });
+
+      let dragging = false;
+      const resizer = document.getElementById('panel-resizer');
+      resizer.addEventListener('pointerdown', e => {
+        dragging = true;
+        resizer.setPointerCapture(e.pointerId);
+      });
+      resizer.addEventListener('pointermove', e => {
+        if (!dragging) return;
+        const w = Math.max(320, Math.min(window.innerWidth - 180, window.innerWidth - e.clientX));
+        panelWidth = Math.round(w);
+        updateLayout();
+      });
+      resizer.addEventListener('pointerup', () => { dragging = false; });
+      resizer.addEventListener('keydown', e => {
+        if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+        e.preventDefault();
+        const current = panelWidth === 'full' ? window.innerWidth : panelWidth;
+        const delta = e.key === 'ArrowLeft' ? 24 : -24;
+        panelWidth = Math.max(320, Math.min(window.innerWidth - 180, current + delta));
+        updateLayout();
+      });
+
+      // Theme toggle
+      document.getElementById('proto-theme-toggle').addEventListener('click', () => {
+        const isDark = document.documentElement.classList.toggle('dark');
+        document.getElementById('proto-theme-icon').textContent = isDark ? 'light_mode' : 'dark_mode';
+        document.getElementById('proto-theme-label').textContent = isDark ? 'Light mode' : 'Dark mode';
+      });
+
+      updateLayout();
+      renderHistory();
+      renderConversation();
+    })();
+  </script>
+
+
+</body></html>

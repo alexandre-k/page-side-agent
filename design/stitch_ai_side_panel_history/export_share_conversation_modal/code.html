@@ -1,0 +1,368 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Export &amp; Share Conversation Modal — page-side-agent</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#004AC6',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#2563EB',
+        'light-on-primary-container': '#EEEFFF',
+        'light-secondary': '#495C95',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#EEF0FF',
+        'light-on-secondary-container': '#394C84',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-success': '#15803D',
+        'light-on-success': '#FFFFFF',
+        'light-background': '#FAF8FF',
+        'light-on-background': '#191B23',
+        'light-surface': '#FAF8FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F3F3FE',
+        'light-surface-container': '#EDEDF9',
+        'light-surface-container-high': '#E7E7F3',
+        'light-on-surface': '#191B23',
+        'light-on-surface-variant': '#434655',
+        'light-outline': '#737686',
+        'light-outline-variant': '#C3C6D7',
+        'dark-primary': '#B4C5FF',
+        'dark-on-primary': '#002A78',
+        'dark-primary-container': '#2563EB',
+        'dark-on-primary-container': '#EEEFFF',
+        'dark-secondary': '#B4C5FF',
+        'dark-on-secondary': '#182D63',
+        'dark-secondary-container': '#33467E',
+        'dark-on-secondary-container': '#DBE1FF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-success': '#4ADE80',
+        'dark-on-success': '#052E16',
+        'dark-background': '#11131B',
+        'dark-on-background': '#E1E2ED',
+        'dark-surface': '#11131B',
+        'dark-surface-container-lowest': '#0C0E16',
+        'dark-surface-container-low': '#191B23',
+        'dark-surface-container': '#1D1F27',
+        'dark-surface-container-high': '#282A32',
+        'dark-on-surface': '#E1E2ED',
+        'dark-on-surface-variant': '#C3C6D7',
+        'dark-outline': '#8D90A0',
+        'dark-outline-variant': '#434655',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'touch-target': '44px',
+      },
+      fontFamily: {
+        'headline': ['"Red Hat Display"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-sm': ['15px', { lineHeight: '20px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background font-body antialiased transition-colors duration-state-change">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Header -->
+    <header class="border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low px-gutter-lg py-gutter-sm shrink-0">
+      <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">page-side-agent</span>
+          <span class="text-light-outline-variant dark:text-dark-outline-variant" aria-hidden="true">/</span>
+          <span class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-md">Export &amp; share conversation modal</span>
+        </div>
+
+        <button id="exp-theme-toggle" type="button" aria-label="Toggle dark mode" class="inline-flex items-center justify-center gap-gutter-xs min-h-touch-target px-gutter-md rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+          <span id="exp-theme-icon" class="material-symbols-outlined text-[18px]" aria-hidden="true">dark_mode</span>
+          <span id="exp-theme-label" data-design-text-token="label-lg" class="font-label text-label-lg">Dark mode</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Centered Modal Showcase -->
+    <main class="flex-1 flex items-center justify-center p-gutter-lg sm:p-gutter-xl">
+      <section aria-labelledby="exp-modal-title" class="w-full max-w-[480px] rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant shadow-xl overflow-hidden">
+        <div class="p-gutter-xl flex flex-col gap-gutter-lg">
+
+          <!-- Modal Header -->
+          <header class="flex items-start justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="inline-flex items-center justify-center w-9 h-9 rounded bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container shrink-0">
+                <svg class="w-4 h-4" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M3.5 2.25C3.5 1.83579 3.83579 1.5 4.25 1.5H9.68934C9.88825 1.5 10.079 1.57902 10.2197 1.71967L12.7803 4.28033C12.921 4.42098 13 4.61175 13 4.81066V13.75C13 14.1642 12.6642 14.5 12.25 14.5H4.25C3.83579 14.5 3.5 14.1642 3.5 13.75V2.25Z" stroke="currentColor" stroke-width="1.35"></path>
+                  <path d="M5.75 7.5H10.25M5.75 10H10.25M5.75 12H8.25" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"></path>
+                </svg>
+              </span>
+              <div>
+                <h1 id="exp-modal-title" data-design-text-token="title-md" class="font-headline text-title-md">Export &amp; share 3 chats</h1>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Save to any wiki or note-taking app, or copy as Markdown.</p>
+              </div>
+            </div>
+          </header>
+
+          <!-- Mode Tabs: Export to App vs Share & Copy -->
+          <div class="grid grid-cols-2 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container p-gutter-xs" role="tablist" aria-label="Export or share mode">
+            <button id="tab-export-app" type="button" role="tab" aria-selected="true" class="min-h-9 rounded-sm font-label text-label-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+              <span data-design-text-token="label-lg">Export to wiki / notes</span>
+            </button>
+            <button id="tab-share-link" type="button" role="tab" aria-selected="false" class="min-h-9 rounded-sm font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+              <span data-design-text-token="label-lg">Share &amp; Markdown</span>
+            </button>
+          </div>
+
+          <!-- PANEL 1: Export to Wiki / Notes -->
+          <div id="panel-export-app" class="flex flex-col gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="exp-app-select" data-design-text-token="label-lg" class="font-label text-label-lg">Wiki or notes app</label>
+              <select id="exp-app-select" class="w-full min-h-touch-target px-gutter-md rounded bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant font-body text-body-md focus:outline-none focus:border-light-primary focus:ring-2 focus:ring-light-primary/25">
+                <option value="Notion">Notion</option>
+                <option value="Confluence">Confluence</option>
+                <option value="Obsidian">Obsidian</option>
+                <option value="Apple Notes">Apple Notes</option>
+                <option value="Markdown">Markdown (.md)</option>
+              </select>
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="exp-dest-select" data-design-text-token="label-lg" class="font-label text-label-lg">Destination</label>
+              <select id="exp-dest-select" class="w-full min-h-touch-target px-gutter-md rounded bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant font-body text-body-md focus:outline-none focus:border-light-primary focus:ring-2 focus:ring-light-primary/25"></select>
+            </div>
+
+            <div class="flex items-center justify-between gap-gutter-md min-h-touch-target">
+              <label id="exp-one-page-label" for="exp-one-page-toggle" data-design-text-token="body-md" class="font-body text-body-md cursor-pointer">One page per chat</label>
+              <button id="exp-one-page-toggle" type="button" role="switch" aria-checked="true" aria-labelledby="exp-one-page-label" class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-light-primary dark:bg-dark-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+                <span id="exp-one-page-knob" class="pointer-events-none inline-block h-5 w-5 translate-x-5 rounded-full bg-white shadow-sm transition-transform"></span>
+              </button>
+            </div>
+
+            <!-- Progress State -->
+            <div id="exp-progress-box" hidden class="py-gutter-sm flex flex-col gap-gutter-sm">
+              <div class="flex items-center gap-gutter-md">
+                <span class="material-symbols-outlined text-[20px] text-light-primary dark:text-dark-primary animate-spin" aria-hidden="true">progress_activity</span>
+                <span id="exp-progress-label" data-design-text-token="body-md" class="font-body text-body-md">Exporting 3 chats to Notion…</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-light-surface-container dark:bg-dark-surface-container overflow-hidden">
+                <div id="exp-progress-bar" class="h-full w-1/4 rounded-full bg-light-primary dark:bg-dark-primary transition-all duration-surface-enter"></div>
+              </div>
+            </div>
+
+            <footer class="flex items-center justify-end gap-gutter-sm pt-gutter-xs">
+              <button id="exp-btn-cancel" type="button" class="min-h-touch-target px-gutter-lg rounded bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Cancel</span>
+              </button>
+              <button id="exp-btn-submit" type="button" class="min-h-touch-target px-gutter-lg rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Export</span>
+              </button>
+            </footer>
+          </div>
+
+          <!-- PANEL 2: Share Link & Raw Markdown -->
+          <div id="panel-share-link" hidden class="flex flex-col gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="exp-share-url" data-design-text-token="label-lg" class="font-label text-label-lg">Read-only snapshot link</label>
+              <div class="flex items-center gap-gutter-sm">
+                <input id="exp-share-url" type="text" readonly value="https://share.page-side-agent.local/s/rfc-q4-migration" class="flex-1 min-h-touch-target px-gutter-md rounded bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant font-mono text-mono-sm">
+                <button id="exp-btn-copy-link" type="button" class="min-h-touch-target px-gutter-md rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary shrink-0">
+                  <span id="exp-copy-link-label" data-design-text-token="label-lg" class="font-label text-label-lg">Copy link</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Markdown preview</span>
+                <button id="exp-btn-copy-md" type="button" class="font-label text-label-sm text-light-primary dark:text-dark-primary hover:underline px-gutter-xs py-gutter-xs">
+                  <span id="exp-copy-md-label">Copy Markdown</span>
+                </button>
+              </div>
+              <pre class="p-gutter-md rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface whitespace-pre-wrap max-h-[180px] overflow-y-auto"># Summarize Q4 RFC draft
+- Backfill runs Thursday 02:00–06:00 UTC
+- Dual-write adds 12–18ms p99 latency
+- Legacy indexes remain warm for 72h</pre>
+            </div>
+          </div>
+
+        </div>
+      </section>
+    </main>
+
+    <!-- Saved Toast -->
+    <div id="exp-toast" hidden role="status" aria-live="polite" class="fixed bottom-gutter-xl right-gutter-xl z-50 inline-flex items-center gap-gutter-md min-h-touch-target px-gutter-md rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant shadow-lg">
+      <span class="material-symbols-outlined text-[20px] text-light-success dark:text-dark-success" aria-hidden="true">check_circle</span>
+      <span id="exp-toast-text" data-design-text-token="body-md" class="font-body text-body-md">Saved to Notion</span>
+      <a href="#open" onclick="event.preventDefault(); document.getElementById(&#39;exp-toast&#39;).hidden = true;" class="font-label text-label-lg text-light-primary dark:text-dark-primary hover:underline px-gutter-xs">Open</a>
+      <button type="button" aria-label="Dismiss notification" onclick="document.getElementById(&#39;exp-toast&#39;).hidden = true;" class="inline-flex items-center justify-center min-w-[32px] min-h-[32px] rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+      </button>
+    </div>
+
+  </div>
+
+  <script>
+    (function () {
+      const appFolders = {
+        Notion: ['Research Notes', 'Product Specs', 'Engineering Wiki', 'Reading List'],
+        Confluence: ['Core Storage Space', 'Engineering RFCs', 'SRE Runbooks'],
+        Obsidian: ['Vault / Inbox', 'Vault / Projects', 'Vault / Clippings'],
+        'Apple Notes': ['Work Notes', 'Quick Captures', 'Reading'],
+        Markdown: ['Downloads / page-side-agent', 'Desktop / Exports']
+      };
+
+      const appSelect = document.getElementById('exp-app-select');
+      const destSelect = document.getElementById('exp-dest-select');
+      function refreshFolders() {
+        const list = appFolders[appSelect.value] || [];
+        destSelect.innerHTML = list.map(f => `<option value="${f}">${f}</option>`).join('');
+      }
+      appSelect.addEventListener('change', refreshFolders);
+      refreshFolders();
+
+      const tabExport = document.getElementById('tab-export-app');
+      const tabShare = document.getElementById('tab-share-link');
+      const panelExport = document.getElementById('panel-export-app');
+      const panelShare = document.getElementById('panel-share-link');
+
+      function setTab(mode) {
+        const isExport = mode === 'export';
+        tabExport.setAttribute('aria-selected', String(isExport));
+        tabShare.setAttribute('aria-selected', String(!isExport));
+        panelExport.hidden = !isExport;
+        panelShare.hidden = isExport;
+        [tabExport, tabShare].forEach(t => {
+          const active = (t === tabExport) === isExport;
+          t.classList.toggle('bg-light-surface-container-lowest', active);
+          t.classList.toggle('dark:bg-dark-surface-container-high', active);
+          t.classList.toggle('text-light-on-surface', active);
+          t.classList.toggle('dark:text-dark-on-surface', active);
+          t.classList.toggle('shadow-sm', active);
+          t.classList.toggle('text-light-on-surface-variant', !active);
+          t.classList.toggle('dark:text-dark-on-surface-variant', !active);
+        });
+      }
+      tabExport.addEventListener('click', () => setTab('export'));
+      tabShare.addEventListener('click', () => setTab('share'));
+
+      const onePageBtn = document.getElementById('exp-one-page-toggle');
+      const onePageKnob = document.getElementById('exp-one-page-knob');
+      onePageBtn.addEventListener('click', () => {
+        const next = onePageBtn.getAttribute('aria-checked') !== 'true';
+        onePageBtn.setAttribute('aria-checked', String(next));
+        onePageBtn.classList.toggle('bg-light-primary', next);
+        onePageBtn.classList.toggle('dark:bg-dark-primary', next);
+        onePageBtn.classList.toggle('bg-light-outline-variant', !next);
+        onePageKnob.classList.toggle('translate-x-5', next);
+        onePageKnob.classList.toggle('translate-x-0', !next);
+      });
+
+      document.getElementById('exp-btn-submit').addEventListener('click', () => {
+        const app = appSelect.value;
+        const box = document.getElementById('exp-progress-box');
+        const bar = document.getElementById('exp-progress-bar');
+        document.getElementById('exp-progress-label').textContent = `Exporting 3 chats to ${app}…`;
+        box.hidden = false;
+        bar.style.width = '30%';
+        setTimeout(() => { bar.style.width = '75%'; }, 250);
+        setTimeout(() => { bar.style.width = '100%'; }, 550);
+        setTimeout(() => {
+          box.hidden = true;
+          document.getElementById('exp-toast-text').textContent = `Saved to ${app}`;
+          const t = document.getElementById('exp-toast');
+          t.hidden = false;
+          setTimeout(() => { t.hidden = true; }, 4500);
+        }, 850);
+      });
+
+      document.getElementById('exp-btn-copy-link').addEventListener('click', () => {
+        const lbl = document.getElementById('exp-copy-link-label');
+        lbl.textContent = 'Copied';
+        setTimeout(() => { lbl.textContent = 'Copy link'; }, 1800);
+      });
+      document.getElementById('exp-btn-copy-md').addEventListener('click', () => {
+        const lbl = document.getElementById('exp-copy-md-label');
+        lbl.textContent = 'Copied';
+        setTimeout(() => { lbl.textContent = 'Copy Markdown'; }, 1800);
+      });
+
+      document.getElementById('exp-theme-toggle').addEventListener('click', () => {
+        const isDark = document.documentElement.classList.toggle('dark');
+        document.getElementById('exp-theme-icon').textContent = isDark ? 'light_mode' : 'dark_mode';
+        document.getElementById('exp-theme-label').textContent = isDark ? 'Light mode' : 'Dark mode';
+      });
+    })();
+  </script>
+
+
+</body></html>
