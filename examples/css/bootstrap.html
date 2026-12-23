@@ -16,10 +16,10 @@
 <body>
 <main class="container py-5">
   <h1 class="display-5">Bootstrap page</h1>
-  <p class="lead">The panel takes Bootstrap's variables, so it follows <code>data-bs-theme</code> and a customised <code>--bs-primary</code>.</p>
-  <button id="ask" type="button" class="btn btn-primary">Ask</button>
+  <p class="lead">The panel takes Bootstrap's variables, so it follows <code>data-bs-theme</code> and a customised <code>--bs-primary</code>. Type <code>@demo-page</code> or <code>@deepwiki</code> to bring in a helper.</p>
+  <button id="ask" type="button" class="btn btn-primary">Open assistant</button>
   <button type="button" class="btn btn-outline-secondary" onclick="document.documentElement.dataset.bsTheme = document.documentElement.dataset.bsTheme === 'dark' ? 'light' : 'dark'">Light / dark</button>
 </main>
-<page-side-agent name="Sunset helper" opener="#ask" agent-base="../site/" welcome="Ask about this page, or leave a note for its owner."></page-side-agent>
+<page-side-agent name="Demo page" subtitle="Chat directly, or type @ for a helper." opener="#ask" agent-base="../site/" welcome="Ask anything directly, or type @demo-page or @deepwiki to bring in a helper."></page-side-agent>
 </body>
 </html>

@@ -1,8 +1,20 @@
 # Examples
 
-Every example uses the demo site in [site/](site/): one agent that reads the page and leaves
-a note for its owner (an `irreversible` action, so the confirmation dialog shows). Connect an
-AI in the panel's ⚙ settings to try it.
+Every example matches the `design/stitch_ai_side_panel_history/` design system (cobalt
+`#004AC6` primary, split `280px` conversation history sidebar at `>= 720px`, search, select
+mode, Export & Share dialog, and `@agent` mentions) and uses the demo site in [site/](site/)
+with the **DeepWiki** partner site.
+
+Customization works uniformly across HTML, React, Vue, and Angular via attributes/props:
+`accent`, `theme` (`"auto" | "light" | "dark"`), `default-width` / `defaultWidth`,
+`no-history` / `noHistory`, `partners`, `labels`, `starters`, `dialogs`, `onExport`
+(`psa-export`), and the `settings` slot.
+
+In **Assistant settings**, open **How your assistant works** to see which model answers,
+who helps with your question, and the **Developer view** toggle. Under **Use my own model**,
+up to 2 key providers are enabled (`Anthropic` and `OpenAI`). In the chat bar, messages go
+straight to the connected AI model unless you explicitly mention a helper with `@` (for
+example `@demo-page` or `@deepwiki`) using autocomplete.
 
 | Example | What it shows |
 |---|---|

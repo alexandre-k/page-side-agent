@@ -1,14 +1,12 @@
 // panel.js: the side panel's shell, without the assistant inside it.
 //
-// A calm panel on the right of the page. On a wide screen the visitor drags its left
-// edge (from 320px up to the whole window, arrow keys when focused, double-click resets) and can put it beside
-// the page, which then narrows instead of being covered. On a phone it is a bottom
-// sheet, dragged up or down on its top edge (35–92% of the screen). The settings sheet
-// covers the chat and opens with the gear. Width, height and "beside the page" are kept
-// in this browser (localStorage, under the panel's storage key).
-//
-// Taken out of Altera News (static/app.js and static/index.html), where it is the
-// "Explore & discuss" drawer.
+// Matches the design/stitch_ai_side_panel_history/ layout: a calm, cobalt-accented
+// resizable panel on the right (320px up to the whole window) with a 280px conversation
+// history column when >= 720px wide (and a toggleable drawer below 720px), search,
+// multi-select mode, Export & Share dialog, Delete confirmation dialog, and the
+// "Assistant settings" + "How your assistant works" sheet.
+
+import { ChatHistoryStore, formatChatMarkdown, groupChats } from "./history.js";
 
 export const DRAWER_MIN = 320;
 // No upper limit of its own: the visitor may make the panel as wide as the window.
@@ -30,11 +28,15 @@ export const LABELS = {
   dragV: "Drag up or down",
   dragH: "Drag the left edge to resize.",
   advanced: "Advanced & developer tools",
+  howItWorks: "How your assistant works",
+  answersWith: "Answers with",
+  change: "Change",
+  modelUnset: "No AI chosen yet",
   instructions: "View instructions",
   clearAll: "Clear all chats",
   clearAllConfirm: "Forget every chat kept in this browser?",
   cleared: "Cleared {n} chats.",
-  devWhy: "Developer shows what the assistant does: the model and router, every site it contacts, each action and your confirmations.",
+  devWhy: "Developer view shows the technical steps: the model, partner sites contacted, each action, and confirmations.",
   privacy: "With your own AI provider, your messages and this page's data go to that provider. Your key stays in this browser.",
   connecting: "Connecting the assistant…",
   failed: "The assistant could not load. You can still use the page directly.",
@@ -42,10 +44,51 @@ export const LABELS = {
   needModel: "Choose an AI in settings to start.",
   modelErr: "The AI did not answer. Check its settings.",
   ready: "Ready.",
-  placeholder: "Ask a question",
+  placeholder: "Ask anything, or type @ for an agent",
+  // History, Select mode & Export & Share
+  chats: "Chats",
+  newChat: "New chat",
+  searchChats: "Search chats",
+  select: "Select",
+  selectAll: "Select all",
+  selectedCount: "{n} selected",
+  exportBtn: "Export",
+  deleteBtn: "Delete",
+  cancel: "Cancel",
+  emptyHistory: "No chats yet. Start a conversation about this page.",
+  emptySearch: "No chats match your search.",
+  clearSearch: "Clear search",
+  exportTitle: "Export & share",
+  exportSub: "Save to any wiki or note-taking app, or copy as Markdown.",
+  exportTabWiki: "Export to wiki / notes",
+  exportTabMd: "Share & Markdown",
+  exportAppLabel: "Wiki or notes app",
+  exportDestLabel: "Destination",
+  exportOnePage: "One page per chat",
+  copyMarkdown: "Copy Markdown",
+  downloadMarkdown: "Download .md",
+  copiedMarkdown: "Copied Markdown to clipboard.",
+  exportedToast: "Exported {n} {chats} to {app}.",
+  deletedToast: "Deleted {n} {chats}.",
+  deleteConfirmTitle: "Delete {n} {chats}?",
+  deleteConfirmBody: "They are removed from this browser and can't be recovered.",
+  openHistory: "Open conversation history",
+  backToChat: "Back to conversation",
+  exportActive: "Export this chat",
 };
 
-const GEAR = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
+const ICONS = {
+  sliders: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="9" cy="6" r="2" fill="var(--psa-s2, #fff)"/><circle cx="15" cy="12" r="2" fill="var(--psa-s2, #fff)"/><circle cx="8" cy="18" r="2" fill="var(--psa-s2, #fff)"/></svg>',
+  menu: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>',
+  back: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>',
+  plus: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>',
+  search: '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>',
+  share: '<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>',
+  close: '<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>',
+  doc: '<svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2.5h6.5L15 6v11.5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-14a1 1 0 0 1 1-1z"/><line x1="7" y1="9.5" x2="12.5" y2="9.5"/><line x1="7" y1="12.5" x2="12.5" y2="12.5"/><line x1="7" y1="15.5" x2="10.5" y2="15.5"/></svg>',
+  copy: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+  download: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>',
+};
 
 /**
  * Keep a number between two bounds.
@@ -83,11 +126,50 @@ function el(doc, tag, attrs = {}, ...kids) {
   return node;
 }
 
-/** The gear button: one shows on wide screens beside the status, one on phones in the title row. */
-function gear(doc, labels, where) {
-  const b = el(doc, "button", { type: "button", class: `psa-gear only-${where}`, "data-psa-gear": true, "aria-controls": "psa-sheet", "aria-expanded": "false", "aria-label": labels.settings, title: labels.settings });
-  b.innerHTML = GEAR; // A fixed icon from this file, never data.
+function iconBtn(doc, svg, attrs = {}) {
+  const b = el(doc, "button", { type: "button", ...attrs });
+  b.innerHTML = svg; // Fixed inline icon constants from this file, never user data.
   return b;
+}
+
+function iconSpan(doc, svg, cls = "psa-ic") {
+  const s = el(doc, "span", { class: cls, "aria-hidden": "true" });
+  s.innerHTML = svg;
+  return s;
+}
+
+/** The settings gear/sliders button. */
+function gear(doc, labels, where) {
+  return iconBtn(doc, ICONS.sliders, {
+    class: `psa-gear only-${where}`,
+    "data-psa-gear": true,
+    "aria-controls": "psa-sheet",
+    "aria-expanded": "false",
+    "aria-label": labels.settings,
+    title: labels.settings,
+  });
+}
+
+async function copyText(doc, win, text) {
+  try {
+    if (win.navigator?.clipboard && win.isSecureContext) {
+      await win.navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {}
+  try {
+    const ta = doc.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.cssText = "position:fixed;top:0;left:0;opacity:0";
+    doc.body.append(ta);
+    ta.select();
+    const ok = doc.execCommand?.("copy") ?? false;
+    ta.remove();
+    return ok;
+  } catch {
+    return false;
+  }
 }
 
 /**
@@ -106,6 +188,21 @@ export function buildPanel(doc, labels, extra = []) {
   const chips = el(doc, "div", { class: "psa-chips" },
     el(doc, "button", { type: "button", class: "psa-chip", "data-psa": "instructions", text: L.instructions }),
     el(doc, "button", { type: "button", class: "psa-chip danger", "data-psa": "clear", text: L.clearAll }));
+  const modelBar = el(doc, "div", { class: "psa-model-bar" },
+    el(doc, "div", { class: "psa-model-summary" },
+      el(doc, "span", { class: "psa-model-dot", "aria-hidden": "true" }),
+      el(doc, "span", {}, `${L.answersWith} `,
+        el(doc, "strong", { "data-psa": "model-summary", text: L.modelUnset }))),
+    el(doc, "button", { type: "button", class: "psa-link-btn", "data-psa": "change-model", text: L.change }));
+  const works = el(doc, "section", { class: "psa-works", "aria-labelledby": "psa-works-h" },
+    el(doc, "h4", { id: "psa-works-h", class: "psa-works-title", text: L.howItWorks }),
+    modelBar,
+    el(doc, "div", { "data-ns-slot": "agents" }),
+    el(doc, "div", { class: "psa-dev-footer" },
+      el(doc, "div", { "data-ns-slot": "header" }),
+      el(doc, "p", { class: "psa-note psa-dev-why", text: L.devWhy }),
+      chips,
+      el(doc, "p", { class: "psa-note", "data-psa": "cleared", "aria-live": "polite" })));
   const sheet = el(doc, "div", { id: "psa-sheet", class: "psa-sheet", hidden: true, role: "region", "aria-labelledby": "psa-sheet-h" },
     el(doc, "div", { class: "psa-sheet-head" },
       el(doc, "div", { class: "psa-sheet-titles" },
@@ -116,58 +213,162 @@ export function buildPanel(doc, labels, extra = []) {
       el(doc, "div", { "data-ns-slot": "settings", "data-ns-bare": true }),
       ...extra,
       el(doc, "p", { class: "psa-note psa-privacy", text: L.privacy }),
-      el(doc, "details", { class: "psa-card psa-adv" },
-        el(doc, "summary", { text: L.advanced }),
-        el(doc, "div", { class: "psa-adv-body" }, chips,
-          el(doc, "p", { class: "psa-note", "data-psa": "cleared", "aria-live": "polite" }),
-          el(doc, "div", { class: "psa-dev" },
-            el(doc, "div", { "data-ns-slot": "header" }),
-            el(doc, "p", { class: "psa-note", text: L.devWhy }),
-            el(doc, "div", { "data-ns-slot": "agents" }))))));
+      works));
+
+  // Left column: conversation history sidebar (280px at >= 720px, drawer below).
+  const historyPane = el(doc, "section", { class: "psa-history", "aria-label": L.chats },
+    el(doc, "div", { class: "psa-hist-head" },
+      el(doc, "div", { class: "psa-hist-head-left" },
+        iconBtn(doc, ICONS.back, { class: "psa-icon-btn psa-hist-back", "data-psa": "history-back", "aria-label": L.backToChat }),
+        el(doc, "h2", { class: "psa-hist-title", text: L.chats })),
+      el(doc, "div", { class: "psa-hist-head-right" },
+        gear(doc, L, "wide"),
+        el(doc, "button", { type: "button", class: "psa-text-btn", "data-psa": "select-mode", text: L.select }))),
+    el(doc, "div", { class: "psa-hist-select-head", hidden: true },
+      el(doc, "label", { class: "psa-check-label" },
+        el(doc, "input", { type: "checkbox", class: "psa-check", "data-psa": "select-all" }),
+        el(doc, "span", { text: L.selectAll })),
+      el(doc, "span", { class: "psa-selected-count", "data-psa": "selected-count", text: fill(L.selectedCount, { n: 0 }) })),
+    el(doc, "div", { class: "psa-hist-controls" },
+      el(doc, "button", { type: "button", class: "psa-new-chat-btn", "data-psa": "new-chat" },
+        iconSpan(doc, ICONS.plus),
+        el(doc, "span", { text: L.newChat })),
+      el(doc, "div", { class: "psa-search-wrap" },
+        iconSpan(doc, ICONS.search, "psa-search-ic"),
+        el(doc, "input", { type: "search", class: "psa-search-input", "data-psa": "search-chats", "aria-label": L.searchChats, placeholder: L.searchChats }))),
+    el(doc, "div", { class: "psa-hist-list", "data-psa": "history-list" }),
+    el(doc, "div", { class: "psa-hist-empty", "data-psa": "history-empty", hidden: true },
+      el(doc, "p", { class: "psa-empty-text", "data-psa": "empty-text", text: L.emptyHistory }),
+      el(doc, "div", { class: "psa-empty-actions" },
+        el(doc, "button", { type: "button", class: "psa-btn", "data-psa": "clear-search", hidden: true, text: L.clearSearch }),
+        el(doc, "button", { type: "button", class: "psa-new-chat-btn psa-inline-btn", "data-psa": "empty-new-chat" },
+          iconSpan(doc, ICONS.plus),
+          el(doc, "span", { text: L.newChat })))),
+    el(doc, "div", { class: "psa-select-bar", hidden: true },
+      el(doc, "div", { class: "psa-select-actions" },
+        el(doc, "button", { type: "button", class: "psa-btn psa-export-sel-btn", "data-psa": "export-selected" },
+          iconSpan(doc, ICONS.doc),
+          el(doc, "span", { text: L.exportBtn })),
+        el(doc, "button", { type: "button", class: "psa-btn psa-delete-sel-btn", "data-psa": "delete-selected", text: L.deleteBtn })),
+      el(doc, "button", { type: "button", class: "psa-text-btn muted", "data-psa": "cancel-select", text: L.cancel })));
+
+  // Right column: active conversation pane.
   const titles = el(doc, "div", { class: "psa-titles" },
     el(doc, "h2", { id: "psa-heading", text: L.title }),
     L.subtitle ? el(doc, "p", { class: "psa-sub", text: L.subtitle }) : null);
-  return el(doc, "aside", { id: "psa-panel", class: "psa-panel", hidden: true, "aria-labelledby": "psa-heading" },
+  const chatPane = el(doc, "section", { class: "psa-chat-pane", "aria-label": L.title },
+    el(doc, "header", { class: "psa-head" },
+      el(doc, "div", { class: "psa-top" },
+        el(doc, "div", { class: "psa-head-left" },
+          iconBtn(doc, ICONS.menu, { class: "psa-icon-btn psa-hist-toggle", "data-psa": "history-toggle", "aria-label": L.openHistory, title: L.openHistory }),
+          titles),
+        el(doc, "div", { class: "psa-actions" },
+          iconBtn(doc, ICONS.share, { class: "psa-icon-btn", "data-psa": "export-active", "aria-label": L.exportActive, title: L.exportActive }),
+          el(doc, "button", { type: "button", class: "psa-btn only-wide psa-dock-btn", "data-psa": "dock", "aria-pressed": "false", text: L.beside }),
+          gear(doc, L, "narrow"),
+          el(doc, "button", { type: "button", class: "psa-btn psa-close-btn", "data-psa": "close", text: L.close }))),
+      el(doc, "div", { class: "psa-statusrow" }, statusLine)),
+    el(doc, "div", { class: "psa-body" }, el(doc, "div", { "data-ns-slot": "chat" })));
+
+  // Export & Share dialog.
+  const exportDialog = el(doc, "dialog", { class: "psa-modal", "data-psa": "export-dialog", "aria-labelledby": "psa-export-h" },
+    el(doc, "div", { class: "psa-modal-inner" },
+      el(doc, "header", { class: "psa-modal-head" },
+        el(doc, "div", { class: "psa-modal-head-left" },
+          iconSpan(doc, ICONS.doc, "psa-modal-badge"),
+          el(doc, "div", {},
+            el(doc, "h3", { id: "psa-export-h", "data-psa": "export-title", text: L.exportTitle }),
+            el(doc, "p", { class: "psa-note", text: L.exportSub }))),
+        iconBtn(doc, ICONS.close, { class: "psa-icon-btn", "data-psa": "export-close", "aria-label": L.close })),
+      el(doc, "div", { class: "psa-seg", role: "tablist" },
+        el(doc, "button", { type: "button", role: "tab", "aria-selected": "true", "data-psa": "export-tab-wiki", text: L.exportTabWiki }),
+        el(doc, "button", { type: "button", role: "tab", "aria-selected": "false", "data-psa": "export-tab-md", text: L.exportTabMd })),
+      el(doc, "div", { class: "psa-modal-panel", "data-psa": "export-panel-wiki" },
+        el(doc, "label", { class: "psa-field" },
+          el(doc, "span", { class: "psa-field-label", text: L.exportAppLabel }),
+          el(doc, "select", { class: "psa-select", "data-psa": "export-app" },
+            el(doc, "option", { value: "Notion", text: "Notion" }),
+            el(doc, "option", { value: "Confluence", text: "Confluence" }),
+            el(doc, "option", { value: "Obsidian", text: "Obsidian" }),
+            el(doc, "option", { value: "Apple Notes", text: "Apple Notes" }),
+            el(doc, "option", { value: "Markdown", text: "Markdown (.md)" }))),
+        el(doc, "label", { class: "psa-field" },
+          el(doc, "span", { class: "psa-field-label", text: L.exportDestLabel }),
+          el(doc, "select", { class: "psa-select", "data-psa": "export-dest" },
+            el(doc, "option", { value: "Research Notes", text: "Research Notes" }),
+            el(doc, "option", { value: "Product Specs", text: "Product Specs" }),
+            el(doc, "option", { value: "Engineering Wiki", text: "Engineering Wiki" }),
+            el(doc, "option", { value: "Reading List", text: "Reading List" }))),
+        el(doc, "label", { class: "psa-switch-row" },
+          el(doc, "span", { text: L.exportOnePage }),
+          el(doc, "button", { type: "button", role: "switch", "aria-checked": "true", class: "psa-switch", "data-psa": "export-one-page" },
+            el(doc, "span", { class: "psa-switch-knob", "aria-hidden": "true" })))),
+      el(doc, "div", { class: "psa-modal-panel", "data-psa": "export-panel-md", hidden: true },
+        el(doc, "pre", { class: "psa-md-preview", "data-psa": "export-md-preview" }),
+        el(doc, "div", { class: "psa-md-actions" },
+          el(doc, "button", { type: "button", class: "psa-btn", "data-psa": "export-copy-md" },
+            iconSpan(doc, ICONS.copy),
+            el(doc, "span", { text: L.copyMarkdown })),
+          el(doc, "button", { type: "button", class: "psa-btn", "data-psa": "export-download-md" },
+            iconSpan(doc, ICONS.download),
+            el(doc, "span", { text: L.downloadMarkdown })))),
+      el(doc, "footer", { class: "psa-modal-foot" },
+        el(doc, "button", { type: "button", class: "psa-btn", "data-psa": "export-cancel", text: L.cancel }),
+        el(doc, "button", { type: "button", class: "psa-btn psa-primary-btn", "data-psa": "export-submit", text: L.exportBtn }))));
+
+  // Delete confirmation dialog.
+  const deleteDialog = el(doc, "dialog", { class: "psa-modal psa-modal-sm", "data-psa": "delete-dialog", role: "alertdialog", "aria-labelledby": "psa-delete-h" },
+    el(doc, "div", { class: "psa-modal-inner" },
+      el(doc, "h3", { id: "psa-delete-h", "data-psa": "delete-title", text: fill(L.deleteConfirmTitle, { n: 1, chats: "chat" }) }),
+      el(doc, "p", { class: "psa-note", text: L.deleteConfirmBody }),
+      el(doc, "footer", { class: "psa-modal-foot" },
+        el(doc, "button", { type: "button", class: "psa-btn", "data-psa": "delete-cancel", text: L.cancel }),
+        el(doc, "button", { type: "button", class: "psa-btn psa-delete-sel-btn", "data-psa": "delete-confirm", text: L.deleteBtn }))));
+
+  const toast = el(doc, "div", { class: "psa-toast", "data-psa": "toast", role: "status", "aria-live": "polite", hidden: true });
+
+  return el(doc, "aside", { id: "psa-panel", class: "psa-panel", hidden: true, "aria-labelledby": "psa-heading", "data-history-open": "false" },
     el(doc, "div", { class: "psa-grip", role: "separator", "aria-orientation": "vertical", tabindex: "0" },
       el(doc, "span", { class: "psa-grip-pill", "aria-hidden": "true", text: "⋮" })),
     el(doc, "div", { class: "psa-sheet-grip", role: "separator", "aria-orientation": "horizontal", tabindex: "0" },
       el(doc, "span", { class: "psa-sheet-pill", "aria-hidden": "true" }),
       el(doc, "span", { class: "psa-sheet-hint", text: `⇕ ${L.dragV}` })),
-    el(doc, "header", { class: "psa-head" },
-      el(doc, "div", { class: "psa-top" }, titles,
-        el(doc, "div", { class: "psa-actions" },
-          el(doc, "button", { type: "button", class: "psa-btn only-wide", "data-psa": "dock", "aria-pressed": "false", text: L.beside }),
-          gear(doc, L, "narrow"),
-          el(doc, "button", { type: "button", class: "psa-btn", "data-psa": "close", text: L.close }))),
-      el(doc, "div", { class: "psa-statusrow" }, statusLine, gear(doc, L, "wide"))),
     el(doc, "div", { id: "agent-app" },
-      el(doc, "div", { class: "psa-body" }, el(doc, "div", { "data-ns-slot": "chat" })),
-      sheet));
+      el(doc, "div", { class: "psa-workspace" }, historyPane, chatPane),
+      sheet),
+    exportDialog,
+    deleteDialog,
+    toast);
 }
 
 /**
- * The panel's shell: open and close, width, sheet height, beside the page, settings
- * sheet, Escape. It knows nothing of the assistant inside.
+ * The panel's shell: open and close, width, sheet height, beside the page, history
+ * sidebar, multi-select, Export & Share dialog, settings sheet, Escape.
  */
 export class SidePanel {
-  /**
-   * :param options.name: What the assistant is called; it becomes the panel's title.
-   * :param options.labels: Words to change (see LABELS). labels.title wins over name.
-   * :param options.storageKey: Prefix for the browser's saved width, height and docking.
-   * :param options.container: Where the panel goes (document.body).
-   * :param options.opener: A button (or selector) that opens and closes the panel.
-   * :param options.settingsExtra: Nodes added to the settings sheet.
-   * :param options.onOpen: Called each time the panel opens.
-   */
   constructor(options = {}) {
     this.doc = options.document || document;
     this.win = this.doc.defaultView || window;
     this.labels = { ...LABELS, ...(options.name ? { title: options.name } : {}), ...(options.labels || {}) };
     this.key = options.storageKey || "psa";
     this.onOpen = options.onOpen || null;
+    this.onExport = options.onExport || null;
+    this.defaultWidth = options.defaultWidth || null;
     this.abort = new AbortController();
+    this.history = new ChatHistoryStore(this.key, this._safeLocalStorage());
+    this.selectMode = false;
+    this.selectedIds = new Set();
+    this.searchQuery = "";
+    this._exportTargets = [];
+    this._toastTimer = null;
+
     this.root = buildPanel(this.doc, this.labels, options.settingsExtra || []);
     (options.container || this.doc.body).append(this.root);
+
+    if (options.accent) this.setAccent(options.accent);
+    if (options.theme) this.setTheme(options.theme);
+    if (options.showHistory === false) this.setShowHistory(false);
+
     const opener = options.opener;
     this.opener = typeof opener === "string" ? this.doc.querySelector(opener) : opener || null;
     if (this.opener) {
@@ -176,13 +377,43 @@ export class SidePanel {
       this.opener.addEventListener("click", () => this.toggle(), { signal: this.abort.signal });
     }
     this.sheet = this.root.querySelector(".psa-sheet");
+    this.exportDialog = this.root.querySelector('[data-psa="export-dialog"]');
+    this.deleteDialog = this.root.querySelector('[data-psa="delete-dialog"]');
     this.wire();
+    this.renderHistory();
+  }
+
+  _safeLocalStorage() {
+    try { return this.win.localStorage; } catch { return null; }
+  }
+
+  setAccent(color) {
+    if (color) this.root.style.setProperty("--psa-accent", color);
+    else this.root.style.removeProperty("--psa-accent");
+  }
+
+  setTheme(mode) {
+    if (mode === "light" || mode === "dark") this.root.dataset.psaTheme = mode;
+    else delete this.root.dataset.psaTheme;
+  }
+
+  setShowHistory(show) {
+    if (show === false) this.root.dataset.psaHistory = "off";
+    else delete this.root.dataset.psaHistory;
+    this.layout();
+  }
+
+  setDefaultWidth(px) {
+    const n = parseInt(String(px || ""), 10);
+    this.defaultWidth = Number.isFinite(n) && n > 0 ? n : null;
+    this.layout();
   }
 
   /** Take the panel off the page and stop listening to the window. */
   destroy() {
     this.abort.abort();
     this.observer?.disconnect();
+    clearTimeout(this._toastTimer);
     if (this.isOpen) this.setOpen(false);
     this.doc.body.classList.remove("psa-open", "psa-docked");
     this.doc.documentElement.style.removeProperty("--psa-room");
@@ -228,6 +459,8 @@ export class SidePanel {
     this.layout();
     if (!open) {
       this.settings(false, null, false);
+      this.setSelectMode(false);
+      this.root.dataset.historyOpen = "false";
       if (this.opener) this.opener.focus();
     }
   }
@@ -235,7 +468,7 @@ export class SidePanel {
   /** Apply the saved width, height and docking, and keep the grips' values current. */
   layout() {
     const d = this.root, vw = this.win.innerWidth, vh = this.win.innerHeight;
-    const w = this.width();
+    const w = this.width() ?? this.defaultWidth;
     if (w) d.style.setProperty("--psa-w", clamp(w, DRAWER_MIN, drawerMax(vw)) + "px");
     else d.style.removeProperty("--psa-w");
     const h = this.height();
@@ -270,10 +503,6 @@ export class SidePanel {
 
   /**
    * Open or close the settings sheet.
-   *
-   * :param open: True to open it.
-   * :param focusIn: What to focus inside it (its Done button by default).
-   * :param refocus: Put focus back on the gear when it closes.
    */
   settings(open, focusIn = null, refocus = true) {
     this.sheet.hidden = !open;
@@ -284,6 +513,130 @@ export class SidePanel {
       const g = gears.find((x) => x.offsetParent);
       if (g) g.focus();
     }
+  }
+
+  showToast(message) {
+    const toast = this.q('[data-psa="toast"]');
+    if (!toast) return;
+    toast.textContent = message;
+    toast.hidden = false;
+    clearTimeout(this._toastTimer);
+    this._toastTimer = setTimeout(() => { toast.hidden = true; }, 2800);
+  }
+
+  setSelectMode(on) {
+    this.selectMode = !!on;
+    if (!this.selectMode) this.selectedIds.clear();
+    this.q(".psa-hist-head").hidden = this.selectMode;
+    this.q(".psa-hist-select-head").hidden = !this.selectMode;
+    this.q(".psa-hist-controls").hidden = this.selectMode;
+    this.q(".psa-select-bar").hidden = !this.selectMode;
+    this.renderHistory();
+  }
+
+  _syncSelectBar(visibleChats) {
+    const count = this.selectedIds.size;
+    this.q('[data-psa="selected-count"]').textContent = fill(this.labels.selectedCount, { n: count });
+    const allBox = this.q('[data-psa="select-all"]');
+    allBox.checked = visibleChats.length > 0 && visibleChats.every((c) => this.selectedIds.has(c.id));
+    allBox.indeterminate = count > 0 && !allBox.checked;
+    this.q('[data-psa="export-selected"]').disabled = count === 0;
+    this.q('[data-psa="delete-selected"]').disabled = count === 0;
+  }
+
+  /** Render the grouped conversation history list. */
+  renderHistory() {
+    const listEl = this.q('[data-psa="history-list"]');
+    const emptyEl = this.q('[data-psa="history-empty"]');
+    if (!listEl || !emptyEl) return;
+    const chats = this.history.list(this.searchQuery);
+    const activeId = this.history.activeId();
+    listEl.replaceChildren();
+    if (!chats.length) {
+      listEl.hidden = true;
+      emptyEl.hidden = false;
+      this.q('[data-psa="empty-text"]').textContent = this.searchQuery ? this.labels.emptySearch : this.labels.emptyHistory;
+      this.q('[data-psa="clear-search"]').hidden = !this.searchQuery;
+      this.q('[data-psa="empty-new-chat"]').hidden = Boolean(this.searchQuery);
+      this._syncSelectBar(chats);
+      return;
+    }
+    listEl.hidden = false;
+    emptyEl.hidden = true;
+    const groups = groupChats(chats);
+    for (const group of groups) {
+      const heading = el(this.doc, "div", { class: "psa-hist-group", text: group.label });
+      listEl.append(heading);
+      for (const chat of group.items) {
+        const isSelected = this.selectedIds.has(chat.id);
+        const isActive = !this.selectMode && chat.id === activeId;
+        const row = el(this.doc, "button", {
+          type: "button",
+          class: `psa-hist-row${isActive ? " is-active" : ""}${isSelected ? " is-selected" : ""}`,
+          "data-chat-id": chat.id,
+          "aria-current": isActive ? "true" : false,
+        });
+        if (this.selectMode) {
+          const cb = el(this.doc, "input", { type: "checkbox", class: "psa-check", tabindex: "-1", "aria-hidden": "true" });
+          cb.checked = isSelected;
+          row.append(cb);
+        }
+        const meta = el(this.doc, "span", { class: "psa-hist-meta" },
+          el(this.doc, "span", { class: "psa-hist-top" },
+            el(this.doc, "span", { class: "psa-hist-row-title", text: chat.title || this.labels.newChat }),
+            el(this.doc, "span", { class: "psa-hist-time", text: chat.timeLabel })),
+          el(this.doc, "span", { class: "psa-hist-preview", text: chat.preview || "No messages yet" }));
+        row.append(meta);
+        row.addEventListener("click", () => {
+          if (this.selectMode) {
+            if (this.selectedIds.has(chat.id)) this.selectedIds.delete(chat.id);
+            else this.selectedIds.add(chat.id);
+            this.renderHistory();
+            return;
+          }
+          this.history.setActive(chat.id);
+          this.root.dataset.historyOpen = "false";
+          this.renderHistory();
+        });
+        listEl.append(row);
+      }
+    }
+    this._syncSelectBar(chats);
+  }
+
+  _openExportDialog(chats) {
+    this._exportTargets = chats.length ? chats : [{ title: this.labels.title, updatedAt: Date.now(), messages: [] }];
+    const n = this._exportTargets.length;
+    this.q('[data-psa="export-title"]').textContent = n === 1 ? this.labels.exportTitle : `${this.labels.exportTitle} (${n})`;
+    this.q('[data-psa="export-md-preview"]').textContent = formatChatMarkdown(this._exportTargets);
+    this._setExportTab("wiki");
+    if (typeof this.exportDialog.showModal === "function") this.exportDialog.showModal();
+    else this.exportDialog.setAttribute("open", "");
+  }
+
+  _closeDialog(dlg) {
+    if (!dlg) return;
+    if (typeof dlg.close === "function" && dlg.open) dlg.close();
+    else dlg.removeAttribute("open");
+  }
+
+  _setExportTab(tab) {
+    const isWiki = tab === "wiki";
+    this.q('[data-psa="export-tab-wiki"]').setAttribute("aria-selected", String(isWiki));
+    this.q('[data-psa="export-tab-md"]').setAttribute("aria-selected", String(!isWiki));
+    this.q('[data-psa="export-panel-wiki"]').hidden = !isWiki;
+    this.q('[data-psa="export-panel-md"]').hidden = isWiki;
+  }
+
+  _openDeleteDialog() {
+    const n = this.selectedIds.size;
+    if (!n) return;
+    this.q('[data-psa="delete-title"]').textContent = fill(this.labels.deleteConfirmTitle, {
+      n,
+      chats: n === 1 ? "chat" : "chats",
+    });
+    if (typeof this.deleteDialog.showModal === "function") this.deleteDialog.showModal();
+    else this.deleteDialog.setAttribute("open", "");
   }
 
   wire() {
@@ -333,24 +686,147 @@ export class SidePanel {
       this.q("#agent-app").dispatchEvent(new CustomEvent("ns-show-instructions"));
     });
     this.q('[data-psa="clear"]').addEventListener("click", () => this.clearChats());
-    // Escape closes the settings sheet first, then the panel. A dialog or a consent card
-    // waiting for an answer keeps it.
+    this.q('[data-psa="change-model"]').addEventListener("click", () => {
+      const slot = this.q('[data-ns-slot="settings"]');
+      const target = this.q("#ns-byok") || slot;
+      slot?.scrollIntoView?.({ behavior: "smooth", block: "start" });
+      target?.focus?.();
+    });
+    this.root.addEventListener("ns-model-change", (ev) => {
+      const node = this.q('[data-psa="model-summary"]');
+      if (node) node.textContent = ev.detail?.summary || this.labels.modelUnset;
+    }, { signal });
+    // Track completed turns inside the conversation history store.
+    this.root.addEventListener("ns-turn-log", (ev) => {
+      const detail = ev.detail || {};
+      if (detail.question || detail.reply || detail.error) {
+        this.history.recordTurn(detail);
+        this.renderHistory();
+      }
+    }, { signal });
+
+    // History sidebar controls.
+    this.q('[data-psa="history-toggle"]').addEventListener("click", () => {
+      const open = this.root.dataset.historyOpen !== "true";
+      this.root.dataset.historyOpen = String(open);
+    });
+    this.q('[data-psa="history-back"]').addEventListener("click", () => {
+      this.root.dataset.historyOpen = "false";
+    });
+    const startNewChat = () => {
+      this.history.create(this.labels.newChat);
+      this.q("#ns-newchat")?.click();
+      this.root.dataset.historyOpen = "false";
+      this.renderHistory();
+      this.q("#ns-input")?.focus();
+    };
+    this.q('[data-psa="new-chat"]').addEventListener("click", startNewChat);
+    this.q('[data-psa="empty-new-chat"]').addEventListener("click", startNewChat);
+    const searchInput = this.q('[data-psa="search-chats"]');
+    searchInput.addEventListener("input", () => {
+      this.searchQuery = searchInput.value;
+      this.renderHistory();
+    });
+    this.q('[data-psa="clear-search"]').addEventListener("click", () => {
+      this.searchQuery = "";
+      searchInput.value = "";
+      this.renderHistory();
+      searchInput.focus();
+    });
+
+    // Select mode controls.
+    this.q('[data-psa="select-mode"]').addEventListener("click", () => this.setSelectMode(true));
+    this.q('[data-psa="cancel-select"]').addEventListener("click", () => this.setSelectMode(false));
+    this.q('[data-psa="select-all"]').addEventListener("change", (e) => {
+      const visible = this.history.list(this.searchQuery);
+      if (e.target.checked) visible.forEach((c) => this.selectedIds.add(c.id));
+      else this.selectedIds.clear();
+      this.renderHistory();
+    });
+    this.q('[data-psa="export-selected"]').addEventListener("click", () => {
+      const selected = [...this.selectedIds].map((id) => this.history.get(id)).filter(Boolean);
+      if (selected.length) this._openExportDialog(selected);
+    });
+    this.q('[data-psa="delete-selected"]').addEventListener("click", () => this._openDeleteDialog());
+    this.q('[data-psa="export-active"]').addEventListener("click", () => {
+      const id = this.history.activeId();
+      const active = id ? this.history.get(id) : null;
+      this._openExportDialog(active ? [active] : []);
+    });
+
+    // Export dialog controls.
+    this.q('[data-psa="export-close"]').addEventListener("click", () => this._closeDialog(this.exportDialog));
+    this.q('[data-psa="export-cancel"]').addEventListener("click", () => this._closeDialog(this.exportDialog));
+    this.q('[data-psa="export-tab-wiki"]').addEventListener("click", () => this._setExportTab("wiki"));
+    this.q('[data-psa="export-tab-md"]').addEventListener("click", () => this._setExportTab("md"));
+    const onePage = this.q('[data-psa="export-one-page"]');
+    onePage.addEventListener("click", () => {
+      onePage.setAttribute("aria-checked", onePage.getAttribute("aria-checked") === "true" ? "false" : "true");
+    });
+    this.q('[data-psa="export-copy-md"]').addEventListener("click", async () => {
+      await copyText(this.doc, this.win, formatChatMarkdown(this._exportTargets));
+      this.showToast(this.labels.copiedMarkdown);
+    });
+    this.q('[data-psa="export-download-md"]').addEventListener("click", () => {
+      const md = formatChatMarkdown(this._exportTargets);
+      try {
+        const blob = new Blob([md], { type: "text/markdown" });
+        const a = this.doc.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = this._exportTargets.length === 1 ? "chat.md" : "chats.md";
+        a.click();
+      } catch {}
+    });
+    this.q('[data-psa="export-submit"]').addEventListener("click", async () => {
+      const payload = {
+        app: this.q('[data-psa="export-app"]').value,
+        destination: this.q('[data-psa="export-dest"]').value,
+        onePagePerChat: onePage.getAttribute("aria-checked") === "true",
+        chats: this._exportTargets,
+        markdown: formatChatMarkdown(this._exportTargets),
+      };
+      this.root.dispatchEvent(new CustomEvent("psa-export", { detail: payload, bubbles: true }));
+      const handled = this.onExport ? await this.onExport(payload) : undefined;
+      if (handled !== false && payload.app === "Markdown") {
+        await copyText(this.doc, this.win, payload.markdown);
+      }
+      this._closeDialog(this.exportDialog);
+      this.setSelectMode(false);
+      this.showToast(fill(this.labels.exportedToast, {
+        n: payload.chats.length,
+        chats: payload.chats.length === 1 ? "chat" : "chats",
+        app: payload.app,
+      }));
+    });
+
+    // Delete confirmation dialog controls.
+    this.q('[data-psa="delete-cancel"]').addEventListener("click", () => this._closeDialog(this.deleteDialog));
+    this.q('[data-psa="delete-confirm"]').addEventListener("click", () => {
+      const removed = this.history.remove([...this.selectedIds]);
+      this._closeDialog(this.deleteDialog);
+      this.setSelectMode(false);
+      this.showToast(fill(this.labels.deletedToast, { n: removed, chats: removed === 1 ? "chat" : "chats" }));
+    });
+
+    // Escape closes top-most layer first.
     this.win.addEventListener("keydown", (e) => {
       if (e.key !== "Escape" || e.isComposing || d.hidden) return;
-      if (this.doc.querySelector("dialog[open]") || d.querySelector(".ns-consent:focus-within")) return;
+      if (this.exportDialog?.open) { e.preventDefault(); this._closeDialog(this.exportDialog); return; }
+      if (this.deleteDialog?.open) { e.preventDefault(); this._closeDialog(this.deleteDialog); return; }
+      if (this.doc.querySelector("dialog[open]") || d.querySelector(".ns-consent:focus-within") || d.querySelector(".ns-mention-menu:not([hidden])")) return;
       e.preventDefault();
-      if (!this.sheet.hidden) this.settings(false);
+      if (this.selectMode) this.setSelectMode(false);
+      else if (!this.sheet.hidden) this.settings(false);
+      else if (this.root.dataset.historyOpen === "true") this.root.dataset.historyOpen = "false";
       else this.close();
     }, { capture: true, signal });
-    // The runtime asks for its settings (no model yet, a key refused) and closes them
-    // after a sign-in.
-    this.doc.addEventListener("ns-open-settings", () => { if (this.sheet.hidden) this.settings(true, this.doc.getElementById("ns-byok")); }, { signal });
+
+    this.doc.addEventListener("ns-open-settings", () => { if (this.sheet.hidden) this.settings(true, this.q("#ns-byok")); }, { signal });
     this.doc.addEventListener("ns-close-settings", () => {
       if (!this.sheet.hidden) this.settings(false);
       d.querySelector(".ns-inputbar input")?.focus();
     }, { signal });
     this.win.addEventListener("resize", () => { if (!d.hidden) this.layout(); }, { signal });
-    // Developer mode widens the panel by itself; keep the page's room in step.
     if (typeof ResizeObserver === "function") {
       this.observer = new ResizeObserver(() => { if (!d.hidden && this.docked()) this.layout(); });
       this.observer.observe(d);
@@ -366,6 +842,8 @@ export class SidePanel {
         if (k.startsWith("nsweb-chat:")) { this.win.localStorage.removeItem(k); n++; }
       }
     } catch { /* Storage off: nothing was kept. */ }
+    this.history.clear();
+    this.renderHistory();
     this.doc.getElementById("ns-newchat")?.click();
     this.q('[data-psa="cleared"]').textContent = fill(this.labels.cleared, { n });
     return n;
@@ -373,8 +851,6 @@ export class SidePanel {
 
   /**
    * One quiet line on what the assistant is doing, read from the runtime's own state.
-   *
-   * :return: "busy", "warn" or "ok", or null before the chat exists.
    */
   status() {
     const app = this.q("#agent-app"), line = this.q("#assistant-status");

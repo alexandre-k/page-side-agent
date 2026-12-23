@@ -34,9 +34,17 @@ import { trustedHtml } from "./trusted-types.js";
 import { mayGoWithoutKey } from "./llm.js";
 import { partnerLabel } from "./partners.js";
 import {
+  buildMentionAgents,
+  filterMentionCandidates,
+  findActiveMentionQuery,
+  parseAgentMentions,
+} from "./mentions.js";
+import {
   defineConnectLlmProvider, otari, openrouter, packetwraithPay,
-  anthropic, xai, openai, gemini, deepseek, fireworks, cerebras, ownServer,
+  anthropic, openai,
 } from "connect-llm-provider";
+
+const MAX_OWN_PROVIDERS = 2;
 
 export const AI_MODEL_SETTINGS_LABEL = "Assistant settings";
 /** The last successful endpoint test in this tab, shown again after the reload that applies it. */
@@ -158,23 +166,44 @@ const BASE_CSS = PRESENTATION_CSS + `
 .ns-split:hover,.ns-split.dragging{opacity:1;background:var(--ns-primary,#2563eb)}
 .ns-agents{grid-column:3;grid-row:2;display:flex;flex-direction:column;gap:10px;border:1px solid var(--ns-border,#e2e2e2);border-radius:12px;padding:12px;background:var(--ns-panelbg,#fbfcfe);min-height:0;min-width:0;overflow:auto}
 :is(.ns-app,.ns-composed-app)[data-dev="true"] .ns-agents{display:none}
-.ns-agents h3{margin:0;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--ns-muted,#888)}
+.ns-agents h3{margin:0;font-size:13px;font-weight:600;color:var(--ns-muted,#5d5f5d);letter-spacing:0.01em}
 .ns-status{font-size:13px;color:var(--ns-fg,#333);display:flex;align-items:center;gap:8px;min-height:20px}
 .ns-status[hidden]{display:none!important}
 .ns-status .ns-spin{width:12px;height:12px;border:2px solid var(--ns-primary,#2563eb);border-top-color:transparent;border-radius:50%;animation:ns-spin .8s linear infinite;display:none}
 .ns-status.busy .ns-spin{display:inline-block}
 @keyframes ns-spin{to{transform:rotate(360deg)}}
-.ns-anode{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--ns-border,#e6e6e6);border-radius:10px;background:#fff;cursor:pointer;transition:all .15s}
-.ns-anode:hover{border-color:var(--ns-primary,#2563eb)}
-.ns-anode .ns-aicon{font-size:18px;line-height:1}
+.ns-anodes-grid{display:grid;grid-template-columns:1fr;gap:10px;align-items:start}
+.ns-solo-note{margin:0;padding:14px 16px;border:1px solid var(--ns-border,#d9dad7);border-radius:10px;background:var(--ns-msgbg,#fff);font-size:13.5px;line-height:1.5;color:var(--ns-muted,#5d5f5d)}
+.ns-anode{border:1px solid var(--ns-border,#d9dad7);border-radius:14px;background:var(--ns-msgbg,#fff);overflow:hidden;transition:border-color .15s ease,background-color .15s ease}
+.ns-anode.is-open{border-color:color-mix(in srgb,var(--ns-fg,#313331) 35%,var(--ns-border,#d9dad7))}
+.ns-anode-trigger{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:10px 12px;border:0;background:transparent;color:inherit;font-family:inherit;text-align:left;cursor:pointer;transition:background-color .15s ease}
+.ns-anode-trigger:hover{background:color-mix(in srgb,var(--ns-fg,#313331) 5%,transparent)}
+.ns-anode-trigger:focus-visible{outline:2px solid var(--ns-primary,#57615b);outline-offset:-2px}
+.ns-anode .ns-aicon{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:8px;background:var(--ns-bg,#f5f3f1);color:var(--ns-primary,#57615b);flex-shrink:0}
+.ns-anode.is-primary .ns-aicon{background:color-mix(in srgb,var(--ns-primary,#57615b) 16%,var(--ns-msgbg,#fff));color:var(--ns-fg,#313331)}
 .ns-anode .ns-ameta{flex:1;min-width:0}
-.ns-anode .ns-aname{font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ns-anode .ns-arole{font-size:11px;color:var(--ns-muted,#999)}
-.ns-anode .ns-aaddr{font-size:11px;color:var(--ns-muted,#999);overflow-wrap:anywhere}
-.ns-anode .ns-adot{width:9px;height:9px;border-radius:50%;background:#cbd5e1;flex:0 0 auto}
-.ns-anode.active{border-color:var(--ns-primary,#2563eb);box-shadow:0 0 0 3px color-mix(in srgb,var(--ns-primary,#2563eb) 18%,transparent)}
-.ns-anode.active .ns-adot{background:var(--ns-primary,#2563eb);animation:ns-pulse 1s ease-in-out infinite}
-.ns-anode.done .ns-adot{background:#16a34a}
+.ns-anode .ns-aname{font-weight:600;font-size:14px;line-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ns-fg,#313331)}
+.ns-anode .ns-arole{font-size:13px;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ns-muted,#5d5f5d)}
+.ns-anode-right{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.ns-status-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:9999px;font-size:12px;font-weight:500;line-height:16px}
+.ns-status-pill[data-status="idle"]{background:color-mix(in srgb,#8f918f 18%,transparent);color:var(--ns-muted,#5d5f5d)}
+.ns-status-pill[data-status="working"]{background:color-mix(in srgb,#b47b2b 16%,transparent);color:#9a661e}
+.ns-status-pill[data-status="done"]{background:color-mix(in srgb,#3d7a5a 16%,transparent);color:#2e6548}
+.ns-anode .ns-adot{width:7px;height:7px;border-radius:9999px;background:currentColor;flex:0 0 auto}
+.ns-status-pill[data-status="working"] .ns-adot{animation:ns-calm-pulse 1.8s ease-in-out infinite}
+@keyframes ns-calm-pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.85)}}
+@media (prefers-reduced-motion:reduce){.ns-status-pill[data-status="working"] .ns-adot{animation:none}}
+.ns-anode-chevron{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;color:var(--ns-muted,#5d5f5d);transition:transform .2s ease}
+.ns-anode.is-open .ns-anode-chevron{transform:rotate(180deg)}
+.ns-anode-details{padding:12px 14px 14px;border-top:1px solid var(--ns-border,#d9dad7);background:var(--ns-bg,#f5f3f1);font-size:13px;line-height:18px;display:flex;flex-direction:column;gap:12px}
+.ns-anode-details[hidden]{display:none}
+.ns-detail-block{display:flex;flex-direction:column;gap:4px}
+.ns-detail-label{margin:0;font-size:12px;font-weight:600;color:var(--ns-muted,#5d5f5d)}
+.ns-detail-text{margin:0;color:var(--ns-fg,#313331);white-space:pre-wrap;overflow-wrap:anywhere}
+.ns-session-list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px}
+.ns-session-list li{position:relative;padding-left:14px;color:var(--ns-fg,#313331);overflow-wrap:anywhere}
+.ns-session-list li::before{content:"";position:absolute;left:0;top:7px;width:5px;height:5px;border-radius:9999px;background:var(--ns-muted,#8f918f)}
+.ns-anode .ns-aaddr{font-size:12px;color:var(--ns-muted,#5d5f5d);overflow-wrap:anywhere;font-family:ui-monospace,monospace}
 @keyframes ns-pulse{0%,100%{opacity:1}50%{opacity:.3}}
 .ns-modal{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;z-index:50}
 .ns-modal[hidden]{display:none}
@@ -228,8 +257,12 @@ fieldset.ns-w-row{min-width:0;margin:0;padding:0;border:0}
 .ns-w-field{display:flex;justify-content:space-between;gap:12px;font-size:13px;border-bottom:1px dashed var(--ns-border,#eee);padding:3px 0}
 .ns-w-fk{color:var(--ns-muted,#888)}
 .ns-w-fv{font-weight:600}
-.ns-devtoggle{font-size:12px;padding:4px 10px;border:1px solid var(--ns-border,#ccc);border-radius:8px;background:transparent;color:var(--ns-muted,#666);cursor:pointer}
-.ns-devtoggle.on{background:#1e293b;color:#fff;border-color:#1e293b}
+.ns-devtoggle{display:inline-flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:0 4px;border:0;border-radius:8px;background:transparent;color:var(--ns-muted,#5d5f5d);font-family:inherit;font-size:14px;font-weight:500;cursor:pointer}
+.ns-devtoggle:hover{color:var(--ns-fg,#313331)}
+.ns-switch-track{position:relative;width:40px;height:24px;border-radius:9999px;background:var(--ns-border,#d9dad7);transition:background-color .15s ease-out;flex-shrink:0}
+.ns-devtoggle[aria-checked="true"] .ns-switch-track,.ns-devtoggle.on .ns-switch-track{background:var(--ns-primary,#57615b)}
+.ns-switch-thumb{position:absolute;top:4px;left:4px;width:16px;height:16px;border-radius:9999px;background:#fff;transition:transform .15s ease-out;box-shadow:0 1px 2px rgba(0,0,0,.18)}
+.ns-devtoggle[aria-checked="true"] .ns-switch-thumb,.ns-devtoggle.on .ns-switch-thumb{transform:translateX(16px)}
 .ns-dev{grid-column:3;grid-row:2;display:none;flex-direction:column;gap:12px;min-height:0;min-width:0;overflow:auto}
 :is(.ns-app,.ns-composed-app)[data-dev="true"] .ns-dev{display:flex}
 :is(.ns-app,.ns-composed-app):not([data-dev="true"]) .ns-breadcrumb{display:none}
@@ -258,7 +291,15 @@ fieldset.ns-w-row{min-width:0;margin:0;padding:0;border:0}
 .ns-msg.bot.ns-streaming::after{content:"▍";animation:ns-blink 1s steps(2) infinite;margin-left:1px}
 @keyframes ns-blink{50%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.ns-msg.bot.ns-streaming::after{animation:none}}
-.ns-inputbar{display:flex;flex-wrap:wrap;gap:8px;padding:10px;border-top:1px solid var(--ns-border,#e2e2e2)}
+.ns-inputbar{position:relative;display:flex;flex-wrap:wrap;gap:8px;padding:10px;border-top:1px solid var(--ns-border,#e2e2e2)}
+.ns-mention-menu{position:absolute;left:10px;right:10px;bottom:calc(100% + 6px);z-index:25;display:flex;flex-direction:column;gap:2px;max-height:240px;overflow-y:auto;padding:6px;border:1px solid var(--ns-border,#d9dad7);border-radius:12px;background:var(--ns-msgbg,#fff);box-shadow:0 8px 24px rgba(0,0,0,.14)}
+.ns-mention-menu[hidden]{display:none}
+.ns-mention-item{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:44px;padding:8px 12px;border:0;border-radius:8px;background:transparent;color:var(--ns-fg,#313331);font:inherit;text-align:left;cursor:pointer}
+.ns-mention-item:hover,.ns-mention-item[aria-selected="true"]{background:color-mix(in srgb,var(--ns-primary,#57615b) 14%,var(--ns-msgbg,#fff))}
+.ns-mention-handle{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;font-weight:500;color:var(--ns-primary,#57615b);white-space:nowrap}
+.ns-mention-meta{display:flex;flex-direction:column;min-width:0;flex:1}
+.ns-mention-label{font-size:13.5px;font-weight:600;color:var(--ns-fg,#313331);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ns-mention-role{font-size:12px;color:var(--ns-muted,#5d5f5d);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ns-inputbar input{flex:1 1 220px;min-width:0;padding:8px 10px;border:1px solid var(--ns-border,#ccc);border-radius:8px;font-size:14px}
 .ns-inputbar button{padding:8px 16px;background:var(--ns-primary,#2563eb);color:#fff;border:0;border-radius:8px;cursor:pointer;font-weight:600}
 .ns-inputbar button:disabled{opacity:.5;cursor:default}
@@ -458,7 +499,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null, wallet
           ? `<div class="ns-llmbadge error" title="${escapeHtml(setupMessage)}">API key required</div>`
         : `<div class="ns-llmbadge pending" title="Configured router: ${escapeHtml(engine.top?.llm?.baseUrl || "")}. It will be verified by the first response.">LLM configured — awaiting verification</div>`}
       <div class="ns-breadcrumb" id="ns-breadcrumb">${escapeHtml(location.host)}</div>
-      <button class="ns-devtoggle" id="ns-devtoggle" title="Show the technical execution trace">⚙ Developer</button>
+      <button type="button" class="ns-devtoggle" id="ns-devtoggle" role="switch" aria-checked="false" title="Show the technical execution trace"><span class="ns-devtoggle-label">Developer view</span><span class="ns-switch-track" aria-hidden="true"><span class="ns-switch-thumb"></span></span></button>
     </div>`;
   const chatHtml = `
     <div class="ns-chat">
@@ -467,14 +508,15 @@ export function mountApp(root, { engine, trace, manifest, connect = null, wallet
       </div>
       ${settingsSlot ? "" : settingsHtml}
       <div class="ns-inputbar" data-turn-active="false">
-        <input id="ns-input" class="ns-input" placeholder="Type a request…" />
-        <button id="ns-send" class="ns-send">Send</button>
+        <div class="ns-mention-menu" id="ns-mention-menu" role="listbox" aria-label="Available agents" hidden></div>
+        <input id="ns-input" class="ns-input" placeholder="Ask anything, or type @ for an agent" aria-autocomplete="list" aria-controls="ns-mention-menu" aria-expanded="false" />
+        <button id="ns-send" class="ns-send" aria-label="Send message"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg></button>
         <button id="ns-newchat" title="Clear conversation history" style="background:transparent;color:var(--ns-muted,#888);border:1px solid var(--ns-border,#ccc)">New chat</button>
       </div>
     </div>`;
   const agentsHtml = `
     <aside class="ns-agents">
-      <h3>Agents working for you</h3>
+      <h3>Who helps with your question</h3>
       <div class="ns-status" id="ns-status" hidden><span class="ns-spin"></span><span id="ns-status-text">Ready when you are.</span></div>
       <div id="ns-anodes"></div>
     </aside>`;
@@ -485,7 +527,8 @@ export function mountApp(root, { engine, trace, manifest, connect = null, wallet
         <div class="ns-toolbar">
           <h3 style="margin:0">Execution log</h3>
           <span class="ns-pill" id="ns-count">0 events</span>
-          <button id="ns-export" style="margin-left:auto;font-size:11px">Export JSON</button>
+          <button type="button" id="ns-copylog" class="ns-copylog" style="margin-left:auto;font-size:12px">Copy log</button>
+          <button type="button" id="ns-export" style="font-size:12px">Export JSON</button>
         </div>
         <div id="ns-rows"></div>
       </div>
@@ -642,6 +685,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null, wallet
             badge.className = "ns-llmbadge real";
             badge.textContent = `● real LLM (${ev.respModel || ev.model})`;
             badge.title = `Verified response from ${ev.respModel || ev.model}.`;
+            emitModelSummary(ev.respModel || ev.model);
           } else if (ev.phase === "end") {
             badge.className = "ns-llmbadge real";
             const requestedModel = ev.model || engine.modelOverride || "unknown";
@@ -649,6 +693,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null, wallet
               ? "LLM active — provider omitted model"
               : `LLM active (requested: ${requestedModel})`;
             badge.title = "The configured non-mock router returned a successful response, but the provider did not identify the actual model.";
+            if (requestedModel !== "unknown") emitModelSummary(requestedModel);
           }
         }
       }
@@ -713,7 +758,13 @@ export function mountApp(root, { engine, trace, manifest, connect = null, wallet
     inputBar.dataset.turnActive = String(active);
     inputBar.classList.toggle("ns-steering-active", active);
     sendBtn.classList.toggle("ns-send-steering", active);
-    sendBtn.textContent = active ? "Update" : "Send";
+    if (active) {
+      sendBtn.textContent = "Update";
+      sendBtn.setAttribute("aria-label", "Update running request");
+    } else {
+      sendBtn.innerHTML = trustedHtml('<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg>');
+      sendBtn.setAttribute("aria-label", "Send message");
+    }
     sendBtn.title = active ? "Add guidance to the running turn" : "Send a new request";
     input.placeholder = active ? "Add guidance while the agents work…" : idlePlaceholder;
     newChatBtn.disabled = active;
@@ -760,7 +811,10 @@ export function mountApp(root, { engine, trace, manifest, connect = null, wallet
     const asked = journal[journal.length - 1];
     currentBot = null;
     // The engine adds the private context it keeps for this chat.
-    const stream = engine.streamTurn(text, { interaction });
+    // Route directly to the connected LLM unless the user explicitly @mentions an agent.
+    const { matched, strippedText } = interaction ? { matched: null, strippedText: text } : parseAgentMentions(text, mentionAgents());
+    const promptText = matched && matched.length ? strippedText : text;
+    const stream = engine.streamTurn(promptText, { interaction, agents: interaction ? undefined : matched });
     activeTurnStream = stream;
     setTurnInputState(true);
     // When the turn started and its steps, kept for the record of a failed turn too.
@@ -914,12 +968,122 @@ export function mountApp(root, { engine, trace, manifest, connect = null, wallet
     return runUserTurn(text);
   };
 
-  sendBtn.addEventListener("click", send);
-  input.addEventListener("input", () => { if (inputBar.dataset.turnActive !== "true") draftSave(input.value); });
+  // --- @agent autocomplete ---------------------------------------------------
+  const mentionMenu = root.querySelector("#ns-mention-menu");
+  let mentionState = { open: false, start: 0, end: 0, items: [], activeIdx: 0 };
+  const closeMentionMenu = () => {
+    mentionState = { open: false, start: 0, end: 0, items: [], activeIdx: 0 };
+    if (mentionMenu) {
+      mentionMenu.hidden = true;
+      mentionMenu.replaceChildren();
+    }
+    input.setAttribute("aria-expanded", "false");
+    input.removeAttribute("aria-activedescendant");
+  };
+  const renderMentionMenu = () => {
+    if (!mentionMenu) return;
+    if (!mentionState.open || !mentionState.items.length) { closeMentionMenu(); return; }
+    mentionMenu.replaceChildren();
+    mentionState.items.forEach((item, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.id = `ns-mention-opt-${idx}`;
+      btn.className = "ns-mention-item";
+      btn.setAttribute("role", "option");
+      const selected = idx === mentionState.activeIdx;
+      btn.setAttribute("aria-selected", String(selected));
+      btn.dataset.handle = item.handle;
+      const meta = document.createElement("span");
+      meta.className = "ns-mention-meta";
+      const label = document.createElement("span");
+      label.className = "ns-mention-label";
+      label.textContent = item.label;
+      meta.append(label);
+      if (item.role) {
+        const role = document.createElement("span");
+        role.className = "ns-mention-role";
+        role.textContent = item.role;
+        meta.append(role);
+      }
+      const handle = document.createElement("span");
+      handle.className = "ns-mention-handle";
+      handle.textContent = `@${item.handle}`;
+      btn.append(handle, meta);
+      btn.addEventListener("mousedown", (e) => { e.preventDefault(); });
+      btn.addEventListener("click", () => { insertMention(item); });
+      mentionMenu.append(btn);
+    });
+    mentionMenu.hidden = false;
+    input.setAttribute("aria-expanded", "true");
+    input.setAttribute("aria-activedescendant", `ns-mention-opt-${mentionState.activeIdx}`);
+  };
+  const insertMention = (item) => {
+    if (!item) return;
+    const before = input.value.slice(0, mentionState.start);
+    const after = input.value.slice(mentionState.end);
+    const token = `@${item.handle} `;
+    input.value = `${before}${token}${after}`;
+    const nextPos = before.length + token.length;
+    try { input.setSelectionRange(nextPos, nextPos); } catch {}
+    if (inputBar.dataset.turnActive !== "true") draftSave(input.value);
+    closeMentionMenu();
+    input.focus();
+  };
+  const syncMentionMenu = () => {
+    const pos = typeof input.selectionStart === "number" ? input.selectionStart : input.value.length;
+    const found = findActiveMentionQuery(input.value, pos);
+    if (!found) { closeMentionMenu(); return; }
+    const items = filterMentionCandidates(mentionAgents(), found.query);
+    if (!items.length) { closeMentionMenu(); return; }
+    mentionState = {
+      open: true,
+      start: found.start,
+      end: found.end,
+      items,
+      activeIdx: Math.min(mentionState.activeIdx || 0, items.length - 1),
+    };
+    renderMentionMenu();
+  };
+
+  sendBtn.addEventListener("click", () => { closeMentionMenu(); send(); });
+  input.addEventListener("input", () => {
+    if (inputBar.dataset.turnActive !== "true") draftSave(input.value);
+    syncMentionMenu();
+  });
+  input.addEventListener("click", syncMentionMenu);
+  input.addEventListener("keyup", (e) => {
+    if (["ArrowDown", "ArrowUp", "Enter", "Tab", "Escape"].includes(e.key)) return;
+    syncMentionMenu();
+  });
   if (!input.value) { try { input.value = journalStore?.getItem(draftKey) || ""; } catch {} }
   input.addEventListener("keydown", (e) => {
+    if (mentionState.open && mentionState.items.length) {
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        mentionState.activeIdx = (mentionState.activeIdx + 1) % mentionState.items.length;
+        renderMentionMenu();
+        return;
+      }
+      if (e.key === "ArrowUp") {
+        e.preventDefault();
+        mentionState.activeIdx = (mentionState.activeIdx - 1 + mentionState.items.length) % mentionState.items.length;
+        renderMentionMenu();
+        return;
+      }
+      if (e.key === "Enter" || e.key === "Tab") {
+        e.preventDefault();
+        insertMention(mentionState.items[mentionState.activeIdx]);
+        return;
+      }
+      if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
+        closeMentionMenu();
+        return;
+      }
+    }
     // Not the Enter that confirms Japanese, Chinese or Korean input (enter-key.js).
-    if (EnterKey.sendsMessage(e)) send();
+    if (EnterKey.sendsMessage(e)) { closeMentionMenu(); send(); }
   });
   newChatBtn.addEventListener("click", () => {
     engine.resetHistory();
@@ -941,6 +1105,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null, wallet
   const applyDev = () => {
     app.dataset.dev = devOn ? "true" : "false";
     devToggle.classList.toggle("on", devOn);
+    devToggle.setAttribute("aria-checked", devOn ? "true" : "false");
     if (devOn) agentsSlot?.closest("details")?.setAttribute("open", "");
   };
   applyDev();
@@ -999,7 +1164,13 @@ export function mountApp(root, { engine, trace, manifest, connect = null, wallet
     });
   }
 
-  // --- "Agents working for you" map (consumer transparency) ----------------
+  // --- "Who helps with your question" cards (Calm Assistant progressive disclosure) ---
+  const HELPER_ICONS = {
+    local: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z"/></svg>',
+    remote: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
+    mcp: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18"/><path d="M12 3a14 14 0 0 0 0 18"/></svg>',
+    chevron: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>',
+  };
   const splitBrand = (brand) => {
     const ch = Array.from(brand || "");
     if (ch[0] && ch[0].codePointAt(0) > 0x2000) return { icon: ch[0], label: ch.slice(1).join("").trim() };
@@ -1008,13 +1179,14 @@ export function mountApp(root, { engine, trace, manifest, connect = null, wallet
   const localHost = location.host;
   const nodeMeta = new Map(); // host -> {label, role, icon, kind, origin, address}
   const nodeStatus = new Map(); // host -> idle|active|done
+  const openNodes = new Set(); // hosts whose inline accordion is expanded
   // A partner's address is its host and path, such as localhost:8081/marrow_point_harbor_tours,
   // so the visitor sees which network on that host works for them.
   const addressOf = (u) => u.host + u.pathname.replace(/\/+$/, "");
   const networkNameOf = (u) => u.pathname.split("/").filter(Boolean).pop() || u.host;
   {
     const b = splitBrand(manifest?.brand || net?.name);
-    nodeMeta.set(localHost, { label: b.label || net?.name, role: "your concierge", icon: b.icon, kind: "local" });
+    nodeMeta.set(localHost, { label: b.label || net?.name || "This site’s assistant", role: "Reads this site’s pages and guides", icon: b.icon, kind: "local" });
   }
   const frontSpec = net?.getAgentSpec(net.findFrontMan());
   for (const ref of frontSpec?.tools || []) {
@@ -1024,11 +1196,14 @@ export function mountApp(root, { engine, trace, manifest, connect = null, wallet
         const u = new URL(ref);
         // The same name the consent card uses: this page's link_labels, else the network's.
         const label = net.linkLabels?.[ref] || networkNameOf(u);
-        if (!nodeMeta.has(u.host)) nodeMeta.set(u.host, { label: label, role: "partner network", icon: "🏢", kind: "remote", origin: u.origin, address: addressOf(u) });
+        const role = net.config?.link_roles?.[ref] || "Partner site";
+        if (!nodeMeta.has(u.host)) nodeMeta.set(u.host, { label, role, icon: "🏢", kind: "remote", origin: u.origin, address: addressOf(u) });
       } else if (c.kind === "mcp") {
         const u = new URL(typeof ref === "string" ? ref : ref.url);
+        const href = u.href.replace(/\/+$/, "");
         const named = partnerLabel(net, u.href);
-        if (!nodeMeta.has(u.host)) nodeMeta.set(u.host, { label: named || "Destination service", role: named ? "partner service" : "hosted MCP server", icon: "🌐", kind: "mcp", origin: u.origin, address: addressOf(u) });
+        const role = net.config?.link_roles?.[href] || (named ? "Partner service" : "Connected service");
+        if (!nodeMeta.has(u.host)) nodeMeta.set(u.host, { label: named || "Destination service", role, icon: "🌐", kind: "mcp", origin: u.origin, address: addressOf(u) });
       }
     } catch {}
   }
@@ -1065,22 +1240,73 @@ export function mountApp(root, { engine, trace, manifest, connect = null, wallet
     return meta;
   };
 
+  function helperInstructions(host, meta) {
+    if (meta.kind === "local") {
+      return net?.getAgentSpec(net.findFrontMan())?.instructions?.trim() || "";
+    }
+    const sess = [...(engine.registry?.cache?.values() || [])].find((s) => { try { return new URL(s.base).host === host; } catch { return false; } });
+    return sess ? sess.network.getAgentSpec(sess.network.findFrontMan())?.instructions?.trim() || "" : "";
+  }
+
   function renderANodes() {
     anodesEl.replaceChildren();
-    for (const [host, meta] of nodeMeta) {
-      const st = nodeStatus.get(host) || "idle";
-      const el = document.createElement("div");
-      el.className = "ns-anode " + st;
-      // A break after each "/" and "_" lets a long address wrap between its words.
-      const address = meta.address
-        ? `<div class="ns-aaddr">${escapeHtml(meta.address).replace(/[/_]/g, "$&<wbr>")}</div>`
-        : "";
-      el.innerHTML = trustedHtml(`<span class="ns-aicon">${escapeHtml(meta.icon)}</span>` +
-        `<div class="ns-ameta"><div class="ns-aname">${escapeHtml(meta.label)}</div><div class="ns-arole">${escapeHtml(meta.role)}</div>${address}</div>` +
-        `<span class="ns-adot" title="${escapeHtml(st)}"></span>`);
-      el.addEventListener("click", () => openInspector(host));
-      anodesEl.appendChild(el);
+    if (nodeMeta.size <= 1) {
+      const note = document.createElement("p");
+      note.className = "ns-solo-note";
+      note.textContent = "Only this site’s assistant is helping right now — no partner sites are connected, so your questions stay right here.";
+      anodesEl.appendChild(note);
+      return;
     }
+    const grid = document.createElement("div");
+    grid.className = "ns-anodes-grid";
+    for (const [host, meta] of nodeMeta) {
+      const raw = nodeStatus.get(host) || "idle";
+      const status = raw === "active" ? "working" : raw === "done" ? "done" : "idle";
+      const statusLabel = status === "working" ? "Working" : status === "done" ? "Done" : "Idle";
+      const isOpen = openNodes.has(host);
+      const isPrimary = meta.kind === "local";
+      const iconSvg = HELPER_ICONS[meta.kind] || HELPER_ICONS.remote;
+      const instructions = helperInstructions(host, meta);
+      const acts = trace.events
+        .filter((ev) => ev.phase !== "update" && (ev.origin === host || ev.peerOrigin === host))
+        .map(friendlyActivity)
+        .filter(Boolean);
+      const card = document.createElement("article");
+      card.className = `ns-anode ${raw}${isPrimary ? " is-primary" : ""}${isOpen ? " is-open" : ""}`;
+      card.dataset.host = host;
+      const addrHtml = meta.address
+        ? `<div class="ns-detail-block"><p class="ns-detail-label">Address</p><div class="ns-aaddr">${escapeHtml(meta.address).replace(/[/_]/g, "$&<wbr>")}</div></div>`
+        : "";
+      const sessionHtml = acts.length
+        ? `<ul class="ns-session-list">${acts.map((a) => `<li>${escapeHtml(a)}</li>`).join("")}</ul>`
+        : `<p class="ns-detail-text">Standing by — hasn’t been needed yet.</p>`;
+      card.innerHTML = trustedHtml(
+        `<button type="button" class="ns-anode-trigger" aria-expanded="${isOpen ? "true" : "false"}">` +
+          `<span class="ns-aicon" aria-hidden="true">${iconSvg}</span>` +
+          `<span class="ns-ameta"><span class="ns-aname" style="display:block">${escapeHtml(meta.label)}</span><span class="ns-arole" style="display:block">${escapeHtml(meta.role)}</span></span>` +
+          `<span class="ns-anode-right">` +
+            `<span class="ns-status-pill" data-status="${status}"><span class="ns-adot" aria-hidden="true"></span><span>${statusLabel}</span></span>` +
+            `<span class="ns-anode-chevron" aria-hidden="true">${HELPER_ICONS.chevron}</span>` +
+          `</span>` +
+        `</button>` +
+        `<div class="ns-anode-details"${isOpen ? "" : " hidden"}>` +
+          `<div class="ns-detail-block"><p class="ns-detail-label">Instructions</p><p class="ns-detail-text">${escapeHtml(instructions || "Loaded when first contacted.")}</p></div>` +
+          `<div class="ns-detail-block"><p class="ns-detail-label">What it did this session</p>${sessionHtml}</div>` +
+          addrHtml +
+        `</div>`
+      );
+      const trigger = card.querySelector(".ns-anode-trigger");
+      trigger.addEventListener("click", () => {
+        if (openNodes.has(host)) openNodes.delete(host);
+        else openNodes.add(host);
+        const nowOpen = openNodes.has(host);
+        card.classList.toggle("is-open", nowOpen);
+        trigger.setAttribute("aria-expanded", nowOpen ? "true" : "false");
+        card.querySelector(".ns-anode-details").hidden = !nowOpen;
+      });
+      grid.appendChild(card);
+    }
+    anodesEl.appendChild(grid);
   }
   renderANodes();
 
@@ -1099,11 +1325,28 @@ export function mountApp(root, { engine, trace, manifest, connect = null, wallet
     renderANodes();
   };
 
+  const mentionAgents = () => buildMentionAgents(
+    [...nodeMeta.entries()].map(([host, meta]) => ({
+      host,
+      label: meta.label,
+      role: meta.role,
+      kind: meta.kind,
+    })),
+  );
+  let agentActiveInRun = false;
   trace.addEventListener("event", (e) => {
     const ev = e.detail;
     if (ev.phase === "start") {
       switch (ev.kind) {
-        case "run": for (const k of nodeStatus.keys()) nodeStatus.set(k, "idle"); setActive(localHost, "Planning your trip…"); break;
+        case "run":
+          agentActiveInRun = false;
+          for (const k of nodeStatus.keys()) nodeStatus.set(k, "idle");
+          renderANodes();
+          break;
+        case "agent":
+          agentActiveInRun = true;
+          if (nodeMeta.has(ev.origin)) setActive(ev.origin, ev.origin === localHost ? "Thinking…" : undefined);
+          break;
         case "remote_fetch":
           ensureRemoteNode(ev.peerOrigin, { network: ev.network, url: ev.url });
           setActive(ev.peerOrigin, `Loading ${labelOf(ev.peerOrigin)}…`);
@@ -1115,7 +1358,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null, wallet
         case "mcp_call": setActive(ev.peerOrigin, `Asking ${labelOf(ev.peerOrigin)}…`); break;
         case "rest_call": statusText.textContent = `Checking ${labelOf(ev.origin)} systems…`; break;
         case "tool_call": statusText.textContent = `Running ${ev.tool}…`; break;
-        case "model_call": if (nodeMeta.has(ev.origin)) setActive(ev.origin, ev.origin === localHost ? "Thinking…" : undefined); break;
+        case "model_call": if (agentActiveInRun && nodeMeta.has(ev.origin)) setActive(ev.origin, ev.origin === localHost ? "Thinking…" : undefined); break;
         default: break;
       }
     } else if (ev.phase === "end" && ev.kind === "remote_fetch") {
@@ -1132,6 +1375,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null, wallet
         renderANodes();
       }
     } else if (ev.phase === "end" && ev.kind === "run") {
+      agentActiveInRun = false;
       for (const k of nodeStatus.keys()) if (nodeStatus.get(k) === "active") nodeStatus.set(k, "done");
       statusEl.classList.remove("busy");
       statusText.textContent = "Done — see your answer on the left.";
@@ -1329,9 +1573,9 @@ export function mountApp(root, { engine, trace, manifest, connect = null, wallet
   };
   const byokProviders = [otari(), openrouter()];
   if (wallet?.app) byokProviders.push(packetwraithPay(wallet));
-  // "Use my own model" (the panel draws it): the services that take a pasted key, then the
-  // visitor's own server, such as Ollama or llama.cpp on their computer.
-  byokProviders.push(anthropic(), xai(), openai(), gemini(), deepseek(), fireworks(), cerebras(), ownServer());
+  // "Use my own model" (the panel draws it): cap to at most MAX_OWN_PROVIDERS (2) key providers.
+  byokProviders.push(...[anthropic(), openai()].slice(0, MAX_OWN_PROVIDERS));
+  byokEl.setAttribute("max-own-providers", String(MAX_OWN_PROVIDERS));
   byokEl.providers = byokProviders;
   // Side by side once the settings are wide enough for two cards.
   const fitLayout = () => {
@@ -1351,11 +1595,39 @@ export function mountApp(root, { engine, trace, manifest, connect = null, wallet
     if (callsModel && isPlaceholderModel(sent)) everyAgentHasModel = false;
   }
   const byokRouter = engine.byokRouter || "";
+  // Live active model summary for the panel's "How your assistant works" bar.
+  function formatModelSummary(verifiedModel = "") {
+    if (engine.mockLLM) return "Demo mock (no real model)";
+    const setup = loadTabByokSetup(getSelectedByokProfile());
+    const modelRaw = verifiedModel || engine.modelOverride || setup.model || "";
+    const model = normalizeModelName(modelRaw);
+    const hasModel = model && !isPlaceholderModel(model);
+    if (engine.publisherFundedLLM) {
+      return hasModel ? `${model} via this site, included` : "Site default, included";
+    }
+    if (!hasUsableSetup()) return "No AI chosen yet";
+    const router = engine.top?.llm?.baseUrl || engine.routerOverride || setup.router || engine.byokRouter || "";
+    const provider = InUseLine.providerLabel(router, API_KEY_PROVIDERS, false);
+    const siteModel = normalizeModelName(frontSpec?.llm_config?.model_name || net?.config?.llm_config?.model_name || "");
+    const modelName = hasModel ? model : (!isPlaceholderModel(siteModel) ? siteModel : "");
+    const source = !engine.byokKey && mayGoWithoutKey(router) ? "local server" : "your key";
+    if (modelName && provider && provider !== "no provider set") return `${modelName} via ${provider}, ${source}`;
+    if (provider && provider !== "no provider set") return `${provider}, ${source}`;
+    return modelName ? `${modelName}, ${source}` : "Configured, ready to use";
+  }
+  function emitModelSummary(verifiedModel = "") {
+    root.dispatchEvent(new CustomEvent("ns-model-change", {
+      detail: { summary: formatModelSummary(verifiedModel) },
+      bubbles: true,
+    }));
+  }
   // Hand the setup pinned to this tab to the engine, so the next question uses it.
   const applyTabSetup = () => {
     engine.applySetup(loadTabByokSetup(getSelectedByokProfile()));
     setProfileHint("");
+    emitModelSummary();
   };
+  emitModelSummary();
   byokEl.addEventListener("llm-apply", (ev) => {
     const router = ev.detail?.setup?.router || "";
     // A visitor's key never goes to the route this site pays for.
@@ -1382,6 +1654,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null, wallet
     const model = setup.model ? ` with ${setup.model}` : "";
     const saved = setup.key ? "Your key is saved in this browser for this site." : "This setup is saved in this browser for this site.";
     addBubble(msgs, "bot", `✅ Connected to ${p?.name || ev.detail.providerId}${model}. ${saved} Ask your question below.`);
+    emitModelSummary();
     root.dispatchEvent(new CustomEvent("ns-close-settings", { bubbles: true }));
     const d = root.querySelector(".ns-settings");
     if (d && !settingsSlot) d.open = false;
@@ -1449,6 +1722,27 @@ export function mountApp(root, { engine, trace, manifest, connect = null, wallet
     return false;
   };
   if (needsByok) setProfileHint(setupMessage, "warn");
+
+  root.querySelector("#ns-copylog")?.addEventListener("click", async (e) => {
+    const btn = e.currentTarget;
+    const lines = trace.events
+      .filter((ev) => ev.phase !== "update")
+      .map((ev) => {
+        const d = new Date(ev.wall || Date.now());
+        const pad = (n, l = 2) => String(n).padStart(l, "0");
+        const stamp = `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}.${pad(d.getMilliseconds(), 3)}`;
+        const tag = (KIND_TAG[ev.kind] || String(ev.kind || "EVENT").toUpperCase()).padEnd(10);
+        const bits = [ev.phase, ev.agent || ev.tool || ev.model || ev.peerOrigin || ev.origin || ""].filter(Boolean);
+        if (ev.durationMs != null) bits.push(`${Math.round(ev.durationMs)}ms`);
+        if (ev.status === "error" && ev.error) bits.push(`error="${ev.error}"`);
+        return `${stamp}  [${tag}] ${bits.join(" ")}`;
+      })
+      .join("\n");
+    const ok = await copyPlain(lines || "No events yet.");
+    const prev = btn.textContent;
+    btn.textContent = ok ? "Copied" : "Copy failed";
+    setTimeout(() => { btn.textContent = prev; }, 2000);
+  });
 
   root.querySelector("#ns-export").addEventListener("click", () => {
     const blob = new Blob([JSON.stringify(trace.export(), null, 2)], { type: "application/json" });

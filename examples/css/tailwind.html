@@ -20,9 +20,9 @@
 <body class="min-h-screen bg-zinc-50 text-zinc-900 font-sans">
 <main class="mx-auto max-w-2xl space-y-4 px-6 py-16">
   <h1 class="text-4xl font-bold">Tailwind CSS page</h1>
-  <p class="text-lg text-zinc-600">The panel takes the page's theme variables: <code>--color-primary</code>, the zinc greys, <code>--font-sans</code> and <code>--radius-xl</code>.</p>
-  <button id="ask" type="button" class="rounded-full bg-primary px-5 py-2 font-semibold text-white">Ask</button>
+  <p class="text-lg text-zinc-600">The panel takes the page's theme variables: <code>--color-primary</code>, the zinc greys, <code>--font-sans</code> and <code>--radius-xl</code>. Type <code>@demo-page</code> or <code>@deepwiki</code> in the chat bar to bring in a helper.</p>
+  <button id="ask" type="button" class="min-h-[44px] rounded-lg bg-primary px-5 py-2 font-medium text-white">Open assistant</button>
 </main>
-<page-side-agent name="Forest helper" opener="#ask" agent-base="../site/" welcome="Ask about this page, or leave a note for its owner."></page-side-agent>
+<page-side-agent name="Demo page" subtitle="Chat directly, or type @ for a helper." opener="#ask" agent-base="../site/" welcome="Ask anything directly, or type @demo-page or @deepwiki to bring in a helper."></page-side-agent>
 </body>
 </html>

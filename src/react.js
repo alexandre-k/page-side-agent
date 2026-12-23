@@ -8,7 +8,7 @@
 import { createElement, forwardRef, useImperativeHandle, useLayoutEffect, useRef } from "react";
 import { definePageSideAgent } from "./element.js";
 
-const PROPS = ["labels", "starters", "dialogs", "reviewDetails", "guard", "wallet", "provenance", "onTurn", "sandboxWorkerUrl"];
+const PROPS = ["labels", "starters", "dialogs", "reviewDetails", "guard", "wallet", "provenance", "onTurn", "onExport", "sandboxWorkerUrl", "partners"];
 const EVENTS = { onOpen: "psa-open", onClose: "psa-close", onReady: "psa-ready" };
 
 /**
@@ -18,7 +18,7 @@ const EVENTS = { onOpen: "psa-open", onClose: "psa-close", onReady: "psa-ready" 
  * Every other prop is an option of createSidePanel(); see the README.
  */
 export const PageSideAgent = forwardRef(function PageSideAgent(props, ref) {
-  const { tag = "page-side-agent", name, subtitle, agentBase, opener, welcome, greeting, storageKey, noProvenance, open, settings } = props;
+  const { tag = "page-side-agent", name, subtitle, agentBase, opener, welcome, greeting, storageKey, accent, theme, defaultWidth, noHistory, noProvenance, open, settings } = props;
   const el = useRef(null);
   if (typeof window !== "undefined") definePageSideAgent(tag);
   useImperativeHandle(ref, () => el.current, []);
@@ -52,6 +52,10 @@ export const PageSideAgent = forwardRef(function PageSideAgent(props, ref) {
     welcome,
     greeting,
     "storage-key": storageKey,
+    accent,
+    theme,
+    "default-width": defaultWidth !== undefined ? String(defaultWidth) : undefined,
+    "no-history": noHistory ? "" : undefined,
     "no-provenance": noProvenance ? "" : undefined,
   };
   return createElement(tag, attrs, settings ? createElement("div", { slot: "settings" }, settings) : null);

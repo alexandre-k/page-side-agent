@@ -5,6 +5,82 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>page-side-agent: minimal</title>
 <link rel="stylesheet" href="../../src/panel.css">
+<style>
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: light-dark(#faf8ff, #11131b);
+    color: light-dark(#191b23, #e1e2ed);
+    font-family: "Instrument Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    box-sizing: border-box;
+  }
+  main {
+    width: 100%;
+    max-width: 680px;
+    padding: 28px;
+    border-radius: 12px;
+    border: 1px solid light-dark(#c3c6d7, #434655);
+    background: light-dark(#ffffff, #191b23);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  h1 {
+    margin: 0;
+    font-family: "Red Hat Display", "Instrument Sans", system-ui, sans-serif;
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 30px;
+    letter-spacing: -0.2px;
+  }
+  p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 22px;
+    color: light-dark(#434655, #c3c6d7);
+  }
+  code {
+    font-family: "Source Code Pro", ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 13px;
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: light-dark(#ededf9, #1d1f27);
+    color: light-dark(#191b23, #e1e2ed);
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding-top: 8px;
+    border-top: 1px solid light-dark(#c3c6d7, #434655);
+  }
+  .group { display: inline-flex; align-items: center; gap: 6px; }
+  .label { font-size: 12px; font-weight: 500; color: light-dark(#434655, #c3c6d7); }
+  .swatch {
+    width: 28px; height: 28px; border-radius: 9999px;
+    border: 2px solid transparent; cursor: pointer; padding: 0;
+  }
+  .swatch[aria-pressed="true"] { border-color: light-dark(#191b23, #ffffff); }
+  button.ctrl, button#ask {
+    min-height: 44px; padding: 0 16px; border-radius: 8px;
+    font: 500 14px/20px inherit; cursor: pointer;
+  }
+  button.ctrl {
+    border: 1px solid light-dark(#c3c6d7, #434655);
+    background: light-dark(#f3f3fe, #1d1f27);
+    color: light-dark(#191b23, #e1e2ed);
+  }
+  button#ask {
+    border: 0;
+    background: var(--demo-accent, #004ac6);
+    color: #ffffff;
+  }
+</style>
 <!-- The runtime imports the settings panel by its npm name; with no build step, an import map says where it is. -->
 <script type="importmap">
 { "imports": { "connect-llm-provider": "https://cdn.jsdelivr.net/npm/connect-llm-provider@0.5.0/src/index.js" } }
@@ -13,11 +89,54 @@
 </head>
 <body>
 <main>
-  <h1>A page with an assistant beside it</h1>
-  <p>The assistant reads this page and can leave a note for its owner, after you confirm.</p>
-  <button id="ask" type="button">Ask</button>
+  <h1>page-side-agent</h1>
+  <p>Split conversation history (<code>280px</code> left column at <code>&gt;= 720px</code>), search, select mode, Export &amp; Share, and <code>@agent</code> mentions. Chat directly with your connected AI, or type <code>@demo-page</code> or <code>@deepwiki</code> to bring in a helper.</p>
+  <div class="controls">
+    <button id="ask" type="button">Open assistant</button>
+    <div class="group" role="group" aria-label="Accent color">
+      <span class="label">Accent</span>
+      <button type="button" class="swatch" data-accent="#004ac6" style="background:#004ac6" aria-label="Cobalt" aria-pressed="true"></button>
+      <button type="button" class="swatch" data-accent="#15803d" style="background:#15803d" aria-label="Forest" aria-pressed="false"></button>
+      <button type="button" class="swatch" data-accent="#7c3aed" style="background:#7c3aed" aria-label="Violet" aria-pressed="false"></button>
+      <button type="button" class="swatch" data-accent="#c2410c" style="background:#c2410c" aria-label="Terracotta" aria-pressed="false"></button>
+    </div>
+    <button type="button" class="ctrl" id="toggle-theme">Dark mode</button>
+    <button type="button" class="ctrl" id="toggle-history">Hide history</button>
+  </div>
 </main>
-<page-side-agent name="Ask this demo" opener="#ask" agent-base="../site/"
-  welcome="Ask about this page, or leave a note for its owner."></page-side-agent>
+<page-side-agent
+  id="agent"
+  name="Demo page"
+  subtitle="Chat directly, or type @ for a helper."
+  opener="#ask"
+  agent-base="../site/"
+  accent="#004ac6"
+  partners='[{"name":"DeepWiki","mcp":"https://mcp.deepwiki.com/mcp","use":"Questions about how page-side-agent works"}]'
+  welcome="Ask anything directly, or type @demo-page or @deepwiki to bring in a helper.">
+</page-side-agent>
+<script>
+  const agent = document.getElementById("agent");
+  document.querySelectorAll(".swatch").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const color = btn.dataset.accent;
+      agent.setAttribute("accent", color);
+      document.documentElement.style.setProperty("--demo-accent", color);
+      document.querySelectorAll(".swatch").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+    });
+  });
+  let dark = false;
+  document.getElementById("toggle-theme").addEventListener("click", (e) => {
+    dark = !dark;
+    agent.setAttribute("theme", dark ? "dark" : "light");
+    e.currentTarget.textContent = dark ? "Light mode" : "Dark mode";
+  });
+  let showHistory = true;
+  document.getElementById("toggle-history").addEventListener("click", (e) => {
+    showHistory = !showHistory;
+    if (showHistory) agent.removeAttribute("no-history");
+    else agent.setAttribute("no-history", "");
+    e.currentTarget.textContent = showHistory ? "Hide history" : "Show history";
+  });
+</script>
 </body>
 </html>

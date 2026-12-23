@@ -65,6 +65,7 @@ export function applyPartners(config, manifest, partners, frontName) {
   if (!front) return;
   front.tools = Array.isArray(front.tools) ? front.tools : [];
   config.link_labels = { ...(config.link_labels || {}) };
+  config.link_roles = { ...(config.link_roles || {}) };
   const allowed = new Set(manifest.allowed_peers || []);
   const lines = [];
   for (const p of partners) {
@@ -73,6 +74,7 @@ export function applyPartners(config, manifest, partners, frontName) {
     const already = front.tools.some((t) => (typeof t === "string" ? t : t?.url)?.replace(/\/+$/, "") === p.url);
     if (!already) front.tools.push(ref);
     config.link_labels[p.url] = p.name;
+    if (p.use) config.link_roles[p.url] = p.use;
     allowed.add(p.origin);
     lines.push(`- ${p.name}${p.use ? `: ${p.use}` : ""}.`);
   }

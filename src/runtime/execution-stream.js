@@ -127,9 +127,9 @@ export function createTurnEventStream(trace, runTurn, streamToken) {
       queue.push(base("agent.output.delta", ev, {
         source,
         delta: ev.streamChunk,
-        // Root answer deltas are user-facing; downstream working text stays
-        // available to developer consumers without leaking into the main UI.
-        visibility: agent?.isTopFrontMan ? "user" : "developer",
+        // Root answer deltas (or direct LLM replies with no agent span) are user-facing;
+        // downstream working text stays available to developer consumers.
+        visibility: (!agent || agent.isTopFrontMan) ? "user" : "developer",
       }));
     } else if (ev.phase === "start" && ev.kind === "tool") {
       queue.push(base("tool.started", ev, {

@@ -9,7 +9,7 @@
 import { defineComponent, h, onMounted, ref, watch } from "vue";
 import { definePageSideAgent } from "./element.js";
 
-const PROPS = ["labels", "starters", "dialogs", "reviewDetails", "guard", "wallet", "provenance", "onTurn", "sandboxWorkerUrl"];
+const PROPS = ["labels", "starters", "dialogs", "reviewDetails", "guard", "wallet", "provenance", "onTurn", "onExport", "sandboxWorkerUrl", "partners"];
 
 export const PageSideAgent = defineComponent({
   name: "PageSideAgent",
@@ -22,6 +22,10 @@ export const PageSideAgent = defineComponent({
     welcome: String,
     greeting: String,
     storageKey: String,
+    accent: String,
+    theme: String,
+    defaultWidth: [Number, String],
+    noHistory: Boolean,
     noProvenance: Boolean,
     open: { type: Boolean, default: undefined },
     labels: Object,
@@ -32,9 +36,11 @@ export const PageSideAgent = defineComponent({
     wallet: Object,
     provenance: [Object, Boolean],
     onTurn: Function,
+    onExport: Function,
+    partners: Array,
     sandboxWorkerUrl: String,
   },
-  emits: ["open", "close", "ready"],
+  emits: ["open", "close", "ready", "export"],
   setup(props, { emit, slots, expose }) {
     if (typeof window !== "undefined") definePageSideAgent(props.tag);
     const el = ref(null);
@@ -61,10 +67,15 @@ export const PageSideAgent = defineComponent({
       welcome: props.welcome,
       greeting: props.greeting,
       "storage-key": props.storageKey,
+      accent: props.accent,
+      theme: props.theme,
+      "default-width": props.defaultWidth !== undefined ? String(props.defaultWidth) : undefined,
+      "no-history": props.noHistory ? "" : undefined,
       "no-provenance": props.noProvenance ? "" : undefined,
       onPsaOpen: () => emit("open"),
       onPsaClose: () => emit("close"),
       onPsaReady: (e) => emit("ready", e.detail.engine),
+      onPsaExport: (e) => emit("export", e.detail),
     }, slots.default ? [h("div", { slot: "settings" }, slots.default())] : []);
   },
 });

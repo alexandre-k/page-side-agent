@@ -179,6 +179,7 @@ export async function buildToolTable(ctx, spec, chain, parentSpan) {
   const toolByName = new Map();
   const toolSchemas = [];
   const actions = siteActions(ctx, network);
+  const gateMentions = ctx.mentionedHosts instanceof Set && ctx.mentionedHosts.size > 0 && spec.name === network.findFrontMan();
   for (const ref of spec.tools || []) {
     const c = network.classifyTool(ref);
     if (c.kind === "missing") continue;
@@ -188,6 +189,7 @@ export async function buildToolTable(ctx, spec, chain, parentSpan) {
       // cross-site contact before anything is sent. Same-site services are already
       // within the page's trust boundary and must not produce an approval prompt.
       const host = hostOfUrl(typeof ref === "string" ? ref : ref.url);
+      if (gateMentions && !ctx.mentionedHosts.has(host)) continue;
       const requiresApproval = requiresThirdPartyApproval(ref, ctx.baseOrigin);
       if (requiresApproval) {
         const decision = await ctx.requestConsent?.({
@@ -215,6 +217,8 @@ export async function buildToolTable(ctx, spec, chain, parentSpan) {
         toolSchemas.push(schemaFor(name, { description: t.description, parameters: t.inputSchema }));
       }
     } else if (c.kind === "remote") {
+      const remoteHost = hostOfUrl(typeof ref === "string" ? ref : ref.url);
+      if (gateMentions && !ctx.mentionedHosts.has(remoteHost)) continue;
       if (remoteIsInChain(ref, ctx.baseOrigin, chain)) {
         ctx.trace.note("composition_skip", {
           parent: parentSpan, origin: ctx.displayOrigin, target: ref,
@@ -241,6 +245,7 @@ export async function buildToolTable(ctx, spec, chain, parentSpan) {
         description: `Hand off to the linked agent network "${ref}". If it is not linked yet, ask the developer for its nsDeploy site URL.`,
       }));
     } else if (c.kind === "toolbox" && siteActionName(c.spec)) {
+      if (gateMentions && !ctx.mentionedHosts.has(ctx.displayOrigin)) continue;
       // Publisher opt-in: a toolbox agent that names a site action gives it to the agents
       // that list it, as a neuro-san toolbox does for a coded tool. In a network with
       // toolbox agents, an agent gets no other website actions. The model sees the toolbox
@@ -265,7 +270,7 @@ export async function buildToolTable(ctx, spec, chain, parentSpan) {
   // A network file built before toolbox agents names none. Each of its agents then gets
   // every action websiteToolRefusal allows, as older runtimes gave them, so a partner that
   // has not rebuilt keeps its actions.
-  if (!namesWebsiteToolbox(network)) {
+  if (!namesWebsiteToolbox(network) && (!gateMentions || ctx.mentionedHosts.has(ctx.displayOrigin))) {
     for (const action of actions.values()) {
       if (websiteToolRefusal(ctx, action)) continue;
       const name = `website_${action.name}`;
@@ -326,7 +331,7 @@ function namesWebsiteToolbox(network) {
 // action this network may call.
 function agentHasWebsiteTools(ctx, network, spec) {
   const actions = siteActions(ctx, network);
-  if (!namesWebsiteToolbox(network)) {
+  if (!namesWebsiteToolbox(network) && (!gateMentions || ctx.mentionedHosts.has(ctx.displayOrigin))) {
     for (const action of actions.values()) {
       if (!websiteToolRefusal(ctx, action)) return true;
     }

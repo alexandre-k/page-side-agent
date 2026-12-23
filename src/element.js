@@ -16,12 +16,12 @@
 
 import { createSidePanel } from "./index.js";
 
-const PROPS = ["labels", "starters", "dialogs", "reviewDetails", "guard", "wallet", "provenance", "onTurn", "sandboxWorkerUrl", "partners"];
+const PROPS = ["labels", "starters", "dialogs", "reviewDetails", "guard", "wallet", "provenance", "onTurn", "onExport", "sandboxWorkerUrl", "partners"];
 
 const Base = typeof HTMLElement === "function" ? HTMLElement : class {};
 
 export class PageSideAgentElement extends Base {
-  static get observedAttributes() { return ["name", "subtitle", "open"]; }
+  static get observedAttributes() { return ["name", "subtitle", "open", "accent", "theme", "default-width", "no-history"]; }
 
   constructor() {
     super();
@@ -52,6 +52,14 @@ export class PageSideAgentElement extends Base {
     } else if (name === "open") {
       if (value !== null) this._api.open();
       else this._api.close();
+    } else if (name === "accent") {
+      this._api.panel.setAccent(value || "");
+    } else if (name === "theme") {
+      this._api.panel.setTheme(value || "auto");
+    } else if (name === "default-width") {
+      this._api.panel.setDefaultWidth(value);
+    } else if (name === "no-history") {
+      this._api.panel.setShowHistory(value === null);
     }
   }
 
@@ -69,12 +77,19 @@ export class PageSideAgentElement extends Base {
       welcome: a("welcome") || this._props.welcome,
       greeting: a("greeting") || this._props.greeting,
       storageKey: a("storage-key") || undefined,
+      accent: a("accent") || undefined,
+      theme: a("theme") || undefined,
+      defaultWidth: a("default-width") ? parseInt(a("default-width"), 10) : undefined,
+      showHistory: !this.hasAttribute("no-history"),
       sandboxWorkerUrl: a("sandbox-worker-url") || this._props.sandboxWorkerUrl,
       partners: this._props.partners || a("partners") || undefined,
       settingsExtra: [...this.querySelectorAll(':scope > [slot="settings"]')],
       onTurn: (detail) => {
         this.dispatchEvent(new CustomEvent("psa-turn", { detail, bubbles: true }));
         if (this._props.onTurn) this._props.onTurn(detail);
+      },
+      onExport: (detail) => {
+        if (this._props.onExport) return this._props.onExport(detail);
       },
       onReady: (engine) => this.dispatchEvent(new CustomEvent("psa-ready", { detail: { engine }, bubbles: true })),
     };
@@ -89,6 +104,9 @@ export class PageSideAgentElement extends Base {
     this._live = opts;
     this._api = api;
     const panel = api.panel;
+    panel.root.addEventListener("psa-export", (ev) => {
+      this.dispatchEvent(new CustomEvent("psa-export", { detail: ev.detail, bubbles: true }));
+    });
     const was = panel.setOpen.bind(panel);
     panel.setOpen = (open) => {
       was(open);

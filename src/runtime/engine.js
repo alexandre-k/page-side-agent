@@ -13,7 +13,7 @@ import { fetchManifest, fetchText, resolveUrl, RemoteRegistry } from "./remote.j
 import { runAgent, toolFailure } from "./runner.js";
 import { McpClient } from "./mcp.js";
 import { applyPartners, normalizePartners } from "./partners.js";
-import { fallbackModel, normalizeModelName } from "./model.js";
+import { effectiveModel, fallbackModel, normalizeModelName } from "./model.js";
 import { interactionMessage } from "./cruse.js";
 import { createTurnEventStream } from "./execution-stream.js";
 import { TurnControl } from "./turn-control.js";
@@ -449,7 +449,7 @@ export class Engine {
     return normalized;
   }
 
-  _makeCtx({ network, base, bundleUrl, integrity, manifest, llm, slyData, chain, composition, isTop, history, turnControl }) {
+  _makeCtx({ network, base, bundleUrl, integrity, manifest, llm, slyData, chain, composition, isTop, history, turnControl, mentionedHosts = null }) {
     const self = this;
     const ctx = {
       network,
@@ -467,6 +467,7 @@ export class Engine {
       // Prior conversation turns ([{role,content}]), only for the top front-man.
       history: history || [],
       turnControl: turnControl || null,
+      mentionedHosts: mentionedHosts || null,
       defaultModel: fallbackModel(network.config.llm_config?.model_name),
       isTop: !!isTop,
       frontMan: network.findFrontMan(),
@@ -633,11 +634,41 @@ export class Engine {
     return stream;
   }
 
-  async runTurn(userText, { slyData, interaction, _streamToken, _turnControl } = {}) {
+  async runTurn(userText, { slyData, interaction, agents, _streamToken, _turnControl } = {}) {
     if (!this.top) await this.loadTop();
     const runSpan = this.trace.start("run", { origin: hostOf(this.top.base), input: userText, streamToken: _streamToken });
     _turnControl?.attach(this.trace, runSpan);
     try {
+      const message = interactionMessage(userText, interaction);
+      // Direct LLM mode: when the caller explicitly passes agents: [] (no @mention),
+      // answer straight from the connected LLM without running any agent or tool.
+      if (Array.isArray(agents) && agents.length === 0 && !interaction) {
+        const frontName = this.top.network.findFrontMan();
+        const frontSpec = this.top.network.getAgentSpec(frontName);
+        const model = effectiveModel(
+          this.modelOverride,
+          frontSpec?.llm_config?.model_name,
+          this.top.network.config?.llm_config?.model_name,
+        );
+        const messages = [...this.history, { role: "user", content: message }];
+        const resp = await this.top.llm.chat({
+          model,
+          messages,
+          tools: [],
+          origin: hostOf(this.top.base),
+          parentSpan: runSpan,
+        });
+        const text = String(resp?.content || "");
+        _turnControl?.close();
+        this.history.push({ role: "user", content: message });
+        this.history.push({ role: "assistant", content: text });
+        if (this.history.length > 24) this.history = this.history.slice(-24);
+        this.trace.end(runSpan, { answerPreview: text.slice(0, 300), direct: true });
+        return { text, turnId: runSpan, direct: true };
+      }
+      const mentionedHosts = Array.isArray(agents) && agents.length > 0
+        ? new Set(agents.map((a) => (typeof a === "string" ? a : a?.host)).filter(Boolean))
+        : null;
       const ctx = this._makeCtx({
         network: this.top.network,
         base: this.top.base,
@@ -650,6 +681,7 @@ export class Engine {
         isTop: true,
         history: this.history,
         turnControl: _turnControl,
+        mentionedHosts,
         composition: {
           remoteCalls: 0,
           peerCalls: new Map(),
@@ -660,7 +692,6 @@ export class Engine {
           deadline: Date.now() + 90_000,
         },
       });
-      const message = interactionMessage(userText, interaction);
       const result = await runAgent(ctx, this.top.network.findFrontMan(), message, runSpan, ctx_chain(ctx, this.top));
       _turnControl?.close();
       result.turnId = runSpan;

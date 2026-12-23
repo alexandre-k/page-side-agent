@@ -17,9 +17,9 @@
 <body>
 <div class="grid-container" style="padding-top:4rem">
   <h1>Foundation page</h1>
-  <p class="lead">Foundation has no CSS variables, so the theme writes its default palette; set <code>--psa-accent</code> to your <code>$primary-color</code>.</p>
-  <button id="ask" type="button" class="button">Ask</button>
+  <p class="lead">Foundation has no CSS variables, so the theme writes its default palette; set <code>--psa-accent</code> to your <code>$primary-color</code>. Type <code>@demo-page</code> or <code>@deepwiki</code> to bring in a helper.</p>
+  <button id="ask" type="button" class="button">Open assistant</button>
 </div>
-<page-side-agent name="Harbor helper" opener="#ask" agent-base="../site/" welcome="Ask about this page, or leave a note for its owner."></page-side-agent>
+<page-side-agent name="Demo page" subtitle="Chat directly, or type @ for a helper." opener="#ask" agent-base="../site/" welcome="Ask anything directly, or type @demo-page or @deepwiki to bring in a helper."></page-side-agent>
 </body>
 </html>

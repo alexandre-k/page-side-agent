@@ -4,9 +4,24 @@
 export interface Labels {
   title: string; subtitle: string; close: string; beside: string; settings: string; settingsNote: string;
   done: string; resize: string; resizeV: string; dragV: string; dragH: string; advanced: string;
+  howItWorks: string; answersWith: string; change: string; modelUnset: string;
   instructions: string; clearAll: string; clearAllConfirm: string; cleared: string; devWhy: string;
   privacy: string; connecting: string; failed: string; working: string; needModel: string; modelErr: string;
   ready: string; placeholder: string; technical?: string;
+  chats: string; newChat: string; searchChats: string; select: string; selectAll: string; selectedCount: string;
+  exportBtn: string; deleteBtn: string; cancel: string; emptyHistory: string; emptySearch: string; clearSearch: string;
+  exportTitle: string; exportSub: string; exportTabWiki: string; exportTabMd: string;
+  exportAppLabel: string; exportDestLabel: string; exportOnePage: string;
+  copyMarkdown: string; downloadMarkdown: string; copiedMarkdown: string; exportedToast: string; deletedToast: string;
+  deleteConfirmTitle: string; deleteConfirmBody: string; openHistory: string; backToChat: string; exportActive: string;
+}
+
+export interface ExportPayload {
+  app: string;
+  destination: string;
+  onePagePerChat: boolean;
+  chats: Array<{ id?: string; title: string; updatedAt?: number; messages?: Array<{ role: string; text: string; at?: number }> }>;
+  markdown: string;
 }
 
 export const LABELS: Labels;
@@ -33,6 +48,16 @@ export interface PanelOptions {
   container?: Element;
   /** A button, or its selector, that opens and closes the panel. */
   opener?: string | Element;
+  /** Primary accent color (sets --psa-accent). */
+  accent?: string;
+  /** Color scheme override ("auto" | "light" | "dark"). */
+  theme?: "auto" | "light" | "dark";
+  /** Default panel width in px when no saved width exists. */
+  defaultWidth?: number;
+  /** Show the conversation history sidebar (default true). */
+  showHistory?: boolean;
+  /** Optional handler invoked when exporting chats from the Export & share dialog. */
+  onExport?: (payload: ExportPayload) => boolean | void | Promise<boolean | void>;
   /** Nodes added to the settings sheet, under the AI choice. */
   settingsExtra?: Node[];
   document?: Document;
@@ -81,6 +106,12 @@ export class SidePanel {
   setWidth(px: number): void;
   setHeight(vh: number): void;
   clearChats(): number;
+  setAccent(color: string): void;
+  setTheme(mode: "auto" | "light" | "dark"): void;
+  setShowHistory(show: boolean): void;
+  setDefaultWidth(px: number | string | null): void;
+  setSelectMode(on: boolean): void;
+  renderHistory(): void;
   status(): "busy" | "warn" | "ok" | null;
   say(text: string, state?: "busy" | "warn" | "ok"): void;
   destroy(): void;
@@ -124,6 +155,7 @@ export class PageSideAgentElement extends HTMLElement {
   partners?: SidePanelOptions["partners"];
   provenance?: SidePanelOptions["provenance"];
   onTurn?: SidePanelOptions["onTurn"];
+  onExport?: SidePanelOptions["onExport"];
   welcome?: string;
   greeting?: string;
   open(prefill?: string): Promise<any | null>;

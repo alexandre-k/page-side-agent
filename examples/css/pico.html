@@ -16,9 +16,9 @@
 <body>
 <main class="container">
   <h1>Pico CSS page</h1>
-  <p>The panel takes Pico's variables and follows <code>data-theme</code>.</p>
-  <button id="ask" type="button">Ask</button>
+  <p>The panel takes Pico's variables and follows <code>data-theme</code>. Type <code>@demo-page</code> or <code>@deepwiki</code> to bring in a helper.</p>
+  <button id="ask" type="button">Open assistant</button>
 </main>
-<page-side-agent name="Pico helper" opener="#ask" agent-base="../site/" welcome="Ask about this page, or leave a note for its owner."></page-side-agent>
+<page-side-agent name="Demo page" subtitle="Chat directly, or type @ for a helper." opener="#ask" agent-base="../site/" welcome="Ask anything directly, or type @demo-page or @deepwiki to bring in a helper."></page-side-agent>
 </body>
 </html>

@@ -140,6 +140,82 @@ describe("SidePanel", () => {
     p.destroy();
   });
 
+  test("How your assistant works updates on ns-model-change and Change focuses settings", () => {
+    const p = new SidePanel();
+    p.open();
+    p.q("[data-psa-gear]").click();
+    const summary = p.q('[data-psa="model-summary"]');
+    expect(summary.textContent).toBe(LABELS.modelUnset);
+    p.q("#agent-app").dispatchEvent(new CustomEvent("ns-model-change", {
+      detail: { summary: "Claude Haiku via Anthropic, your key" },
+      bubbles: true,
+    }));
+    expect(summary.textContent).toBe("Claude Haiku via Anthropic, your key");
+    const byok = document.createElement("div");
+    byok.id = "ns-byok";
+    byok.tabIndex = -1;
+    p.q('[data-ns-slot="settings"]').append(byok);
+    p.q('[data-psa="change-model"]').click();
+    expect(document.activeElement?.id).toBe("ns-byok");
+    p.destroy();
+  });
+
+  test("customization options apply accent, theme, defaultWidth, and showHistory", () => {
+    const p = new SidePanel({ accent: "#15803d", theme: "dark", defaultWidth: 820, showHistory: false });
+    p.open();
+    expect(p.root.style.getPropertyValue("--psa-accent")).toBe("#15803d");
+    expect(p.root.dataset.psaTheme).toBe("dark");
+    expect(p.root.dataset.psaHistory).toBe("off");
+    expect(p.root.style.getPropertyValue("--psa-w")).toBe("820px");
+    p.setAccent("#7c3aed");
+    expect(p.root.style.getPropertyValue("--psa-accent")).toBe("#7c3aed");
+    p.setTheme("light");
+    expect(p.root.dataset.psaTheme).toBe("light");
+    p.setShowHistory(true);
+    expect(p.root.dataset.psaHistory).toBeUndefined();
+    p.destroy();
+  });
+
+  test("history sidebar records turns, searches, selects, deletes, and exports", async () => {
+    let exported = null;
+    const p = new SidePanel({
+      storageKey: "hist-test",
+      onExport: (payload) => { exported = payload; return false; },
+    });
+    p.open();
+    p.history.create("New chat", Date.now());
+    p.q("#agent-app").dispatchEvent(new CustomEvent("ns-turn-log", {
+      detail: { question: "Summarize Q4 RFC", reply: "Dual-write latency matters." },
+      bubbles: true,
+    }));
+    expect(p.root.querySelectorAll(".psa-hist-row").length).toBe(1);
+    const search = p.q('[data-psa="search-chats"]');
+    search.value = "nomatch";
+    search.dispatchEvent(new Event("input", { bubbles: true }));
+    expect(p.q('[data-psa="history-empty"]').hidden).toBe(false);
+    p.q('[data-psa="clear-search"]').click();
+    expect(p.root.querySelectorAll(".psa-hist-row").length).toBe(1);
+
+    // Select mode + export hook.
+    p.q('[data-psa="select-mode"]').click();
+    p.root.querySelector(".psa-hist-row").click();
+    expect(p.q('[data-psa="selected-count"]').textContent).toBe("1 selected");
+    p.q('[data-psa="export-selected"]').click();
+    p.q('[data-psa="export-submit"]').click();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(exported).not.toBeNull();
+    expect(exported.chats.length).toBe(1);
+    expect(exported.markdown).toContain("Summarize Q4 RFC");
+
+    // Select mode + delete confirmation.
+    p.q('[data-psa="select-mode"]').click();
+    p.root.querySelector(".psa-hist-row").click();
+    p.q('[data-psa="delete-selected"]').click();
+    p.q('[data-psa="delete-confirm"]').click();
+    expect(p.root.querySelectorAll(".psa-hist-row").length).toBe(0);
+    p.destroy();
+  });
+
   test("fill() fills placeholders", () => {
     expect(fill("Cleared {n} chats, {x}.", { n: 3 })).toBe("Cleared 3 chats, {x}.");
   });

@@ -16,9 +16,9 @@
 <body>
 <section class="section"><div class="container">
   <h1 class="title">Bulma page</h1>
-  <p class="subtitle">The panel builds its accent from <code>--bulma-primary-h</code>, <code>-s</code> and <code>-l</code>.</p>
-  <button id="ask" type="button" class="button is-primary">Ask</button>
+  <p class="subtitle">The panel builds its accent from <code>--bulma-primary-h</code>, <code>-s</code> and <code>-l</code>. Type <code>@demo-page</code> or <code>@deepwiki</code> to bring in a helper.</p>
+  <button id="ask" type="button" class="button is-primary">Open assistant</button>
 </div></section>
-<page-side-agent name="Lavender helper" opener="#ask" agent-base="../site/" welcome="Ask about this page, or leave a note for its owner."></page-side-agent>
+<page-side-agent name="Demo page" subtitle="Chat directly, or type @ for a helper." opener="#ask" agent-base="../site/" welcome="Ask anything directly, or type @demo-page or @deepwiki to bring in a helper."></page-side-agent>
 </body>
 </html>
