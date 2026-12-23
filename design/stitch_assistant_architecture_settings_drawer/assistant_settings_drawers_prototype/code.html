@@ -1,0 +1,1018 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Assistant Settings &amp; Drawers Prototype — Calm Assistant</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'status-idle': '#8F918F',
+        'status-working': '#B47B2B',
+        'status-done': '#3D7A5A',
+        'light-primary': '#57615B',
+        'light-on-primary': '#F0FAF3',
+        'light-primary-container': '#DBE5DE',
+        'light-on-primary-container': '#4B544F',
+        'light-secondary': '#5C605D',
+        'light-on-secondary': '#F7F9F6',
+        'light-secondary-container': '#E1E3E0',
+        'light-on-secondary-container': '#4F5250',
+        'light-tertiary': '#566344',
+        'light-on-tertiary': '#EFFFD6',
+        'light-tertiary-container': '#EAF9D1',
+        'light-on-tertiary-container': '#536041',
+        'light-error': '#9F403D',
+        'light-on-error': '#FFF7F6',
+        'light-error-container': '#FFDAD7',
+        'light-on-error-container': '#752121',
+        'light-surface': '#FBF9F7',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F5F3F1',
+        'light-surface-container': '#EFEEEB',
+        'light-surface-container-high': '#E8E8E6',
+        'light-on-surface': '#313331',
+        'light-on-surface-variant': '#5D5F5D',
+        'light-outline': '#797B79',
+        'light-outline-variant': '#D9DAD7',
+        'dark-primary': '#BFC9C2',
+        'dark-on-primary': '#39423E',
+        'dark-primary-container': '#404944',
+        'dark-on-primary-container': '#C9D3CC',
+        'dark-secondary': '#9C9F9B',
+        'dark-on-secondary': '#1D211F',
+        'dark-secondary-container': '#393C3A',
+        'dark-on-secondary-container': '#BDC0BD',
+        'dark-tertiary': '#F0FFD6',
+        'dark-on-tertiary': '#566344',
+        'dark-tertiary-container': '#E2F1C8',
+        'dark-on-tertiary-container': '#4E5B3C',
+        'dark-error': '#EE7D77',
+        'dark-on-error': '#490106',
+        'dark-error-container': '#7F2927',
+        'dark-on-error-container': '#FF9993',
+        'dark-surface': '#0E0E0E',
+        'dark-surface-container-lowest': '#000000',
+        'dark-surface-container-low': '#131413',
+        'dark-surface-container': '#181A19',
+        'dark-surface-container-high': '#1E201F',
+        'dark-on-surface': '#E5E6E3',
+        'dark-on-surface-variant': '#AAABA9',
+        'dark-outline': '#747674',
+        'dark-outline-variant': '#2A2D2B',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '10px',
+        'md': '10px',
+        'lg': '14px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Alata"', 'sans-serif'],
+        'headline': ['"Alata"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '400' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '240ms',
+        'surface-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+
+    /* Container-query responsive grid inside the drawer (360px - 1400px) */
+    .drawer-cq {
+      container-type: inline-size;
+      container-name: assistant-drawer;
+    }
+    .helpers-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      align-items: start;
+    }
+    @container assistant-drawer (min-width: 620px) {
+      .helpers-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+    }
+    @container assistant-drawer (min-width: 980px) {
+      .helpers-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @keyframes calm-pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+    .dot-working {
+      animation: calm-pulse 1.8s ease-in-out infinite;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .dot-working { animation: none; }
+    }
+  </style>
+</head>
+<body class="min-h-[1024px] bg-light-surface-container-low dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body transition-colors duration-state-change" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Host Website Shell -->
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <header class="sticky top-0 z-20 bg-light-surface dark:bg-dark-surface border-b border-light-outline-variant dark:border-dark-outline-variant px-4 sm:px-6 py-2">
+      <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <span class="inline-flex items-center justify-center w-9 h-9 rounded-sm bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">auto_awesome</span>
+          </span>
+          <div>
+            <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface block">Fieldnotes Help Center</span>
+            <span data-design-text-token="label-sm" class="font-body text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant block">Interactive prototype</span>
+          </div>
+        </div>
+
+        <!-- Prototype test controls: drawer width + theme + open drawer -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex items-center rounded-sm bg-light-surface-container dark:bg-dark-surface-container p-1 border border-light-outline-variant dark:border-dark-outline-variant" role="group" aria-label="Test drawer width">
+            <button type="button" data-width-preset="360" class="width-preset-btn min-h-[36px] px-2.5 rounded-sm font-body text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors">360px</button>
+            <button type="button" data-width-preset="720" class="width-preset-btn min-h-[36px] px-2.5 rounded-sm font-body text-label-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface font-medium transition-colors" aria-pressed="true">720px</button>
+            <button type="button" data-width-preset="1080" class="width-preset-btn min-h-[36px] px-2.5 rounded-sm font-body text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors">1080px</button>
+          </div>
+
+          <button type="button" id="hostThemeToggle" aria-label="Toggle light and dark mode" class="inline-flex items-center justify-center w-[44px] h-[44px] rounded-sm border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high transition-colors">
+            <span class="material-symbols-outlined text-[20px]" id="hostThemeIcon" aria-hidden="true">dark_mode</span>
+          </button>
+
+          <button type="button" id="openDrawerBtn" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 rounded-sm bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary hover:opacity-90 transition-opacity">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">tune</span>
+            <span data-design-text-token="label-lg" class="font-body text-label-lg">Open assistant</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Background website article content -->
+    <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-10">
+      <article class="rounded-lg bg-light-surface dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant p-6 sm:p-8 flex flex-col gap-5">
+        <div class="flex flex-col gap-2">
+          <span data-design-text-token="label-sm" class="font-body text-label-sm text-light-primary dark:text-dark-primary">Workspace guides</span>
+          <h1 data-design-text-token="display-lg" class="font-headline text-display-lg-mobile sm:text-display-lg text-light-on-surface dark:text-dark-on-surface text-balance">Sharing workspaces and exporting</h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant max-w-prose text-pretty">
+            Invite teammates with view or edit access, or export any project directly to Figma and ZIP. If you have questions about your plan or recent updates, open the assistant drawer on the right.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+          <div class="p-4 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-1.5">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Exporting to Figma</h2>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">
+              Use the Export menu in the toolbar to copy editable frames or download a clean HTML bundle.
+            </p>
+          </div>
+          <div class="p-4 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-1.5">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Partner help</h2>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">
+              Connected partner sites can look up release notes or plan limits without leaving this page.
+            </p>
+          </div>
+        </div>
+      </article>
+    </main>
+  </div>
+
+  <!-- Scrim -->
+  <div id="drawerScrim" class="fixed inset-0 z-30 bg-dark-surface/35 dark:bg-dark-surface-container-lowest/60 transition-opacity duration-surface-enter"></div>
+
+  <!-- Slide-Over Assistant Drawer (360px to 1400px testable) -->
+  <aside id="assistantDrawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" style="width: min(720px, 100vw);" class="drawer-cq fixed top-0 right-0 bottom-0 z-40 max-w-[1400px] min-w-[360px] bg-light-surface dark:bg-dark-surface border-l border-light-outline-variant dark:border-dark-outline-variant flex flex-col transition-transform duration-surface-enter">
+    <!-- Drawer Top Header -->
+    <header class="shrink-0 flex items-center justify-between gap-2 px-4 sm:px-6 py-2.5 border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface">
+      <div class="flex items-center gap-2 min-w-0">
+        <button type="button" id="drawerBackBtn" aria-label="Back to settings" hidden class="inline-flex items-center justify-center w-[44px] h-[44px] -ml-2 rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+        </button>
+        <h2 id="drawerTitle" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface truncate">Assistant settings</h2>
+      </div>
+
+      <div class="flex items-center gap-1 shrink-0">
+        <!-- View Switcher: Ask / Settings -->
+        <div id="mainViewTabs" class="inline-flex items-center rounded-sm bg-light-surface-container dark:bg-dark-surface-container p-1 border border-light-outline-variant dark:border-dark-outline-variant mr-1" role="tablist" aria-label="Assistant views">
+          <button type="button" role="tab" id="tabAsk" aria-selected="false" class="min-h-[36px] px-3 rounded-sm font-body text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors">Ask</button>
+          <button type="button" role="tab" id="tabSettings" aria-selected="true" class="min-h-[36px] px-3 rounded-sm font-body text-label-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface font-medium transition-colors">Settings</button>
+        </div>
+
+        <button type="button" id="drawerThemeToggle" aria-label="Switch color mode" class="inline-flex items-center justify-center w-[44px] h-[44px] rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors">
+          <span class="material-symbols-outlined text-[20px]" id="drawerThemeIcon" aria-hidden="true">dark_mode</span>
+        </button>
+
+        <button type="button" id="closeDrawerBtn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Close drawer" class="inline-flex items-center justify-center w-[44px] h-[44px] -mr-2 rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Scrollable Drawer Body -->
+    <div class="flex-1 overflow-y-auto">
+
+      <!-- VIEW 1: ASK (Wired Chat Test View) -->
+      <div id="viewAsk" hidden class="flex flex-col min-h-full p-4 sm:p-6 gap-4">
+        <div class="flex-1 flex flex-col gap-3" id="chatMessages">
+          <div class="self-start max-w-[85%] rounded-lg rounded-tl-sm bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant px-4 py-3">
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface text-pretty">
+              Ask a question below to see how this site’s assistant and any connected partner sites work together in real time.
+            </p>
+          </div>
+        </div>
+
+        <!-- Quick test prompts -->
+        <div class="flex flex-col gap-2 pt-2 border-t border-light-outline-variant dark:border-dark-outline-variant">
+          <span data-design-text-token="label-sm" class="font-body text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Try a test question</span>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" class="quick-prompt-btn min-h-[44px] px-3.5 rounded-sm bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-body text-body-sm text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high transition-colors" data-prompt="How do I export my project to Figma?">
+              How do I export to Figma?
+            </button>
+            <button type="button" class="quick-prompt-btn min-h-[44px] px-3.5 rounded-sm bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-body text-body-sm text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high transition-colors" data-prompt="What is my current plan limit?">
+              What is my plan limit?
+            </button>
+          </div>
+
+          <form id="chatForm" class="flex items-center gap-2 pt-1">
+            <input type="text" id="chatInput" placeholder="Ask anything about this site..." aria-label="Ask anything about this site" class="flex-1 min-h-[44px] px-3.5 rounded-sm bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-body text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:border-light-primary dark:focus:border-dark-primary focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary">
+            <button type="submit" aria-label="Send question" class="inline-flex items-center justify-center w-[44px] h-[44px] rounded-sm bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary hover:opacity-90 transition-opacity shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">send</span>
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- VIEW 2: SETTINGS (Main Settings Drawer + "How your assistant works" at bottom) -->
+      <div id="viewSettings" class="flex flex-col">
+        <!-- Upper Settings Preferences -->
+        <section class="p-4 sm:p-6 flex flex-col gap-5">
+          <div class="flex flex-col gap-3">
+            <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Preferences</h3>
+
+            <!-- Answer length -->
+            <div class="flex flex-wrap items-center justify-between gap-3 min-h-[44px]">
+              <div>
+                <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface block">Answer length</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant block">How detailed replies should be</span>
+              </div>
+              <div class="inline-flex rounded-sm bg-light-surface-container dark:bg-dark-surface-container p-1 border border-light-outline-variant dark:border-dark-outline-variant" role="group" aria-label="Answer length">
+                <button type="button" class="pref-length-btn min-h-[36px] px-3 rounded-sm font-body text-label-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface font-medium" data-length="Concise" aria-pressed="true">Concise</button>
+                <button type="button" class="pref-length-btn min-h-[36px] px-3 rounded-sm font-body text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-length="Detailed" aria-pressed="false">Detailed</button>
+              </div>
+            </div>
+
+            <!-- Show page links toggle -->
+            <label data-component-id="toggle-description" data-component-type="toggle" data-component-variant="with-description" class="flex items-center justify-between gap-4 min-h-[44px] cursor-pointer">
+              <div class="flex flex-col">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface">Show page links in answers</span>
+                <span data-design-text-token="body-sm" id="pref-cite-desc" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Adds clickable sources under each reply</span>
+              </div>
+              <button type="button" id="citeToggleBtn" role="switch" aria-checked="true" aria-describedby="pref-cite-desc" class="relative inline-flex items-center justify-center min-w-[44px] min-h-[44px] shrink-0">
+                <span class="toggle-track w-10 h-6 rounded-full bg-light-primary dark:bg-dark-primary transition-colors duration-state-change relative">
+                  <span class="toggle-thumb absolute top-1 left-1 translate-x-4 w-4 h-4 rounded-full bg-light-on-primary dark:bg-dark-on-primary transition-transform duration-state-change"></span>
+                </span>
+              </button>
+            </label>
+
+            <!-- Manage partner sites row -->
+            <button type="button" id="openPartnersBtn" class="flex items-center justify-between gap-3 min-h-[44px] px-3.5 py-2.5 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high transition-colors text-left">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="material-symbols-outlined text-[20px] text-light-primary dark:text-dark-primary shrink-0" aria-hidden="true">hub</span>
+                <div class="min-w-0">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface block">Partner sites</span>
+                  <span data-design-text-token="body-sm" id="partnerCountSummary" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant block">2 partner sites connected</span>
+                </div>
+              </div>
+              <span class="inline-flex items-center gap-1 font-body text-label-lg text-light-primary dark:text-dark-primary shrink-0">
+                <span>Manage</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_right</span>
+              </span>
+            </button>
+          </div>
+        </section>
+
+        <!-- BOTTOM SECTION: "How your assistant works" -->
+        <section aria-labelledby="howItWorksHeading" class="border-t border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low/50 dark:bg-dark-surface-container-low/60 p-4 sm:p-6 flex flex-col gap-5">
+          <div class="flex items-center justify-between gap-3">
+            <h3 id="howItWorksHeading" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">How your assistant works</h3>
+          </div>
+
+          <!-- 1) One line saying which AI answers + Change link -->
+          <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-3.5 py-1 min-h-[44px] rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant">
+            <div class="flex items-center gap-2.5 py-2 min-w-0">
+              <span class="w-2 h-2 rounded-full bg-light-primary dark:bg-dark-primary shrink-0" aria-hidden="true"></span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                Answers with <strong id="activeModelDisplay" class="font-medium text-light-on-surface dark:text-dark-on-surface">Claude Haiku via Anthropic, your key</strong>
+              </span>
+            </div>
+            <button type="button" id="openApiKeyBtn" data-component-id="button-tertiary" data-component-type="button" data-component-variant="tertiary" class="inline-flex items-center justify-center min-h-[44px] min-w-[44px] px-2 -mr-2 rounded-sm font-body text-label-lg text-light-primary dark:text-dark-primary underline underline-offset-4 hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high transition-colors">
+              <span data-design-text-token="label-lg">Change</span>
+            </button>
+          </div>
+
+          <!-- 2) List titled "Who helps with your question" -->
+          <div class="flex flex-col gap-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <h4 data-design-text-token="label-lg" class="font-body text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant">Who helps with your question</h4>
+            </div>
+
+            <!-- Cards grid (sits side by side when wide, stacks when narrow) -->
+            <div class="helpers-grid" id="helpersGrid"></div>
+
+            <!-- Friendly sentence when no partners are connected -->
+            <p id="noPartnersSentence" hidden data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant p-4 rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-pretty">
+              Only this site’s assistant is helping right now — no partner sites are connected, so your questions stay right here.
+            </p>
+          </div>
+
+          <!-- 3) "Developer view" toggle that reveals a technical log -->
+          <div class="pt-3 border-t border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-2.5">
+            <label data-component-id="toggle-label" data-component-type="toggle" data-component-variant="with-label" class="flex items-center justify-between gap-4 min-h-[44px] cursor-pointer">
+              <span data-design-text-token="label-lg" class="font-body text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant">Developer view</span>
+              <button type="button" id="devViewToggle" role="switch" aria-checked="false" aria-controls="devLogBox" aria-label="Developer view" class="relative inline-flex items-center justify-center min-w-[44px] min-h-[44px] -mr-1.5">
+                <span class="toggle-track w-10 h-6 rounded-full bg-light-outline-variant dark:bg-dark-outline-variant transition-colors duration-state-change relative">
+                  <span class="toggle-thumb absolute top-1 left-1 w-4 h-4 rounded-full bg-light-surface-container-lowest transition-transform duration-state-change"></span>
+                </span>
+              </button>
+            </label>
+
+            <div id="devLogBox" hidden class="rounded-md bg-light-surface-container dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant overflow-hidden">
+              <div class="flex items-center justify-between px-3 py-1 min-h-[44px] border-b border-light-outline-variant dark:border-dark-outline-variant">
+                <span id="devLogHeader" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">session_log · claude-3-5-haiku-latest</span>
+                <button type="button" id="copyLogBtn" class="inline-flex items-center gap-1.5 min-h-[44px] px-2.5 -mr-1.5 rounded-sm font-body text-label-sm text-light-primary dark:text-dark-primary hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container transition-colors">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">content_copy</span>
+                  <span id="copyLogText">Copy log</span>
+                </button>
+              </div>
+              <pre id="devLogPre" class="p-3 font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface tabular-nums overflow-x-auto whitespace-pre"></pre>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- VIEW 3: API KEY & MODEL CONFIGURATION SUB-DRAWER -->
+      <div id="viewApiKey" hidden class="p-4 sm:p-6 flex flex-col gap-5">
+        <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">
+          Pick which AI answers your questions. You can use the site’s included assistant or bring your own API key.
+        </p>
+
+        <!-- Provider -->
+        <div class="flex flex-col gap-2">
+          <span data-design-text-token="label-sm" class="font-body text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Provider</span>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <button type="button" class="provider-btn min-h-[44px] px-3 py-2 rounded-sm border text-left font-body text-label-lg transition-colors" data-provider="Anthropic">Anthropic</button>
+            <button type="button" class="provider-btn min-h-[44px] px-3 py-2 rounded-sm border text-left font-body text-label-lg transition-colors" data-provider="OpenAI">OpenAI</button>
+            <button type="button" class="provider-btn min-h-[44px] px-3 py-2 rounded-sm border text-left font-body text-label-lg transition-colors" data-provider="Site default">Site default</button>
+          </div>
+        </div>
+
+        <!-- Model -->
+        <div id="modelSelectGroup" class="flex flex-col gap-2">
+          <label for="modelSelect" data-design-text-token="label-sm" class="font-body text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Model</label>
+          <select id="modelSelect" class="min-h-[44px] px-3 rounded-sm bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-body text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary"></select>
+        </div>
+
+        <!-- API Key Input -->
+        <div id="apiKeyInputGroup" class="flex flex-col gap-2">
+          <label for="apiKeyInput" data-design-text-token="label-sm" class="font-body text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Your API key</label>
+          <div class="flex items-center gap-2">
+            <input type="password" id="apiKeyInput" value="sk-ant-api03-8842a9c1f0e39k2m" autocomplete="current-password" placeholder="Paste your API key..." class="flex-1 min-h-[44px] px-3 rounded-sm bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary">
+            <button type="button" id="toggleKeyVisibilityBtn" aria-label="Show API key" class="inline-flex items-center justify-center w-[44px] h-[44px] rounded-sm border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high transition-colors shrink-0">
+              <span class="material-symbols-outlined text-[20px]" id="keyVisibilityIcon" aria-hidden="true">visibility</span>
+            </button>
+          </div>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Kept in this browser session only. Never shared with partner sites.</span>
+        </div>
+
+        <!-- Connection test feedback -->
+        <div id="keyTestStatus" hidden class="flex items-center gap-2 px-3.5 py-2.5 rounded-sm bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check_circle</span>
+          <span id="keyTestText" data-design-text-token="body-sm" class="font-body text-body-sm">Connection verified (218 ms)</span>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-light-outline-variant dark:border-dark-outline-variant">
+          <button type="button" id="testConnectionBtn" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center min-h-[44px] px-4 rounded-sm bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high transition-colors">
+            <span data-design-text-token="label-lg" class="font-body text-label-lg">Test connection</span>
+          </button>
+
+          <button type="button" id="saveKeyBtn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center min-h-[44px] px-5 rounded-sm bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary hover:opacity-90 transition-opacity">
+            <span data-design-text-token="label-lg" class="font-body text-label-lg">Save changes</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- VIEW 4: MANAGE PARTNER SITES SUB-DRAWER -->
+      <div id="viewPartners" hidden class="p-4 sm:p-6 flex flex-col gap-5">
+        <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">
+          Choose which partner sites this assistant may contact when a question needs manuals or billing details. Turning all partners off switches the list to a single calm note.
+        </p>
+
+        <div id="partnerManageList" class="flex flex-col gap-2.5"></div>
+
+        <!-- Add a partner site form -->
+        <form id="addPartnerForm" class="p-4 rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-3">
+          <h4 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Connect another partner site</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label class="flex flex-col gap-1">
+              <span data-design-text-token="label-sm" class="font-body text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Site name</span>
+              <input type="text" id="newPartnerName" placeholder="e.g. Status Page" class="min-h-[44px] px-3 rounded-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant font-body text-body-md text-light-on-surface dark:text-dark-on-surface">
+            </label>
+            <label class="flex flex-col gap-1">
+              <span data-design-text-token="label-sm" class="font-body text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">One-line role</span>
+              <input type="text" id="newPartnerRole" placeholder="e.g. Checks live uptime and incidents" class="min-h-[44px] px-3 rounded-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant font-body text-body-md text-light-on-surface dark:text-dark-on-surface">
+            </label>
+          </div>
+          <div class="flex justify-end">
+            <button type="submit" class="inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-sm bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary hover:opacity-90 transition-opacity font-body text-label-lg">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+              <span>Add partner</span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+    </div>
+  </aside>
+
+  <script>
+    (function () {
+      const state = {
+        drawerOpen: true,
+        view: 'settings', // 'ask' | 'settings' | 'apikey' | 'partners'
+        drawerWidth: 720,
+        dark: false,
+        provider: 'Anthropic',
+        model: 'Claude Haiku',
+        modelId: 'claude-3-5-haiku-latest',
+        hasKey: true,
+        apiKey: 'sk-ant-api03-8842a9c1f0e39k2m',
+        devView: false,
+        siteAssistant: {
+          id: 'site',
+          name: 'This site’s assistant',
+          role: 'Reads this site’s pages and guides',
+          icon: 'auto_awesome',
+          status: 'done',
+          open: false,
+          instructions: 'Answer clearly using this site’s help pages first. Only reach out to a partner site when a question needs product manuals or account billing details.',
+          session: [
+            'Checked 2 help pages on workspace sharing',
+            'Asked Docs Hub for the latest export steps'
+          ]
+        },
+        partners: [
+          {
+            id: 'docs',
+            name: 'Docs Hub',
+            role: 'Checks product manuals and release notes',
+            icon: 'menu_book',
+            enabled: true,
+            status: 'working',
+            open: false,
+            instructions: 'Look up public documentation and recent changelog notes when asked about features or setup steps. Never sees your private files.',
+            session: ['Searching the December release notes for export options']
+          },
+          {
+            id: 'billing',
+            name: 'Billing Desk',
+            role: 'Looks up plan limits and invoices if you ask',
+            icon: 'credit_card',
+            enabled: true,
+            status: 'idle',
+            open: false,
+            instructions: 'Share general plan tiers and billing FAQ answers. Only checks your account status if you ask a billing question.',
+            session: ['Standing by — hasn’t been needed yet']
+          }
+        ],
+        logs: [
+          '16:31:04.112  [model]    provider=anthropic model=claude-3-5-haiku-latest auth=user_key',
+          '16:31:04.118  [site]     status=working action="search_local_kb" query="workspace sharing"',
+          '16:31:04.402  [site]     status=done hits=2 latency_ms=284 tokens_in=410 tokens_out=128',
+          '16:31:04.415  [partner]  target="docs-hub" status=working action="fetch_release_notes"',
+          '16:31:04.416  [partner]  target="billing-desk" status=idle reason="not_triggered"'
+        ]
+      };
+
+      const providerModels = {
+        'Anthropic': [
+          { label: 'Claude Haiku', id: 'claude-3-5-haiku-latest' },
+          { label: 'Claude Sonnet', id: 'claude-sonnet-4-20250514' }
+        ],
+        'OpenAI': [
+          { label: 'GPT-4o mini', id: 'gpt-4o-mini' },
+          { label: 'GPT-4o', id: 'gpt-4o' }
+        ],
+        'Site default': [
+          { label: 'Site default', id: 'site-included-v1' }
+        ]
+      };
+
+      const root = document.documentElement;
+      const drawer = document.getElementById('assistantDrawer');
+      const scrim = document.getElementById('drawerScrim');
+      const drawerTitle = document.getElementById('drawerTitle');
+      const drawerBackBtn = document.getElementById('drawerBackBtn');
+      const mainViewTabs = document.getElementById('mainViewTabs');
+      const tabAsk = document.getElementById('tabAsk');
+      const tabSettings = document.getElementById('tabSettings');
+
+      const views = {
+        ask: document.getElementById('viewAsk'),
+        settings: document.getElementById('viewSettings'),
+        apikey: document.getElementById('viewApiKey'),
+        partners: document.getElementById('viewPartners')
+      };
+
+      function nowStamp() {
+        const d = new Date();
+        const pad = (n, l = 2) => String(n).padStart(l, '0');
+        return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}.${pad(d.getMilliseconds(), 3)}`;
+      }
+
+      function addLog(tag, msg) {
+        state.logs.push(`${nowStamp()}  [${tag.padEnd(7)}] ${msg}`);
+        if (state.logs.length > 20) state.logs.shift();
+        renderLogs();
+      }
+
+      function syncTheme() {
+        root.classList.toggle('dark', state.dark);
+        const iconName = state.dark ? 'light_mode' : 'dark_mode';
+        document.getElementById('hostThemeIcon').textContent = iconName;
+        document.getElementById('drawerThemeIcon').textContent = iconName;
+      }
+
+      function syncDrawerOpen() {
+        drawer.style.transform = state.drawerOpen ? 'translateX(0)' : 'translateX(100%)';
+        scrim.hidden = !state.drawerOpen;
+      }
+
+      function setView(nextView) {
+        state.view = nextView;
+        Object.keys(views).forEach((k) => {
+          views[k].hidden = k !== nextView;
+        });
+
+        const isSubView = nextView === 'apikey' || nextView === 'partners';
+        drawerBackBtn.hidden = !isSubView;
+        mainViewTabs.hidden = isSubView;
+
+        if (nextView === 'ask') drawerTitle.textContent = 'Ask assistant';
+        if (nextView === 'settings') drawerTitle.textContent = 'Assistant settings';
+        if (nextView === 'apikey') drawerTitle.textContent = 'AI model & API key';
+        if (nextView === 'partners') drawerTitle.textContent = 'Partner sites';
+
+        const activeTabClass = 'min-h-[36px] px-3 rounded-sm font-body text-label-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface font-medium transition-colors';
+        const idleTabClass = 'min-h-[36px] px-3 rounded-sm font-body text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors';
+        tabAsk.className = nextView === 'ask' ? activeTabClass : idleTabClass;
+        tabSettings.className = nextView === 'settings' ? activeTabClass : idleTabClass;
+        tabAsk.setAttribute('aria-selected', String(nextView === 'ask'));
+        tabSettings.setAttribute('aria-selected', String(nextView === 'settings'));
+      }
+
+      function renderModelSummary() {
+        const el = document.getElementById('activeModelDisplay');
+        if (state.provider === 'Site default') {
+          el.textContent = 'Site default, included';
+        } else {
+          el.textContent = `${state.model} via ${state.provider}, ${state.hasKey ? 'your key' : 'site key'}`;
+        }
+      }
+
+      function statusBadgeHTML(status) {
+        const labels = { idle: 'Idle', working: 'Working', done: 'Done' };
+        const pillColors = {
+          idle: 'bg-light-surface-container dark:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant',
+          working: 'bg-light-tertiary-container dark:bg-dark-surface-container-high text-light-on-tertiary-container dark:text-dark-on-surface',
+          done: 'bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container'
+        };
+        const dotColors = {
+          idle: 'bg-status-idle',
+          working: 'bg-status-working dot-working',
+          done: 'bg-status-done dark:bg-dark-primary'
+        };
+        return `
+          <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full font-body text-label-sm ${pillColors[status]}" aria-label="Status: ${labels[status]}">
+            <span class="w-1.5 h-1.5 rounded-full ${dotColors[status]}" aria-hidden="true"></span>
+            <span>${labels[status]}</span>
+          </span>
+        `;
+      }
+
+      function renderHelperCard(item, isSite) {
+        const iconBg = isSite
+          ? 'bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container'
+          : 'bg-light-surface-container dark:bg-dark-surface-container-high text-light-primary dark:text-dark-primary';
+        const sessionItems = item.session.map((s) => `<li class="relative pl-3.5 text-body-sm text-light-on-surface dark:text-dark-on-surface before:content-[''] before:absolute before:left-0 before:top-2 before:w-1.5 before:h-1.5 before:rounded-full before:bg-light-outline-variant dark:before:bg-dark-outline">${s}</li>`).join('');
+
+        return `
+          <article class="rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container border ${item.open ? 'border-light-outline dark:border-dark-outline' : 'border-light-outline-variant dark:border-dark-outline-variant'} overflow-hidden transition-colors">
+            <button
+              type="button"
+              data-helper-toggle="${item.id}"
+              aria-expanded="${item.open}"
+              class="w-full min-h-[60px] px-3 py-2.5 flex items-center gap-3 text-left hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high transition-colors"
+            >
+              <span class="w-9 h-9 rounded-sm flex items-center justify-center shrink-0 ${iconBg}" aria-hidden="true">
+                <span class="material-symbols-outlined text-[19px]">${item.icon}</span>
+              </span>
+              <span class="flex-1 min-w-0">
+                <span class="font-body text-body-md font-semibold text-light-on-surface dark:text-dark-on-surface block truncate">${item.name}</span>
+                <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant block truncate">${item.role}</span>
+              </span>
+              <span class="flex items-center gap-1.5 shrink-0">
+                ${statusBadgeHTML(item.status)}
+                <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant dark:text-dark-on-surface-variant transition-transform duration-state-change ${item.open ? 'rotate-180' : ''}" aria-hidden="true">expand_more</span>
+              </span>
+            </button>
+            <div ${item.open ? '' : 'hidden'} class="px-3.5 py-3 border-t border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low flex flex-col gap-3">
+              <div>
+                <p class="font-body text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mb-1">Instructions</p>
+                <p class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface text-pretty">${item.instructions}</p>
+              </div>
+              <div>
+                <p class="font-body text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mb-1">What it did this session</p>
+                <ul class="flex flex-col gap-1">${sessionItems}</ul>
+              </div>
+            </div>
+          </article>
+        `;
+      }
+
+      function renderHelpers() {
+        const activePartners = state.partners.filter((p) => p.enabled);
+        const grid = document.getElementById('helpersGrid');
+        const noPartners = document.getElementById('noPartnersSentence');
+        const summary = document.getElementById('partnerCountSummary');
+
+        summary.textContent = activePartners.length === 0
+          ? 'No partner sites connected'
+          : `${activePartners.length} partner ${activePartners.length === 1 ? 'site' : 'sites'} connected`;
+
+        if (activePartners.length === 0) {
+          grid.hidden = true;
+          noPartners.hidden = false;
+        } else {
+          grid.hidden = false;
+          noPartners.hidden = true;
+          grid.innerHTML = [state.siteAssistant, ...activePartners]
+            .map((item, idx) => renderHelperCard(item, idx === 0))
+            .join('');
+
+          grid.querySelectorAll('[data-helper-toggle]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const id = btn.getAttribute('data-helper-toggle');
+              if (id === 'site') {
+                state.siteAssistant.open = !state.siteAssistant.open;
+              } else {
+                const p = state.partners.find((x) => x.id === id);
+                if (p) p.open = !p.open;
+              }
+              renderHelpers();
+            });
+          });
+        }
+      }
+
+      function renderPartnerManager() {
+        const list = document.getElementById('partnerManageList');
+        list.innerHTML = state.partners.map((p) => `
+          <label class="flex items-center justify-between gap-3 p-3.5 rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant cursor-pointer">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-9 h-9 rounded-sm flex items-center justify-center bg-light-surface-container dark:bg-dark-surface-container-high text-light-primary dark:text-dark-primary shrink-0" aria-hidden="true">
+                <span class="material-symbols-outlined text-[19px]">${p.icon}</span>
+              </span>
+              <div class="min-w-0">
+                <span class="font-body text-body-md font-medium text-light-on-surface dark:text-dark-on-surface block truncate">${p.name}</span>
+                <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant block truncate">${p.role}</span>
+              </div>
+            </div>
+            <button type="button" role="switch" aria-checked="${p.enabled}" data-partner-switch="${p.id}" class="relative inline-flex items-center justify-center min-w-[44px] min-h-[44px] shrink-0">
+              <span class="w-10 h-[22px] rounded-full ${p.enabled ? 'bg-light-primary dark:bg-dark-primary' : 'bg-light-outline-variant dark:bg-dark-outline-variant'} transition-colors duration-state-change relative">
+                <span class="absolute top-[3px] left-[3px] ${p.enabled ? 'translate-x-[18px] bg-light-on-primary dark:bg-dark-on-primary' : 'bg-light-surface-container-lowest'} w-4 h-4 rounded-full transition-transform duration-state-change"></span>
+              </span>
+            </button>
+          </label>
+        `).join('');
+
+        list.querySelectorAll('[data-partner-switch]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-partner-switch');
+            const p = state.partners.find((x) => x.id === id);
+            if (!p) return;
+            p.enabled = !p.enabled;
+            addLog('partner', `target="${p.id}" enabled=${p.enabled}`);
+            renderPartnerManager();
+            renderHelpers();
+          });
+        });
+      }
+
+      function renderLogs() {
+        document.getElementById('devLogHeader').textContent = `session_log · ${state.modelId}`;
+        document.getElementById('devLogPre').textContent = state.logs.join('\n');
+      }
+
+      function renderApiKeyForm() {
+        document.querySelectorAll('.provider-btn').forEach((btn) => {
+          const active = btn.getAttribute('data-provider') === state.provider;
+          btn.className = active
+            ? 'provider-btn min-h-[44px] px-3 py-2 rounded-sm border border-light-primary dark:border-dark-primary bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container text-left font-body text-label-lg transition-colors'
+            : 'provider-btn min-h-[44px] px-3 py-2 rounded-sm border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high text-left font-body text-label-lg transition-colors';
+        });
+
+        const isDefault = state.provider === 'Site default';
+        document.getElementById('modelSelectGroup').hidden = isDefault;
+        document.getElementById('apiKeyInputGroup').hidden = isDefault;
+
+        const select = document.getElementById('modelSelect');
+        const options = providerModels[state.provider] || [];
+        select.innerHTML = options.map((o) => `<option value="${o.label}" ${o.label === state.model ? 'selected' : ''}>${o.label}</option>`).join('');
+      }
+
+      // Wire host & drawer controls
+      document.getElementById('hostThemeToggle').addEventListener('click', () => { state.dark = !state.dark; syncTheme(); });
+      document.getElementById('drawerThemeToggle').addEventListener('click', () => { state.dark = !state.dark; syncTheme(); });
+      document.getElementById('openDrawerBtn').addEventListener('click', () => { state.drawerOpen = true; syncDrawerOpen(); });
+      document.getElementById('closeDrawerBtn').addEventListener('click', () => { state.drawerOpen = false; syncDrawerOpen(); });
+      scrim.addEventListener('click', () => { state.drawerOpen = false; syncDrawerOpen(); });
+      drawerBackBtn.addEventListener('click', () => setView('settings'));
+
+      tabAsk.addEventListener('click', () => setView('ask'));
+      tabSettings.addEventListener('click', () => setView('settings'));
+      document.getElementById('openApiKeyBtn').addEventListener('click', () => { renderApiKeyForm(); setView('apikey'); });
+      document.getElementById('openPartnersBtn').addEventListener('click', () => { renderPartnerManager(); setView('partners'); });
+
+      // Drawer width test presets
+      document.querySelectorAll('.width-preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const w = Number(btn.getAttribute('data-width-preset'));
+          state.drawerWidth = w;
+          drawer.style.width = `min(${w}px, 100vw)`;
+          state.drawerOpen = true;
+          syncDrawerOpen();
+          document.querySelectorAll('.width-preset-btn').forEach((b) => {
+            const active = b === btn;
+            b.setAttribute('aria-pressed', String(active));
+            b.className = active
+              ? 'width-preset-btn min-h-[36px] px-2.5 rounded-sm font-body text-label-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface font-medium transition-colors'
+              : 'width-preset-btn min-h-[36px] px-2.5 rounded-sm font-body text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors';
+          });
+        });
+      });
+
+      // Preferences toggles
+      document.querySelectorAll('.pref-length-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.pref-length-btn').forEach((b) => {
+            const active = b === btn;
+            b.setAttribute('aria-pressed', String(active));
+            b.className = active
+              ? 'pref-length-btn min-h-[36px] px-3 rounded-sm font-body text-label-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface font-medium'
+              : 'pref-length-btn min-h-[36px] px-3 rounded-sm font-body text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant';
+          });
+          addLog('prefs', `answer_length="${btn.getAttribute('data-length').toLowerCase()}"`);
+        });
+      });
+
+      function wireToggle(btn, onChange) {
+        btn.addEventListener('click', () => {
+          const next = btn.getAttribute('aria-checked') !== 'true';
+          btn.setAttribute('aria-checked', String(next));
+          const track = btn.querySelector('.toggle-track');
+          const thumb = btn.querySelector('.toggle-thumb');
+          if (next) {
+            track.classList.remove('bg-light-outline-variant', 'dark:bg-dark-outline-variant');
+            track.classList.add('bg-light-primary', 'dark:bg-dark-primary');
+            thumb.classList.add('translate-x-4', 'bg-light-on-primary', 'dark:bg-dark-on-primary');
+            thumb.classList.remove('bg-light-surface-container-lowest');
+          } else {
+            track.classList.add('bg-light-outline-variant', 'dark:bg-dark-outline-variant');
+            track.classList.remove('bg-light-primary', 'dark:bg-dark-primary');
+            thumb.classList.remove('translate-x-4', 'bg-light-on-primary', 'dark:bg-dark-on-primary');
+            thumb.classList.add('bg-light-surface-container-lowest');
+          }
+          onChange(next);
+        });
+      }
+
+      wireToggle(document.getElementById('citeToggleBtn'), (next) => addLog('prefs', `cite_sources=${next}`));
+      wireToggle(document.getElementById('devViewToggle'), (next) => {
+        state.devView = next;
+        document.getElementById('devLogBox').hidden = !next;
+      });
+
+      // Copy log
+      document.getElementById('copyLogBtn').addEventListener('click', () => {
+        if (navigator.clipboard) navigator.clipboard.writeText(state.logs.join('\n')).catch(() => {});
+        const label = document.getElementById('copyLogText');
+        label.textContent = 'Copied';
+        setTimeout(() => { label.textContent = 'Copy log'; }, 1500);
+      });
+
+      // API Key sub-drawer
+      document.querySelectorAll('.provider-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.provider = btn.getAttribute('data-provider');
+          const first = providerModels[state.provider][0];
+          state.model = first.label;
+          state.modelId = first.id;
+          document.getElementById('keyTestStatus').hidden = true;
+          renderApiKeyForm();
+        });
+      });
+
+      document.getElementById('toggleKeyVisibilityBtn').addEventListener('click', () => {
+        const input = document.getElementById('apiKeyInput');
+        const icon = document.getElementById('keyVisibilityIcon');
+        const isPw = input.type === 'password';
+        input.type = isPw ? 'text' : 'password';
+        icon.textContent = isPw ? 'visibility_off' : 'visibility';
+      });
+
+      document.getElementById('testConnectionBtn').addEventListener('click', () => {
+        const statusBox = document.getElementById('keyTestStatus');
+        const statusText = document.getElementById('keyTestText');
+        statusBox.hidden = false;
+        statusText.textContent = 'Checking connection...';
+        setTimeout(() => {
+          statusText.textContent = `Connected to ${state.provider} (${state.model}) in 214 ms`;
+          addLog('auth', `provider=${state.provider.toLowerCase()} model=${state.modelId} test=ok latency_ms=214`);
+        }, 450);
+      });
+
+      document.getElementById('saveKeyBtn').addEventListener('click', () => {
+        if (state.provider !== 'Site default') {
+          const select = document.getElementById('modelSelect');
+          state.model = select.value;
+          const match = (providerModels[state.provider] || []).find((m) => m.label === state.model);
+          if (match) state.modelId = match.id;
+          state.apiKey = document.getElementById('apiKeyInput').value.trim();
+          state.hasKey = state.apiKey.length > 0;
+        } else {
+          state.hasKey = false;
+        }
+        addLog('model', `provider=${state.provider.toLowerCase()} model=${state.modelId} auth=${state.hasKey ? 'user_key' : 'site_included'}`);
+        renderModelSummary();
+        renderLogs();
+        setView('settings');
+      });
+
+      // Add partner site form
+      document.getElementById('addPartnerForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const nameEl = document.getElementById('newPartnerName');
+        const roleEl = document.getElementById('newPartnerRole');
+        const name = nameEl.value.trim();
+        const role = roleEl.value.trim() || 'Answers questions from this partner site';
+        if (!name) return;
+        const id = name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+        state.partners.push({
+          id,
+          name,
+          role,
+          icon: 'hub',
+          enabled: true,
+          status: 'idle',
+          open: false,
+          instructions: `Consult ${name} when a question relates to: ${role.toLowerCase()}.`,
+          session: ['Connected — ready when needed']
+        });
+        nameEl.value = '';
+        roleEl.value = '';
+        addLog('partner', `target="${id}" added=true`);
+        renderPartnerManager();
+        renderHelpers();
+      });
+
+      // Live Ask test simulation
+      function runQuestion(text) {
+        const chat = document.getElementById('chatMessages');
+        const userBubble = document.createElement('div');
+        userBubble.className = 'self-end max-w-[85%] rounded-lg rounded-tr-sm bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary px-4 py-2.5';
+        userBubble.innerHTML = `<p class="font-body text-body-md">${text}</p>`;
+        chat.appendChild(userBubble);
+
+        const isBilling = /plan|limit|invoice|bill/i.test(text);
+        const docs = state.partners.find((p) => p.id === 'docs' && p.enabled);
+        const billing = state.partners.find((p) => p.id === 'billing' && p.enabled);
+
+        state.siteAssistant.status = 'working';
+        state.siteAssistant.session = [`Reading pages related to "${text}"`];
+        if (isBilling && billing) billing.status = 'working';
+        if (!isBilling && docs) docs.status = 'working';
+        addLog('site', `status=working query="${text}"`);
+        renderHelpers();
+
+        setTimeout(() => {
+          state.siteAssistant.status = 'done';
+          state.siteAssistant.session.push('Drafted plain-language reply');
+          if (isBilling && billing) {
+            billing.status = 'done';
+            billing.session = ['Checked current workspace plan limits'];
+            addLog('partner', `target="billing-desk" status=done latency_ms=310`);
+          } else if (docs) {
+            docs.status = 'done';
+            docs.session = ['Found Export to Figma steps in v2.4 guide'];
+            addLog('partner', `target="docs-hub" status=done latency_ms=265`);
+          }
+          renderHelpers();
+
+          const replyBubble = document.createElement('div');
+          replyBubble.className = 'self-start max-w-[85%] rounded-lg rounded-tl-sm bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant px-4 py-3 flex flex-col gap-1.5';
+          const answerText = isBilling
+            ? (billing ? 'Your workspace includes up to 5 connected partner sites and 25,000 monthly assistant replies.' : 'Billing details are unavailable because Billing Desk is currently disconnected.')
+            : (docs ? 'Open the canvas toolbar, choose Export (Cmd/Ctrl+Shift+E), and select Figma to copy editable frames.' : 'You can export any screen from the canvas toolbar using the Export menu.');
+          replyBubble.innerHTML = `<p class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface text-pretty">${answerText}</p><span class="font-body text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Updated helper statuses in Settings → How your assistant works</span>`;
+          chat.appendChild(replyBubble);
+          chat.scrollTop = chat.scrollHeight;
+        }, 650);
+      }
+
+      document.querySelectorAll('.quick-prompt-btn').forEach((btn) => {
+        btn.addEventListener('click', () => runQuestion(btn.getAttribute('data-prompt')));
+      });
+      document.getElementById('chatForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('chatInput');
+        const val = input.value.trim();
+        if (!val) return;
+        input.value = '';
+        runQuestion(val);
+      });
+
+      // Initial render
+      syncTheme();
+      syncDrawerOpen();
+      setView('settings');
+      renderModelSummary();
+      renderHelpers();
+      renderLogs();
+    })();
+  </script>
+
+
+</body></html>
