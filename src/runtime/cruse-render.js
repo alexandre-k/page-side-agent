@@ -50,9 +50,9 @@ function link(el, label, url) {
 }
 
 function inline(el, text) {
-  // Altera News: also bare and <angle> addresses, shown by the site's name, and <br>
-  // as a line break. Any other HTML stays literal text.
-  const re = /(`[^`\n]+`|\*\*[^*\n]+\*\*|\*[^*\n]+\*|\[([^\]\n]+)\]\(([^\s)]+)\)|<br\s*\/?>|<(https?:\/\/[^\s>]+)>|(https?:\/\/[^\s<>()|\]]+))/gi;
+  // Only Markdown syntax plus bare and <angle> http(s) URLs are formatted.
+  // Any HTML tag (including <script>, <img>, <br>) stays literal text and never runs.
+  const re = /(`[^`\n]+`|\*\*[^*\n]+\*\*|\*[^*\n]+\*|\[([^\]\n]+)\]\(([^\s)]+)\)|<(https?:\/\/[^\s>]+)>|(https?:\/\/[^\s<>()|\]]+))/gi;
   let end = 0;
   for (const match of text.matchAll(re)) {
     el.append(document.createTextNode(text.slice(end, match.index)));
@@ -64,8 +64,7 @@ function inline(el, text) {
       const url = match[5].replace(/[.,;:!?'"’”]+$/, "");
       token = url;
       link(el, "", url);
-    } else if (/^<br/i.test(token)) el.append(node("br"));
-    else if (token.startsWith("`")) el.append(node("code", token.slice(1, -1)));
+    } else if (token.startsWith("`")) el.append(node("code", token.slice(1, -1)));
     else if (token.startsWith("**")) { const b = node("strong"); inline(b, token.slice(2, -2)); el.append(b); }
     else { const i = node("em"); inline(i, token.slice(1, -1)); el.append(i); }
     end = match.index + token.length;

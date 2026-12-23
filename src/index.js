@@ -81,13 +81,6 @@ export function createSidePanel(options = {}) {
         };
         const input = panel.doc.getElementById("ns-input");
         if (input) { input.placeholder = panel.labels.placeholder; input.setAttribute("aria-label", panel.labels.placeholder); }
-        const bar = panel.q(".ns-inputbar");
-        if (bar && !bar.querySelector(".psa-hint")) {
-          const hint = panel.doc.createElement("span");
-          hint.className = "psa-hint";
-          hint.textContent = panel.labels.dragH;
-          bar.append(hint);
-        }
         redraw();
         let queued = false;
         watcher = new MutationObserver(() => {

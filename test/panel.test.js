@@ -25,7 +25,7 @@ describe("SidePanel", () => {
     p.destroy();
     p = new SidePanel({ name: "Ignored", labels: { title: "Ask Altera News", close: "Fermer" } });
     expect(p.q("#psa-heading").textContent).toBe("Ask Altera News");
-    expect(p.q('[data-psa="close"]').textContent).toBe("Fermer");
+    expect(p.q('[data-psa="close"]').getAttribute("aria-label")).toBe("Fermer");
     p.destroy();
   });
 

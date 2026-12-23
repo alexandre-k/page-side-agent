@@ -31,9 +31,9 @@ test("labels set as a property before the first build are used, and later ones r
   el.labels = { close: "Fermer", title: "Demandez" };
   document.body.append(el);
   await tick();
-  expect(document.querySelector('[data-psa="close"]').textContent).toBe("Fermer");
+  expect(document.querySelector('[data-psa="close"]').getAttribute("aria-label")).toBe("Fermer");
   el.labels = { close: "閉じる" };
-  expect(document.querySelector('[data-psa="close"]').textContent).toBe("閉じる");
+  expect(document.querySelector('[data-psa="close"]').getAttribute("aria-label")).toBe("閉じる");
   expect(document.querySelectorAll("#psa-panel").length).toBe(1);
   el.remove();
   await tick();

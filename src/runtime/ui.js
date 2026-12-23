@@ -205,15 +205,15 @@ const BASE_CSS = PRESENTATION_CSS + `
 .ns-session-list li::before{content:"";position:absolute;left:0;top:7px;width:5px;height:5px;border-radius:9999px;background:var(--ns-muted,#8f918f)}
 .ns-anode .ns-aaddr{font-size:12px;color:var(--ns-muted,#5d5f5d);overflow-wrap:anywhere;font-family:ui-monospace,monospace}
 @keyframes ns-pulse{0%,100%{opacity:1}50%{opacity:.3}}
-.ns-modal{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;z-index:50}
+.ns-modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
 .ns-modal[hidden]{display:none}
-.ns-modal-card{background:#fff;border-radius:12px;max-width:560px;width:92%;max-height:80vh;overflow:auto;padding:18px;box-shadow:0 12px 40px rgba(0,0,0,.25)}
-.ns-modal-card h4{margin:0 0 4px;font-size:16px}
+.ns-modal-card{background:var(--ns-bg,var(--ns-card,#fff));color:var(--ns-fg,inherit);border:1px solid var(--ns-border,#ddd);border-radius:12px;max-width:560px;width:92%;max-height:80vh;overflow:auto;padding:18px;box-shadow:0 12px 40px rgba(0,0,0,.25)}
+.ns-modal-card h4{margin:0 0 4px;font-size:16px;color:var(--ns-fg,inherit)}
 .ns-modal-card .ns-mrole{font-size:12px;color:var(--ns-muted,#888);margin-bottom:12px}
 .ns-modal-card h5{margin:14px 0 6px;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--ns-muted,#888)}
-.ns-modal-card pre{white-space:pre-wrap;background:#f6f7f9;border-radius:8px;padding:10px;font-size:12px;line-height:1.4;margin:0}
-.ns-mact{font-size:12px;border-left:3px solid var(--ns-border,#ddd);padding:4px 8px;margin:4px 0;background:#fafafa;border-radius:4px}
-.ns-modal-close{float:right;border:0;background:transparent;font-size:20px;cursor:pointer;color:#888;line-height:1}
+.ns-modal-card pre{white-space:pre-wrap;background:var(--ns-card,transparent);color:var(--ns-fg,inherit);border:1px solid var(--ns-border,#ddd);border-radius:8px;padding:10px;font-size:12px;line-height:1.4;margin:0}
+.ns-mact{font-size:12px;border-left:3px solid var(--ns-border,#ddd);padding:4px 8px;margin:4px 0;background:var(--ns-card,transparent);color:var(--ns-fg,inherit);border-radius:4px}
+.ns-modal-close{float:right;border:0;background:transparent;font-size:20px;cursor:pointer;color:var(--ns-muted,#888);line-height:1}
 .ns-consent{background:#fffbeb;border:1px solid #f59e0b;max-width:95%}
 .ns-consent-title{font-size:14px;margin-bottom:2px}
 .ns-consent-sub{font-size:12px;color:var(--ns-muted,#92704a);font-family:ui-monospace,monospace;margin-bottom:6px}
@@ -274,6 +274,9 @@ fieldset.ns-w-row{min-width:0;margin:0;padding:0;border:0}
 .ns-llmbadge.error{background:#fee2e2;color:#991b1b;border:1px solid #ef4444}
 .ns-chat{display:flex;flex-direction:column;border:1px solid var(--ns-border,#e2e2e2);border-radius:10px;overflow:hidden;min-height:0}
 .ns-msgs{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
+.ns-msgs:has(.ns-msg.user) > .ns-msg[data-greeting="true"],
+.ns-msgs:has(.psa-start) > .ns-msg[data-greeting="true"]{display:none}
+.ns-msg[data-greeting="true"]{align-self:center;text-align:center;max-width:340px;margin:auto 0;padding:12px 16px;background:transparent;border:0;color:var(--ns-muted,#6b7280);font-size:14px;line-height:1.5;opacity:.72}
 .ns-msg{max-width:85%;padding:8px 12px;border-radius:var(--ns-radius,12px);white-space:pre-wrap;line-height:1.4}
 .ns-msg.user{align-self:flex-end;background:var(--ns-user-bg,var(--ns-primary,#2563eb));color:var(--ns-user-fg,#fff)}
 .ns-msg.bot{align-self:flex-start;background:var(--ns-msgbg,#f1f3f5)}
@@ -311,9 +314,16 @@ fieldset.ns-w-row{min-width:0;margin:0;padding:0;border:0}
 .ns-queue-cancel{min-height:26px;padding:2px 10px;font:inherit;font-weight:600;border-radius:999px;border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer}
 .ns-msg.user.ns-withdrawn{opacity:.55}
 .ns-msg-meta{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:12px;line-height:16px;opacity:.75;white-space:normal}
-.ns-msg-copy{position:static;display:inline-flex;align-items:center;justify-content:center;flex:none;width:28px;height:28px;min-width:28px;min-height:28px;padding:4px;border:0;border-radius:6px;background:transparent;box-shadow:none;color:inherit;line-height:1;cursor:pointer;box-sizing:border-box}
-.ns-msg-copy:hover{background:rgba(127,127,127,.14)}
-.ns-msg-copy svg{width:16px!important;height:16px!important;max-width:16px;max-height:16px;display:block;flex-shrink:0}
+.ns-msg-copy,.ns-msg-retry{position:static;display:inline-flex;align-items:center;justify-content:center;flex:none;width:28px;height:28px;min-width:28px;min-height:28px;padding:4px;border:0;border-radius:6px;background:transparent;box-shadow:none;color:inherit;line-height:1;cursor:pointer;box-sizing:border-box}
+.ns-msg-copy:hover,.ns-msg-retry:hover{background:rgba(127,127,127,.14)}
+.ns-msg-copy svg,.ns-msg-retry svg{width:16px!important;height:16px!important;max-width:16px;max-height:16px;display:block;flex-shrink:0}
+.ns-msg-failed{display:inline-flex;align-items:center;gap:4px;font-size:12px;line-height:16px;color:#b45309}
+.ns-msg-failed svg{width:14px!important;height:14px!important;max-width:14px;max-height:14px;display:block;flex-shrink:0}
+.ns-setup-banner{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--ns-border,#e5e7eb);background:rgba(245,158,11,.10);color:var(--ns-fg,inherit);font-size:13px;line-height:18px}
+.ns-setup-banner[hidden]{display:none}
+.ns-setup-banner svg{width:16px!important;height:16px!important;max-width:16px;max-height:16px;flex:none;color:#b45309}
+.ns-setup-banner-text{flex:1;min-width:0}
+.ns-setup-banner-btn{flex:none;border:1px solid currentColor;border-radius:6px;background:transparent;color:inherit;font:500 12px/16px inherit;padding:5px 10px;cursor:pointer;white-space:nowrap}
 .ns-msg-meta a{color:inherit}
 .ns-journal-sep{align-self:center;margin:6px 0;font-size:12px;opacity:.7}
 .ns-journal-sep::before,.ns-journal-sep::after{content:"—";margin:0 8px}
@@ -494,7 +504,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null, wallet
       <div id="ns-profile-hint" class="ns-hint" role="status" hidden></div>
     </div>`;
   const settingsHtml = `
-    <details class="ns-settings"${needsByok ? " open" : ""}>
+    <details class="ns-settings">
       <summary>⚙ ${AI_MODEL_SETTINGS_LABEL}</summary>
       ${settingsBodyHtml}
     </details>`;
@@ -511,17 +521,23 @@ export function mountApp(root, { engine, trace, manifest, connect = null, wallet
       <div class="ns-breadcrumb" id="ns-breadcrumb">${escapeHtml(location.host)}</div>
       <button type="button" class="ns-devtoggle" id="ns-devtoggle" role="switch" aria-checked="false" title="Show the technical execution trace"><span class="ns-devtoggle-label">Developer view</span><span class="ns-switch-track" aria-hidden="true"><span class="ns-switch-thumb"></span></span></button>
     </div>`;
+  const COPY_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+  const RETRY_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>';
+  const WARN_ICON = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>';
+  const CHECK_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+  const setupBannerHtml = `<div class="ns-setup-banner" id="ns-setup-banner" role="status"${needsByok ? "" : " hidden"}>${WARN_ICON}<span class="ns-setup-banner-text">No AI model connected yet. Connect a provider or add an API key in settings to send messages.</span><button type="button" class="ns-setup-banner-btn" id="ns-setup-banner-btn">Assistant settings</button></div>`;
   const chatHtml = `
     <div class="ns-chat">
+      ${setupBannerHtml}
       <div class="ns-msgs" id="ns-msgs">
-        <div class="ns-msg bot">${escapeHtml(title)}\n\n${escapeHtml(needsByok ? setupMessage : "Ask me anything to see the web of agents in action.")}</div>
+        <div class="ns-msg bot" data-greeting="true">${escapeHtml(title)}\n\nAsk me anything to see the web of agents in action.</div>
       </div>
       ${settingsSlot ? "" : settingsHtml}
       <div class="ns-inputbar" data-turn-active="false">
         <div class="ns-mention-menu" id="ns-mention-menu" role="listbox" aria-label="Available agents" hidden></div>
         <input id="ns-input" class="ns-input" placeholder="Ask anything, or type @ for an agent" aria-autocomplete="list" aria-controls="ns-mention-menu" aria-expanded="false" />
         <button id="ns-send" class="ns-send" aria-label="Send message"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg></button>
-        <button id="ns-newchat" title="Clear conversation history" style="background:transparent;color:var(--ns-muted,#888);border:1px solid var(--ns-border,#ccc)">New chat</button>
+        <button id="ns-newchat" hidden aria-hidden="true" tabindex="-1" title="Clear conversation history">New chat</button>
       </div>
     </div>`;
   const agentsHtml = `
@@ -633,8 +649,6 @@ export function mountApp(root, { engine, trace, manifest, connect = null, wallet
   // too, so a reload from the model settings does not lose it.
   const draftKey = journalKey + ":draft";
   const draftSave = (v) => { try { if (v && v.trim()) journalStore?.setItem(draftKey, v.slice(0, 12000)); else journalStore?.removeItem(draftKey); } catch {} };
-  const COPY_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
-  const CHECK_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
   const attachCopyButton = (bubble, getText) => {
     if (!bubble || bubble.querySelector(".ns-msg-copy") || bubble.classList.contains("ns-error")) return;
     let bar = bubble.querySelector(".ns-msg-meta");
@@ -665,6 +679,36 @@ export function mountApp(root, { engine, trace, manifest, connect = null, wallet
       }
     });
     bar.append(btn);
+  };
+  const attachRetryControls = (bubble, entry) => {
+    if (!bubble || bubble.querySelector(".ns-msg-retry")) return;
+    let bar = bubble.querySelector(".ns-msg-meta");
+    if (!bar) {
+      bar = document.createElement("div");
+      bar.className = "ns-msg-meta";
+      bubble.append(bar);
+    }
+    const warn = document.createElement("span");
+    warn.className = "ns-msg-failed";
+    warn.setAttribute("role", "status");
+    warn.title = entry.state === "waiting"
+      ? "Asked before the AI model was set up"
+      : "The page reload cut this request off";
+    warn.innerHTML = trustedHtml(`${WARN_ICON}<span>Failed</span>`);
+    const retry = document.createElement("button");
+    retry.type = "button";
+    retry.className = "ns-msg-retry";
+    retry.setAttribute("aria-label", "Retry message");
+    retry.title = "Retry";
+    retry.innerHTML = trustedHtml(RETRY_ICON);
+    retry.addEventListener("click", () => {
+      if (activeTurnStream) return;
+      journal = journal.filter((x) => x !== entry);
+      saveJournal();
+      bubble.remove();
+      runUserTurn(entry.text);
+    });
+    bar.append(warn, retry);
   };
   const metaLine = (bubble, e) => {
     const m = document.createElement("div");
@@ -833,16 +877,11 @@ export function mountApp(root, { engine, trace, manifest, connect = null, wallet
     text = (text || "").trim();
     if (!text || activeTurnStream) return false;
     if (!await validateConfiguredModel()) {
-      // Kept, so "Test & save" (which reloads the page) does not lose it: the
-      // panel offers to continue with it once a model is set up.
-      const last = journal[journal.length - 1];
-      if (!(last && last.role === "user" && last.state === "waiting" && last.text === text)) {
-        const warn = msgs.lastElementChild;
-        const asked = addBubble(msgs, "user", text);
-        metaLine(asked, journalAdd({ role: "user", text, state: "waiting" }));
-        // The question above the "set up a model" line it caused.
-        if (warn && warn.classList.contains("bot") && warn.textContent.startsWith("⚠️")) msgs.insertBefore(asked, warn);
-      }
+      // Kept so a reload from settings does not lose it; show inline warning + retry right next to copy.
+      const entry = journalAdd({ role: "user", text, state: "waiting" });
+      const asked = addBubble(msgs, "user", text);
+      metaLine(asked, entry);
+      attachRetryControls(asked, entry);
       input.value = "";
       draftSave("");
       return false;
@@ -1600,6 +1639,41 @@ export function mountApp(root, { engine, trace, manifest, connect = null, wallet
   // The page's settings may show the front agent's instructions (Advanced tools).
   root.addEventListener("ns-show-instructions", () => openInspector(localHost));
 
+  // Restore a selected conversation from the panel's history sidebar.
+  root.addEventListener("psa-load-chat", (ev) => {
+    const chat = ev.detail?.chat;
+    if (!chat) return;
+    const messages = Array.isArray(chat.messages) ? chat.messages : [];
+    msgs.replaceChildren();
+    journal = [];
+    engine.history = [];
+    if (!messages.length) {
+      const greet = addBubble(msgs, "bot", `${title}\n\nAsk me anything to see the web of agents in action.`);
+      greet.dataset.greeting = "true";
+      saveJournal();
+      return;
+    }
+    for (const msg of messages) {
+      const role = msg.role === "user" ? "user" : "bot";
+      const text = String(msg.text || "");
+      const at = msg.at || Date.now();
+      const entry = { role, text, at, page: location.pathname + location.search };
+      if (msg.failed) entry.failed = true;
+      journal.push(entry);
+      if (!msg.failed) {
+        engine.history.push({ role: role === "user" ? "user" : "assistant", content: text });
+      }
+      const b = addBubble(msgs, role, "");
+      if (role === "user") b.textContent = text;
+      else if (msg.failed) fillError(b, text, "");
+      else renderMarkdown(b, text);
+      b.dataset.restored = "true";
+      metaLine(b, entry);
+    }
+    saveJournal();
+    requestAnimationFrame(() => { msgs.scrollTop = msgs.scrollHeight; });
+  });
+
   // AI model settings: connect-llm-provider by default, or replaced/omitted via renderProvider.
   const byokEl = useCustomProvider ? null : root.querySelector("#ns-byok");
   const providerMount = useCustomProvider ? root.querySelector("#ns-provider-mount") : null;
@@ -1662,7 +1736,29 @@ export function mountApp(root, { engine, trace, manifest, connect = null, wallet
     if (provider && provider !== "no provider set") return `${provider}, ${source}`;
     return modelName ? `${modelName}, ${source}` : "Configured, ready to use";
   }
+  function syncSetupWarnings() {
+    const ready = engine.mockLLM || engine.publisherFundedLLM || hasUsableSetup();
+    const banner = root.querySelector("#ns-setup-banner");
+    if (banner) banner.hidden = ready;
+    const badge = root.querySelector(".ns-llmbadge");
+    if (ready) {
+      setProfileHint("");
+      if (badge && badge.classList.contains("error")) {
+        badge.className = "ns-llmbadge pending";
+        badge.textContent = "LLM configured — awaiting verification";
+        badge.title = `Configured router: ${engine.top?.llm?.baseUrl || ""}. It will be verified by the first response.`;
+      }
+    } else {
+      setProfileHint(setupMessage, "warn");
+      if (badge && !badge.classList.contains("error")) {
+        badge.className = "ns-llmbadge error";
+        badge.textContent = "API key required";
+        badge.title = setupMessage;
+      }
+    }
+  }
   function emitModelSummary(verifiedModel = "") {
+    syncSetupWarnings();
     root.dispatchEvent(new CustomEvent("ns-model-change", {
       detail: { summary: formatModelSummary(verifiedModel) },
       bubbles: true,
@@ -1766,9 +1862,6 @@ export function mountApp(root, { engine, trace, manifest, connect = null, wallet
     if (engine.mockLLM || engine.publisherFundedLLM) return true;
     if (!hasUsableSetup()) {
       setProfileHint(setupMessage, "warn");
-      openSettings();
-      (byokEl || providerMount)?.focus?.();
-      addBubble(msgs, "bot", `⚠️ ${setupMessage}`);
       return false;
     }
     const model = engine.modelOverride ? normalizeModelName(engine.modelOverride) : "";
@@ -1792,6 +1885,10 @@ export function mountApp(root, { engine, trace, manifest, connect = null, wallet
     return false;
   };
   if (needsByok) setProfileHint(setupMessage, "warn");
+  root.querySelector("#ns-setup-banner-btn")?.addEventListener("click", () => {
+    openSettings();
+    (byokEl || providerMount)?.focus?.();
+  });
 
   root.querySelector("#ns-copylog")?.addEventListener("click", async (e) => {
     const btn = e.currentTarget;
@@ -1839,10 +1936,6 @@ export function mountApp(root, { engine, trace, manifest, connect = null, wallet
       const saved = JSON.parse(journalStore?.getItem(journalKey) || "{}");
       if (!engine.history?.length && Array.isArray(saved.history)) engine.history = saved.history;
     } catch {}
-    const sep = document.createElement("div");
-    sep.className = "ns-journal-sep";
-    sep.textContent = "Earlier in this browser";
-    msgs.append(sep);
     for (let i = 0; i < journal.length; i++) {
       const e = journal[i];
       const b = addBubble(msgs, e.role === "user" ? "user" : "bot", "");
@@ -1855,27 +1948,8 @@ export function mountApp(root, { engine, trace, manifest, connect = null, wallet
       b.dataset.restored = "true";
       metaLine(b, e);
       if (e.role === "user" && !e.steering && (e.state === "pending" || e.state === "waiting")) {
-        // Not answered yet: cut off by a reload, or asked before a model was set up.
-        const cut = addBubble(msgs, "bot", "");
-        cut.classList.add("ns-interrupted", "ns-unanswered");
-        const p = document.createElement("span");
-        p.textContent = e.state === "waiting"
-          ? "Not answered yet: this was asked before the AI model was set up. "
-          : "Not answered yet: the page reload cut this request off. ";
-        const again = document.createElement("button");
-        again.type = "button";
-        again.className = "ns-queue-cancel";
-        again.textContent = "Continue";
-        // Asked again at the end of the chat; it stays kept (as waiting) if there is still no model.
-        again.addEventListener("click", () => {
-          if (activeTurnStream) return;
-          journal = journal.filter((x) => x !== e);
-          saveJournal();
-          b.remove();
-          cut.remove();
-          runUserTurn(e.text);
-        });
-        cut.append(p, again);
+        // Failed / unanswered turn: compact warning + refresh button next to copy.
+        attachRetryControls(b, e);
       }
     }
     requestAnimationFrame(() => { msgs.scrollTop = msgs.scrollHeight; });

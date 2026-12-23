@@ -196,11 +196,18 @@
 .psa-text-btn.muted { color: var(--psa-mute); }
 
 .psa-icon-btn, .psa-gear {
+  position: relative;
   display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; flex: none;
   border: 0; border-radius: var(--psa-radius); background: transparent; color: var(--psa-mute);
   cursor: pointer; padding: 0; margin: 0; transition: background var(--psa-fast), color var(--psa-fast);
 }
 .psa-icon-btn:hover, .psa-gear:hover, .psa-gear[aria-expanded="true"] { background: var(--psa-s3); color: var(--psa-ink); }
+.psa-panel:has(.psa-state[data-state="warn"]) .psa-gear::after {
+  content: ""; position: absolute; top: 9px; right: 9px;
+  width: 8px; height: 8px; border-radius: 9999px;
+  background: var(--psa-warn); box-shadow: 0 0 0 2px var(--psa-s2);
+  pointer-events: none;
+}
 .psa-dock-btn .psa-dock-fill { opacity: 0; transition: opacity var(--psa-fast); }
 .psa-dock-btn[aria-pressed="true"] { background: color-mix(in srgb, var(--psa-accent) 12%, var(--psa-s1)); color: var(--psa-accent); }
 .psa-dock-btn[aria-pressed="true"] .psa-dock-fill { opacity: 1; }
@@ -210,6 +217,7 @@
 }
 
 .psa-statusrow { display: flex; align-items: center; padding: 0 4px 4px; }
+.psa-statusrow:has(.psa-state[data-state="warn"]) { display: none; }
 .psa-state { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 12px; line-height: 16px; color: var(--psa-mute); min-width: 0; }
 .psa-dot { width: 7px; height: 7px; border-radius: var(--psa-pill); flex: none; background: var(--psa-ok); }
 .psa-state[data-state="busy"] .psa-dot { background: var(--psa-busy); animation: psaCalmPulse 1.6s ease-in-out infinite; }
@@ -232,27 +240,66 @@
   align-self: flex-end; max-width: 82%; padding: 12px 16px; border-radius: 12px;
   background: color-mix(in srgb, var(--psa-accent) 11%, var(--psa-s1)); color: var(--psa-ink);
 }
+.psa-panel #agent-app .ns-msgs:has(.ns-msg.user) > .ns-msg[data-greeting="true"],
+.psa-panel #agent-app .ns-msgs:has(.psa-start) > .ns-msg[data-greeting="true"] { display: none; }
+.psa-panel #agent-app .ns-msg[data-greeting="true"] {
+  align-self: center; text-align: center; max-width: 340px; margin: auto 0;
+  padding: 12px 16px; background: transparent; border: 0; border-radius: 0;
+  color: var(--psa-mute); font-size: 14px; line-height: 22px; opacity: 0.78;
+}
 .psa-panel #agent-app .ns-msg-meta {
   display: flex; align-items: center; gap: 8px; margin-top: 8px;
   font-size: 12px; line-height: 16px; color: var(--psa-mute); opacity: 1; white-space: normal;
 }
 .psa-panel #agent-app .ns-msg.user .ns-msg-meta { justify-content: flex-end; }
 .psa-panel[data-psa-copy="off"] .ns-msg-copy { display: none; }
-.psa-panel #agent-app .ns-msg-copy {
+.psa-panel #agent-app .ns-msg-copy,
+.psa-panel #agent-app .ns-msg-retry {
   position: static; display: inline-flex; align-items: center; justify-content: center; flex: none;
   width: 28px; height: 28px; min-width: 28px; min-height: 28px; padding: 4px;
   border: 0; border-radius: 6px; background: transparent; box-shadow: none;
   color: var(--psa-mute); line-height: 1; cursor: pointer; box-sizing: border-box;
   transition: background var(--psa-fast), color var(--psa-fast);
 }
-.psa-panel #agent-app .ns-msg-copy svg {
+.psa-panel #agent-app .ns-msg-copy svg,
+.psa-panel #agent-app .ns-msg-retry svg {
   width: 16px !important; height: 16px !important; max-width: 16px; max-height: 16px;
   display: block; flex-shrink: 0;
 }
 .psa-panel #agent-app .ns-msg-copy:hover,
-.psa-panel #agent-app .ns-msg-copy:focus-visible {
+.psa-panel #agent-app .ns-msg-copy:focus-visible,
+.psa-panel #agent-app .ns-msg-retry:hover,
+.psa-panel #agent-app .ns-msg-retry:focus-visible {
   background: var(--psa-s2); color: var(--psa-ink);
 }
+.psa-panel #agent-app .ns-msg-failed {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 12px; line-height: 16px; color: var(--psa-warn);
+}
+.psa-panel #agent-app .ns-msg-failed svg {
+  width: 14px !important; height: 14px !important; max-width: 14px; max-height: 14px;
+  display: block; flex-shrink: 0;
+}
+.psa-panel #agent-app .ns-setup-banner {
+  display: flex; align-items: center; gap: 10px; padding: 10px 16px;
+  margin: 12px 16px 0; border-radius: var(--psa-radius);
+  border: 1px solid color-mix(in srgb, var(--psa-warn) 40%, var(--psa-line));
+  background: color-mix(in srgb, var(--psa-warn) 10%, var(--psa-s1));
+  color: var(--psa-ink); font-size: 13px; line-height: 18px;
+}
+.psa-panel #agent-app .ns-setup-banner[hidden] { display: none; }
+.psa-panel #agent-app .ns-setup-banner svg {
+  width: 16px !important; height: 16px !important; max-width: 16px; max-height: 16px;
+  flex: none; color: var(--psa-warn);
+}
+.psa-panel #agent-app .ns-setup-banner-text { flex: 1; min-width: 0; }
+.psa-panel #agent-app .ns-setup-banner-btn {
+  flex: none; border: 1px solid color-mix(in srgb, var(--psa-warn) 45%, var(--psa-line));
+  border-radius: var(--psa-radius); background: var(--psa-s1); color: var(--psa-ink);
+  font: 500 12px/16px var(--psa-font); padding: 6px 10px; cursor: pointer; white-space: nowrap;
+  transition: background var(--psa-fast);
+}
+.psa-panel #agent-app .ns-setup-banner-btn:hover { background: var(--psa-s2); }
 .psa-panel #agent-app .ns-msg-copy[data-copied="true"] {
   color: var(--psa-ok);
 }
@@ -299,12 +346,7 @@
   font: 500 14px/20px var(--psa-font); cursor: pointer; transition: opacity var(--psa-fast);
 }
 .psa-panel #agent-app #ns-send:hover:not(:disabled) { opacity: .92; }
-.psa-panel #agent-app #ns-newchat {
-  grid-area: new; justify-self: end; min-height: 30px; border: 0 !important;
-  background: transparent !important; color: var(--psa-mute) !important;
-  padding: 0 8px; font: 500 12px/16px var(--psa-font); border-radius: var(--psa-radius);
-}
-.psa-panel #agent-app #ns-newchat:hover { color: var(--psa-ink) !important; background: var(--psa-s2) !important; }
+.psa-panel #agent-app #ns-newchat { display: none !important; }
 .psa-panel #agent-app .psa-hint { grid-area: hint; font-size: 11.5px; line-height: 16px; color: var(--psa-mute); }
 
 /* @agent autocomplete popover */
@@ -339,6 +381,41 @@
 .psa-panel #agent-app .ns-w-toggle { font-size: 13px; }
 .psa-panel #agent-app .ns-w-choice { color: var(--ns-fg); }
 .psa-panel #agent-app .ns-devtoggle:not(.on):hover, .psa-panel #agent-app .ns-modal-close:hover { background: transparent; }
+.psa-panel #agent-app .ns-modal {
+  background: rgba(17, 19, 27, 0.52); backdrop-filter: blur(2px);
+}
+.psa-panel #agent-app .ns-modal-card {
+  background: var(--psa-s1); color: var(--psa-ink); border: 1px solid var(--psa-line);
+  border-radius: var(--psa-radius); padding: 20px; font-family: var(--psa-font);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.28);
+}
+.psa-panel #agent-app .ns-modal-card h4 {
+  margin: 0 0 4px; font-family: var(--psa-font-display); font-size: 16px;
+  font-weight: 600; color: var(--psa-ink);
+}
+.psa-panel #agent-app .ns-modal-card .ns-mrole {
+  font-size: 12px; line-height: 18px; color: var(--psa-mute); margin-bottom: 12px;
+}
+.psa-panel #agent-app .ns-modal-card h5 {
+  margin: 16px 0 6px; font-size: 11px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.05em; color: var(--psa-mute);
+}
+.psa-panel #agent-app .ns-modal-card pre {
+  white-space: pre-wrap; background: var(--psa-s2); color: var(--psa-ink);
+  border: 1px solid var(--psa-line); border-radius: var(--psa-radius);
+  padding: 12px; font-family: var(--psa-font-mono); font-size: 12px; line-height: 1.5; margin: 0;
+}
+.psa-panel #agent-app .ns-mact {
+  font-size: 12px; line-height: 18px; color: var(--psa-ink);
+  background: var(--psa-s2); border: 1px solid var(--psa-line);
+  border-left: 3px solid var(--psa-accent); border-radius: var(--psa-radius);
+  padding: 6px 10px; margin: 4px 0;
+}
+.psa-panel #agent-app .ns-modal-close {
+  width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center;
+  border-radius: var(--psa-radius); color: var(--psa-mute);
+}
+.psa-panel #agent-app .ns-modal-close:hover { background: var(--psa-s3); color: var(--psa-ink); }
 .psa-panel #agent-app .ns-consent {
   background: color-mix(in srgb, var(--psa-warn) 10%, var(--psa-s1));
   border: 1px solid color-mix(in srgb, var(--psa-warn) 45%, var(--psa-line));

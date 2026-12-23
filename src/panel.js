@@ -39,7 +39,7 @@ export const LABELS = {
   devWhy: "Developer view shows the technical steps: the model, partner sites contacted, each action, and confirmations.",
   privacy: "With your own AI provider, your messages and this page's data go to that provider. Your key stays in this browser.",
   connecting: "Connecting the assistant…",
-  failed: "The assistant could not load. You can still use the page directly.",
+  failed: "Connect an LLM provider in Assistant settings to get started.",
   working: "Working…",
   needModel: "Choose an AI in settings to start.",
   modelErr: "The AI did not answer. Check its settings.",
@@ -90,6 +90,7 @@ const ICONS = {
   doc: '<svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2.5h6.5L15 6v11.5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-14a1 1 0 0 1 1-1z"/><line x1="7" y1="9.5" x2="12.5" y2="9.5"/><line x1="7" y1="12.5" x2="12.5" y2="12.5"/><line x1="7" y1="15.5" x2="10.5" y2="15.5"/></svg>',
   copy: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
   download: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>',
+  select: '<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8.5 12.2l2.3 2.3 4.7-5"/></svg>',
 };
 
 /**
@@ -225,7 +226,7 @@ export function buildPanel(doc, labels, extra = []) {
         el(doc, "h2", { class: "psa-hist-title", text: L.chats })),
       el(doc, "div", { class: "psa-hist-head-right" },
         gear(doc, L, "wide"),
-        el(doc, "button", { type: "button", class: "psa-text-btn", "data-psa": "select-mode", text: L.select }))),
+        iconBtn(doc, ICONS.select, { class: "psa-icon-btn", "data-psa": "select-mode", "aria-label": L.select, title: L.select }))),
     el(doc, "div", { class: "psa-hist-select-head", hidden: true },
       el(doc, "label", { class: "psa-check-label" },
         el(doc, "input", { type: "checkbox", class: "psa-check", "data-psa": "select-all" }),
@@ -242,10 +243,7 @@ export function buildPanel(doc, labels, extra = []) {
     el(doc, "div", { class: "psa-hist-empty", "data-psa": "history-empty", hidden: true },
       el(doc, "p", { class: "psa-empty-text", "data-psa": "empty-text", text: L.emptyHistory }),
       el(doc, "div", { class: "psa-empty-actions" },
-        el(doc, "button", { type: "button", class: "psa-btn", "data-psa": "clear-search", hidden: true, text: L.clearSearch }),
-        el(doc, "button", { type: "button", class: "psa-new-chat-btn psa-inline-btn", "data-psa": "empty-new-chat" },
-          iconSpan(doc, ICONS.plus),
-          el(doc, "span", { text: L.newChat })))),
+        el(doc, "button", { type: "button", class: "psa-btn", "data-psa": "clear-search", hidden: true, text: L.clearSearch }))),
     el(doc, "div", { class: "psa-select-bar", hidden: true },
       el(doc, "div", { class: "psa-select-actions" },
         el(doc, "button", { type: "button", class: "psa-btn psa-export-sel-btn", "data-psa": "export-selected" },
@@ -267,12 +265,10 @@ export function buildPanel(doc, labels, extra = []) {
         el(doc, "div", { class: "psa-actions" },
           iconBtn(doc, ICONS.share, { class: "psa-icon-btn", "data-psa": "export-active", "aria-label": L.exportActive, title: L.exportActive }),
           el(doc, "button", { type: "button", class: "psa-icon-btn only-wide psa-dock-btn", "data-psa": "dock", "aria-pressed": "false", "aria-label": L.beside, title: L.beside },
-            iconSpan(doc, ICONS.dock),
-            el(doc, "span", { class: "psa-sr", text: L.beside })),
+            iconSpan(doc, ICONS.dock)),
           gear(doc, L, "narrow"),
           el(doc, "button", { type: "button", class: "psa-icon-btn psa-close-btn", "data-psa": "close", "aria-label": L.close, title: L.close },
-            iconSpan(doc, ICONS.close),
-            el(doc, "span", { class: "psa-sr", text: L.close })))),
+            iconSpan(doc, ICONS.close)))),
       el(doc, "div", { class: "psa-statusrow" }, statusLine)),
     el(doc, "div", { class: "psa-body" }, el(doc, "div", { "data-ns-slot": "chat" })));
 
@@ -574,6 +570,9 @@ export class SidePanel {
     const listEl = this.q('[data-psa="history-list"]');
     const emptyEl = this.q('[data-psa="history-empty"]');
     if (!listEl || !emptyEl) return;
+    const allCount = this.history.list("").length;
+    const newChatBtn = this.q('[data-psa="new-chat"]');
+    if (newChatBtn) newChatBtn.hidden = allCount === 0;
     const chats = this.history.list(this.searchQuery);
     const activeId = this.history.activeId();
     listEl.replaceChildren();
@@ -582,7 +581,6 @@ export class SidePanel {
       emptyEl.hidden = false;
       this.q('[data-psa="empty-text"]').textContent = this.searchQuery ? this.labels.emptySearch : this.labels.emptyHistory;
       this.q('[data-psa="clear-search"]').hidden = !this.searchQuery;
-      this.q('[data-psa="empty-new-chat"]').hidden = Boolean(this.searchQuery);
       this._syncSelectBar(chats);
       return;
     }
@@ -620,7 +618,9 @@ export class SidePanel {
             return;
           }
           this.history.setActive(chat.id);
+          if (this.sheet && !this.sheet.hidden) this.settings(false);
           this.root.dataset.historyOpen = "false";
+          this.q("#agent-app")?.dispatchEvent(new CustomEvent("psa-load-chat", { detail: { chat } }));
           this.renderHistory();
         });
         listEl.append(row);
@@ -766,7 +766,6 @@ export class SidePanel {
       this.q("#ns-input")?.focus();
     };
     this.q('[data-psa="new-chat"]').addEventListener("click", startNewChat);
-    this.q('[data-psa="empty-new-chat"]').addEventListener("click", startNewChat);
     const searchInput = this.q('[data-psa="search-chats"]');
     searchInput.addEventListener("input", () => {
       this.searchQuery = searchInput.value;
