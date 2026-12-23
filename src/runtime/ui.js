@@ -535,7 +535,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null, wallet
       ${settingsSlot ? "" : settingsHtml}
       <div class="ns-inputbar" data-turn-active="false">
         <div class="ns-mention-menu" id="ns-mention-menu" role="listbox" aria-label="Available agents" hidden></div>
-        <input id="ns-input" class="ns-input" placeholder="Ask anything, or type @ for an agent" aria-autocomplete="list" aria-controls="ns-mention-menu" aria-expanded="false" />
+        <input id="ns-input" class="ns-input" placeholder="Ask anything, or type @ for an agent" autocomplete="off" data-bwignore data-lpignore="true" data-1p-ignore aria-autocomplete="list" aria-controls="ns-mention-menu" aria-expanded="false" />
         <button id="ns-send" class="ns-send" aria-label="Send message"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg></button>
         <button id="ns-newchat" hidden aria-hidden="true" tabindex="-1" title="Clear conversation history">New chat</button>
       </div>
