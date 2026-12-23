@@ -470,7 +470,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null, wallet
   const needsByok = !engine.mockLLM && !engine.publisherFundedLLM && !hasUsableSetup();
   // The settings panel (connect-llm-provider) offers sign-in with an AI account where the page
   // allows it (https or localhost, in its own tab), and the visitor's own model always.
-  const setupMessage = `To start, choose your AI. In ⚙ ${AI_MODEL_SETTINGS_LABEL}, sign in with an AI account such as Otari or OpenRouter, paste an API key, or use your own server. Your key is saved in this browser.`;
+  const setupMessage = `To start, choose your AI. In ⚙ ${AI_MODEL_SETTINGS_LABEL}, sign in with an AI account such as Otari or OpenRouter, or paste an API key. Your key is saved in this browser.`;
   const chatSlot = root.querySelector('[data-ns-slot="chat"]');
   const agentsSlot = root.querySelector('[data-ns-slot="agents"]');
   const activitySlot = root.querySelector('[data-ns-slot="activity"]');
@@ -1276,7 +1276,12 @@ export function mountApp(root, { engine, trace, manifest, connect = null, wallet
     nodeMeta.set(localHost, { label: b.label || net?.name || "This site’s assistant", role: "Reads this site’s pages and guides", icon: b.icon, kind: "local" });
   }
   const frontSpec = net?.getAgentSpec(net.findFrontMan());
-  for (const ref of frontSpec?.tools || []) {
+  // The partners the front agent may ask, from its tools: drawn again when the visitor
+  // turns one on or off in the settings (engine.setPartners notes "partners_changed").
+  const partnerNodes = () => {
+  for (const [host, meta] of nodeMeta) if (meta.fromTools) nodeMeta.delete(host);
+  const spec = net?.getAgentSpec(net.findFrontMan());
+  for (const ref of spec?.tools || []) {
     const c = net.classifyTool(ref);
     try {
       if (c.kind === "remote") {
@@ -1284,16 +1289,18 @@ export function mountApp(root, { engine, trace, manifest, connect = null, wallet
         // The same name the consent card uses: this page's link_labels, else the network's.
         const label = net.linkLabels?.[ref] || networkNameOf(u);
         const role = net.config?.link_roles?.[ref] || "Partner site";
-        if (!nodeMeta.has(u.host)) nodeMeta.set(u.host, { label, role, icon: "🏢", kind: "remote", origin: u.origin, address: addressOf(u) });
+        if (!nodeMeta.has(u.host)) nodeMeta.set(u.host, { label, role, icon: "🏢", kind: "remote", origin: u.origin, address: addressOf(u), fromTools: true });
       } else if (c.kind === "mcp") {
         const u = new URL(typeof ref === "string" ? ref : ref.url);
         const href = u.href.replace(/\/+$/, "");
         const named = partnerLabel(net, u.href);
         const role = net.config?.link_roles?.[href] || (named ? "Partner service" : "Connected service");
-        if (!nodeMeta.has(u.host)) nodeMeta.set(u.host, { label: named || "Destination service", role, icon: "🌐", kind: "mcp", origin: u.origin, address: addressOf(u) });
+        if (!nodeMeta.has(u.host)) nodeMeta.set(u.host, { label: named || "Destination service", role, icon: "🌐", kind: "mcp", origin: u.origin, address: addressOf(u), fromTools: true });
       }
     } catch {}
   }
+  };
+  partnerNodes();
 
   const anodesEl = root.querySelector("#ns-anodes");
   const statusEl = root.querySelector("#ns-status");
@@ -1423,6 +1430,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null, wallet
   let agentActiveInRun = false;
   trace.addEventListener("event", (e) => {
     const ev = e.detail;
+    if (ev.phase === "note" && ev.kind === "partners_changed") { partnerNodes(); renderANodes(); return; }
     if (ev.phase === "start") {
       switch (ev.kind) {
         case "run":

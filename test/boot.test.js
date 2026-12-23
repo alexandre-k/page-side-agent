@@ -58,6 +58,19 @@ test("boots the runtime in the panel and shows the greeting and starters", async
   expect(front.tools).toContainEqual({ url: "https://mcp.deepwiki.com/mcp" });
   expect(engine.top.manifest.allowed_peers).toContain("https://mcp.deepwiki.com");
   expect(document.getElementById("ns-anodes").textContent).toContain("DeepWiki");
+  expect(engine.visitorNote()).toContain("- DeepWiki: questions about this project's code.");
+  // The visitor turns DeepWiki off in the settings: it leaves the tools and the cards at once.
+  const spec = () => engine.top.network.getAgentSpec(engine.top.network.findFrontMan());
+  document.querySelector('.psa-pitem [role="switch"]').click();
+  expect(spec().tools).not.toContainEqual({ url: "https://mcp.deepwiki.com/mcp" });
+  expect(engine.visitorNote()).not.toContain("DeepWiki");
+  expect(document.getElementById("ns-anodes").textContent).not.toContain("DeepWiki");
+  expect(document.querySelector('[data-psa="partner-count"]').textContent).toBe("No partner sites on");
+  document.querySelector('.psa-pitem [role="switch"]').click();
+  expect(spec().tools).toContainEqual({ url: "https://mcp.deepwiki.com/mcp" });
+  // The visitor's preferences reach the front agent's note.
+  document.querySelector('[data-psa-length="concise"]').click();
+  expect(engine.visitorNote()).toContain("Keep answers short");
   // Calm Assistant: model summary bar updates from the runtime, helper cards expand inline,
   // and Developer view switch toggles aria-checked and data-dev while keeping helper cards mounted.
   expect(document.querySelector('[data-psa="model-summary"]').textContent).toBe("Demo mock (no real model)");

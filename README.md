@@ -212,7 +212,8 @@ Any other site sets the variables itself: `--psa-bg`, `--psa-s1` to `--psa-s3` (
 | `sandbox-worker-url` | `sandboxWorkerUrl` | Where the runtime's sandbox worker is served |
 | `open` | | Present: the panel is open |
 | `no-provenance` | `provenance: false` | Leaves out "How this answer was made" |
-| `partners` | `partners` | Partners the assistant may ask: `[{ name, mcp \| network, use }]`, as JSON in the attribute. Each joins the front agent with a line on when to use it, its origin is allowed, and the consent card and "Agents working for you" show its name. The visitor still approves each contact |
+| `partners` | `partners` | Partners the assistant may ask: `[{ name, mcp \| network, use }]`, as JSON in the attribute. Each joins the front agent with a line on when to use it, its origin is allowed, and the consent card and "How your assistant works" show its name. The visitor still approves each contact, and may turn a partner off in the settings |
+| `no-visitor-partners` | `visitorPartners: false` | Visitors may not add partner sites of their own (they may by default; each one still needs their OK before every contact) |
 | | `labels` | Every word of the panel |
 | | `starters` | One-tap questions: `{label, prompt}`, or `{label, run(panel)}` |
 | | `dialogs`, `reviewDetails` | The confirmation dialog for irreversible actions |
