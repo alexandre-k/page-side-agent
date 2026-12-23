@@ -100,7 +100,7 @@ import "page-side-agent/themes/tailwind.css"; // optional: one of five themes
 | The first message | `greeting="Hi! Ask me about…"` |
 | A welcome card and one-tap questions | `welcome="…"` and `el.starters = [{ label, prompt }]` |
 | The confirmation dialog for each irreversible action | `el.dialogs = { draft_email: { title, sentence, confirm, decline } }` and `el.reviewDetails = (action, args) => ({ To: args.to })` |
-| Your own cards in the settings sheet | children with `slot="settings"` |
+| Your own cards in the settings sheet | children with `slot="settings"` (after the preferences) |
 | Partners it may ask (each after the visitor's OK) | `el.partners = [{ name: "DeepWiki", mcp: "https://mcp.deepwiki.com/mcp", use: "questions about this project's code" }]` |
 | The element's own tag | `definePageSideAgent("my-concierge")`, then `<my-concierge>` |
 | Colours, fonts, corners | the `--psa-*` variables, or a theme (below) |
@@ -156,6 +156,22 @@ const agent = createSidePanel({ name: "Ask about my work", opener: "#ask", agent
 agent.open("A question for the visitor to send or change");
 ```
 
+## The settings
+
+**Settings**, beside **Ask** under the panel's title, opens the visitor's settings (the
+"Calm Assistant" design, in [design/](design/stitch_assistant_architecture_settings_drawer)):
+
+- **Preferences:** answer length (concise or detailed) and page links under each answer. The
+  assistant reads them with each question.
+- **Partner sites:** the site's partners, which the visitor may turn off, and partner sites
+  of their own. Each contact still waits for the visitor's OK.
+- **How your assistant works:** which model answers, through which service and on whose key,
+  with **Change** for the AI model page (connect-llm-provider); then who helps with the
+  question, each marked Idle, Working or Done.
+- **Developer view:** the model's router, every site contacted and each step, in a log.
+
+The moon button switches the panel between light and dark (the themes below leave it to the page).
+
 ## Themes
 
 Load one after `panel.css`. Each maps the framework's own variables to the panel's, so the
@@ -187,7 +203,8 @@ Any other site sets the variables itself: `--psa-bg`, `--psa-s1` to `--psa-s3` (
 | `sandbox-worker-url` | `sandboxWorkerUrl` | Where the runtime's sandbox worker is served |
 | `open` | | Present: the panel is open |
 | `no-provenance` | `provenance: false` | Leaves out "How this answer was made" |
-| `partners` | `partners` | Partners the assistant may ask: `[{ name, mcp \| network, use }]`, as JSON in the attribute. Each joins the front agent with a line on when to use it, its origin is allowed, and the consent card and "Agents working for you" show its name. The visitor still approves each contact |
+| `partners` | `partners` | Partners the assistant may ask: `[{ name, mcp \| network, use }]`, as JSON in the attribute. Each joins the front agent with a line on when to use it, its origin is allowed, and the consent card and "Who helps with your question" show its name. The visitor still approves each contact, and may turn a partner off in Settings > Partner sites |
+| `no-visitor-partners` | `visitorPartners: false` | Visitors may not add partner sites of their own (they may by default; each one still needs their OK before every contact) |
 | | `labels` | Every word of the panel |
 | | `starters` | One-tap questions: `{label, prompt}`, or `{label, run(panel)}` |
 | | `dialogs`, `reviewDetails` | The confirmation dialog for irreversible actions |

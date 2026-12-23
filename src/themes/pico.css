@@ -27,3 +27,5 @@
 /* Pico gives bare buttons and inputs a width, padding and margin of their own. */
 .psa-panel button, .psa-review button { width: auto; }
 .psa-panel #agent-app input:not([type="checkbox"], [type="radio"]) { margin-bottom: 0; }
+/* The page's own colour mode decides here, so the panel's light/dark button is left out. */
+.psa-panel [data-psa="theme"] { display: none; }

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { applyPartners, normalizePartners, partnerLabel } from "../src/runtime/partners.js";
+import { applyPartners, normalizePartners, partnerLabel, partnerNote, preferenceNote } from "../src/runtime/partners.js";
 
 const deepwiki = { name: "DeepWiki", mcp: "https://mcp.deepwiki.com/mcp", use: "questions about this project's code" };
 
@@ -31,15 +31,29 @@ describe("normalizePartners", () => {
 });
 
 describe("applyPartners", () => {
-  test("gives the front agent the partner, a line on when to use it, and allows its origin", () => {
+  test("gives the front agent the partner and allows its origin", () => {
     const config = { tools: [{ name: "page_helper", instructions: "Help.", tools: ["website_read_page"] }, { name: "website_read_page", toolbox: "website_read_page" }] };
     const manifest = { allowed_peers: [] };
     const { partners } = normalizePartners([deepwiki]);
-    applyPartners(config, manifest, partners, "page_helper");
-    applyPartners(config, manifest, partners, "page_helper"); // twice adds nothing more
+    expect(applyPartners(config, manifest, partners, "page_helper")).toEqual(["https://mcp.deepwiki.com/mcp"]);
+    expect(applyPartners(config, manifest, partners, "page_helper")).toEqual([]); // twice adds nothing more
     expect(config.tools[0].tools).toEqual(["website_read_page", { url: "https://mcp.deepwiki.com/mcp" }]);
-    expect(config.tools[0].instructions).toContain("- DeepWiki: questions about this project's code.");
+    expect(config.tools[0].instructions).toBe("Help.");
     expect(manifest.allowed_peers).toEqual(["https://mcp.deepwiki.com"]);
     expect(partnerLabel({ linkLabels: config.link_labels }, "https://mcp.deepwiki.com/mcp/")).toBe("DeepWiki");
+  });
+});
+
+describe("the front agent's notes", () => {
+  test("names the partners that are on, with when to ask each", () => {
+    expect(partnerNote(normalizePartners([deepwiki]).partners)).toContain("- DeepWiki: questions about this project's code.");
+    expect(partnerNote([])).toBe("");
+  });
+
+  test("turns the visitor's preferences into plain lines, and says nothing when none is set", () => {
+    expect(preferenceNote({})).toBe("");
+    expect(preferenceNote({ length: "concise" })).toContain("Keep answers short");
+    expect(preferenceNote({ length: "detailed", links: true })).toContain("list links to the pages");
+    expect(preferenceNote({ links: false })).toContain("Do not list links");
   });
 });

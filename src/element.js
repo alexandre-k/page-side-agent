@@ -7,16 +7,17 @@
 //
 // Attributes (all optional): name, subtitle, agent-base, opener (a selector), welcome,
 // greeting, storage-key, sandbox-worker-url, open (opens it), no-provenance, partners (a
-// JSON list, as the partners property takes it).
+// JSON list, as the partners property takes it), no-visitor-partners (visitors may not add
+// partner sites of their own).
 // Properties for what an attribute cannot hold: labels, starters, dialogs, reviewDetails,
 // guard, wallet, provenance, onTurn, partners. Set them before the panel first opens.
-// Children with slot="settings" move into the settings sheet, under the AI choice.
+// Children with slot="settings" move into the settings sheet, after the preferences.
 // Events: psa-open, psa-close, psa-ready (detail: {engine}), psa-turn (detail: the
 // turn's record).
 
 import { createSidePanel } from "./index.js";
 
-const PROPS = ["labels", "starters", "dialogs", "reviewDetails", "guard", "wallet", "provenance", "onTurn", "sandboxWorkerUrl", "partners"];
+const PROPS = ["labels", "starters", "dialogs", "reviewDetails", "guard", "wallet", "provenance", "onTurn", "sandboxWorkerUrl", "partners", "visitorPartners"];
 
 const Base = typeof HTMLElement === "function" ? HTMLElement : class {};
 
@@ -71,6 +72,7 @@ export class PageSideAgentElement extends Base {
       storageKey: a("storage-key") || undefined,
       sandboxWorkerUrl: a("sandbox-worker-url") || this._props.sandboxWorkerUrl,
       partners: this._props.partners || a("partners") || undefined,
+      visitorPartners: this._props.visitorPartners ?? (a("no-visitor-partners") === null),
       settingsExtra: [...this.querySelectorAll(':scope > [slot="settings"]')],
       onTurn: (detail) => {
         this.dispatchEvent(new CustomEvent("psa-turn", { detail, bubbles: true }));
