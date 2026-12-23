@@ -12,3 +12,8 @@ el.dialogs = {
   leave_note: { title: "Leave this note?", sentence: "The note is kept for the page's owner.", confirm: "Leave the note", decline: "Don't leave it" },
 };
 el.reviewDetails = (action, args) => (action === "leave_note" ? { Note: args.text } : {});
+// A partner the assistant may ask, after the visitor's OK: DeepWiki has read the code of
+// public GitHub repositories, free and with no account.
+el.partners = [
+  { name: "DeepWiki", mcp: "https://mcp.deepwiki.com/mcp", use: "questions about how page-side-agent (GitHub: alexandre-k/page-side-agent) works, when this page doesn't say" },
+];

@@ -156,7 +156,8 @@ curl -s "$PARTNER" -H "Content-Type: application/json" -H "Accept: application/j
 The answer may come as plain JSON or as a `text/event-stream` line that starts with
 `data:`; the panel reads both. `tools/list` gives each tool's exact parameters, so check it
 if a call is refused: the names in step 1 are the ones DeepWiki listed when this guide was
-written.
+written. The panel gives a partner's tools to the model with an `mcp_` prefix
+(`mcp_ask_wiki_question`), so the model can tell them from the page's own.
 
 ## 4. The model answers, and asks to leave the note
 
@@ -182,17 +183,16 @@ If Connect says it can't reach the server, the browser most likely refused the a
 lack of a CORS header: start `llama-server` with the options your version documents for
 cross-origin requests, or put it behind a proxy that adds them.
 
-To give the demo site DeepWiki as a partner today, add its address to the front agent's
-tools in `examples/site/demo_page.network.json`, and its origin to `allowed_peers` in
-`examples/site/agent-manifest.json`:
+The example pages already have DeepWiki as a partner, in `examples/css/demo.js`:
 
-```json
-"tools": ["website_read_page", "website_leave_note", "https://mcp.deepwiki.com/mcp"]
+```js
+el.partners = [
+  { name: "DeepWiki", mcp: "https://mcp.deepwiki.com/mcp", use: "questions about how page-side-agent works, when this page doesn't say" },
+];
 ```
 
-```json
-"allowed_peers": ["https://mcp.deepwiki.com"]
-```
-
-"Agents working for you", under Advanced & developer tools, then lists DeepWiki beside the
-site's own assistant, and lights it up while it works.
+The same list fits in the element's `partners` attribute, as JSON. A partner joins the front
+agent with its `use` line, its origin is allowed, and the consent card asks "Contact
+DeepWiki on your behalf?" with what will be sent. "Agents working for you", under Advanced
+& developer tools, lists DeepWiki beside the site's own assistant and lights it up while it
+works. For another site's agent network, give `network` with its address instead of `mcp`.

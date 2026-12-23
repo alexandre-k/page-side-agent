@@ -101,6 +101,7 @@ import "page-side-agent/themes/tailwind.css"; // optional: one of five themes
 | A welcome card and one-tap questions | `welcome="…"` and `el.starters = [{ label, prompt }]` |
 | The confirmation dialog for each irreversible action | `el.dialogs = { draft_email: { title, sentence, confirm, decline } }` and `el.reviewDetails = (action, args) => ({ To: args.to })` |
 | Your own cards in the settings sheet | children with `slot="settings"` |
+| Partners it may ask (each after the visitor's OK) | `el.partners = [{ name: "DeepWiki", mcp: "https://mcp.deepwiki.com/mcp", use: "questions about this project's code" }]` |
 | The element's own tag | `definePageSideAgent("my-concierge")`, then `<my-concierge>` |
 | Colours, fonts, corners | the `--psa-*` variables, or a theme (below) |
 
@@ -186,6 +187,7 @@ Any other site sets the variables itself: `--psa-bg`, `--psa-s1` to `--psa-s3` (
 | `sandbox-worker-url` | `sandboxWorkerUrl` | Where the runtime's sandbox worker is served |
 | `open` | | Present: the panel is open |
 | `no-provenance` | `provenance: false` | Leaves out "How this answer was made" |
+| `partners` | `partners` | Partners the assistant may ask: `[{ name, mcp \| network, use }]`, as JSON in the attribute. Each joins the front agent with a line on when to use it, its origin is allowed, and the consent card and "Agents working for you" show its name. The visitor still approves each contact |
 | | `labels` | Every word of the panel |
 | | `starters` | One-tap questions: `{label, prompt}`, or `{label, run(panel)}` |
 | | `dialogs`, `reviewDetails` | The confirmation dialog for irreversible actions |

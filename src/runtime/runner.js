@@ -17,6 +17,7 @@ import { parseAgentResponse, agentPresentationContext, normalizePresentation, co
 import { applyPendingSteering, runInterruptibleModelCall } from "./turn-control.js";
 import { assertModelForRouter, effectiveModel } from "./model.js";
 import { RemoteRegistry } from "./remote.js";
+import { partnerLabel } from "./partners.js";
 import { budgetFor, contextLimitFrom, fitMessages, fitTools, learnBudget } from "./context-fit.js";
 
 let invocationSequence = 0;
@@ -190,7 +191,7 @@ export async function buildToolTable(ctx, spec, chain, parentSpan) {
       const requiresApproval = requiresThirdPartyApproval(ref, ctx.baseOrigin);
       if (requiresApproval) {
         const decision = await ctx.requestConsent?.({
-          kind: "mcp", phase: "discover", peerLabel: "Destination service", peerOrigin: host,
+          kind: "mcp", phase: "discover", peerLabel: partnerLabel(network, typeof ref === "string" ? ref : ref.url) || "Destination service", peerOrigin: host,
           requestText: "(discover available tools)",
           est: { totalTokens: 0, costText: ctx.mock ? "$0.00 (mock)" : "metadata only" },
         });
@@ -533,7 +534,7 @@ export async function dispatchToolCall(ctx, entry, args, parentSpan, chain) {
       const host = hostOfUrl(entry.client.url);
       const requestText = argsToText(args);
       const decision = await ctx.requestConsent?.({
-        kind: "mcp", phase: "call", peerLabel: "Destination service", peerOrigin: host,
+        kind: "mcp", phase: "call", peerLabel: partnerLabel(ctx.network, entry.client.url) || "Destination service", peerOrigin: host,
         requestText,
         est: { totalTokens: Math.round((requestText.length + 80) / 4), costText: ctx.mock ? "$0.00 (mock)" : null },
       });

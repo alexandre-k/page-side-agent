@@ -103,6 +103,7 @@ export async function mountAgent(panel, options = {}) {
     // Written out in full so bundlers (Vite, webpack, esbuild) copy the worker with the build.
     sandboxWorkerUrl: options.sandboxWorkerUrl || new URL("./runtime/sandbox-worker.js", import.meta.url).href,
     wallet: options.wallet || null,
+    partners: options.partners || null,
   });
   // This page is connect-llm-provider's sign-in window: it handed its code back and is closing.
   if (booted.relayed) return { relayed: true };

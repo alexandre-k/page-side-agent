@@ -12,6 +12,7 @@ import { TraceBus } from "./trace.js";
 import { fetchManifest, fetchText, resolveUrl, RemoteRegistry } from "./remote.js";
 import { runAgent, toolFailure } from "./runner.js";
 import { McpClient } from "./mcp.js";
+import { applyPartners, normalizePartners } from "./partners.js";
 import { fallbackModel, normalizeModelName } from "./model.js";
 import { interactionMessage } from "./cruse.js";
 import { createTurnEventStream } from "./execution-stream.js";
@@ -131,7 +132,7 @@ export function selectPeerRouter(callerRouter) {
 }
 
 export class Engine {
-  constructor({ originUrl, trace, sandboxWorkerUrl, byokKey, routerOverride } = {}) {
+  constructor({ originUrl, trace, sandboxWorkerUrl, byokKey, routerOverride, partners } = {}) {
     this.originUrl = (originUrl || (typeof location !== "undefined" ? location.origin : "")).replace(/\/$/, "");
     this.trace = trace || new TraceBus();
     this.sandboxWorkerUrl = sandboxWorkerUrl || "/runtime/sandbox-worker.js";
@@ -141,6 +142,10 @@ export class Engine {
     this.registry = new RemoteRegistry({ trace: this.trace });
     this.sandbox = new ToolSandbox({ workerUrl: this.sandboxWorkerUrl, trace: this.trace });
     this.top = null; // {network, base, bundleUrl, manifest, llm}
+    // Partners the page added (partners.js). A list that can't be used is reported, not run.
+    const checked = normalizePartners(partners);
+    this.partners = checked.partners;
+    for (const problem of checked.problems) console.warn(`page-side-agent: ${problem}`);
     this.agentRunner = null; // set by enableLangChain(); neuro-san-web owns the loop
     this.history = []; // top-level conversation turns ([{role,content}]) across runs
     // Private context kept for this chat: the keys the front agent's
@@ -263,7 +268,12 @@ export class Engine {
           reason: "saved router is another nsDeploy site's published mock endpoint",
         });
       }
-      const { network, bundleUrl, integrity, llm, validation: v } = await this._compile(base, manifest, entry, { isTop: true });
+      // The page's partners join the front agent, and their origins the allowed peers.
+      const prepare = (config) => {
+        const front = entry.front_man || (config.tools || []).find((t) => t?.instructions && !t.class && !t.toolbox)?.name;
+        applyPartners(config, manifest, this.partners, front);
+      };
+      const { network, bundleUrl, integrity, llm, validation: v } = await this._compile(base, manifest, entry, { isTop: true, prepare });
       this.top = { network, base, bundleUrl, integrity, manifest, llm };
       const loadActions = typeof location !== "undefined" && new URL(base).origin !== location.origin
         ? registerRemoteActions : loadActionModule;
@@ -287,10 +297,11 @@ export class Engine {
     }
   }
 
-  async _compile(base, manifest, entry, { isTop = false } = {}) {
+  async _compile(base, manifest, entry, { isTop = false, prepare } = {}) {
     const hoconUrl = resolveUrl(base, entry.hocon);
     const text = await fetchText(hoconUrl);
     const config = parseHocon(text);
+    if (prepare) prepare(config);
     const publishedLinks = await this._loadPublishedLinks(base, entry.name || entry.hocon);
     config.links = { ...(config.links || {}), ...publishedLinks };
     const network = new AgentNetwork(config, entry.name || entry.hocon);

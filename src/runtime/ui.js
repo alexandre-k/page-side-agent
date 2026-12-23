@@ -32,6 +32,7 @@ import { EnterKey } from "./enter-key.js";
 import { isPublisherFundedRouter } from "./engine.js";
 import { trustedHtml } from "./trusted-types.js";
 import { mayGoWithoutKey } from "./llm.js";
+import { partnerLabel } from "./partners.js";
 import {
   defineConnectLlmProvider, otari, openrouter, packetwraithPay,
   anthropic, xai, openai, gemini, deepseek, fireworks, cerebras, ownServer,
@@ -1026,7 +1027,8 @@ export function mountApp(root, { engine, trace, manifest, connect = null, wallet
         if (!nodeMeta.has(u.host)) nodeMeta.set(u.host, { label: label, role: "partner network", icon: "🏢", kind: "remote", origin: u.origin, address: addressOf(u) });
       } else if (c.kind === "mcp") {
         const u = new URL(typeof ref === "string" ? ref : ref.url);
-        if (!nodeMeta.has(u.host)) nodeMeta.set(u.host, { label: "Destination service", role: "hosted MCP server", icon: "🌐", kind: "mcp", origin: u.origin, address: addressOf(u) });
+        const named = partnerLabel(net, u.href);
+        if (!nodeMeta.has(u.host)) nodeMeta.set(u.host, { label: named || "Destination service", role: named ? "partner service" : "hosted MCP server", icon: "🌐", kind: "mcp", origin: u.origin, address: addressOf(u) });
       }
     } catch {}
   }

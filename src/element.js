@@ -6,16 +6,17 @@
 //   <page-side-agent name="Ask Altera" opener="#ask" agent-base="/agent/"></page-side-agent>
 //
 // Attributes (all optional): name, subtitle, agent-base, opener (a selector), welcome,
-// greeting, storage-key, sandbox-worker-url, open (opens it), no-provenance.
+// greeting, storage-key, sandbox-worker-url, open (opens it), no-provenance, partners (a
+// JSON list, as the partners property takes it).
 // Properties for what an attribute cannot hold: labels, starters, dialogs, reviewDetails,
-// guard, wallet, provenance, onTurn. Set them before the panel first opens.
+// guard, wallet, provenance, onTurn, partners. Set them before the panel first opens.
 // Children with slot="settings" move into the settings sheet, under the AI choice.
 // Events: psa-open, psa-close, psa-ready (detail: {engine}), psa-turn (detail: the
 // turn's record).
 
 import { createSidePanel } from "./index.js";
 
-const PROPS = ["labels", "starters", "dialogs", "reviewDetails", "guard", "wallet", "provenance", "onTurn", "sandboxWorkerUrl"];
+const PROPS = ["labels", "starters", "dialogs", "reviewDetails", "guard", "wallet", "provenance", "onTurn", "sandboxWorkerUrl", "partners"];
 
 const Base = typeof HTMLElement === "function" ? HTMLElement : class {};
 
@@ -69,6 +70,7 @@ export class PageSideAgentElement extends Base {
       greeting: a("greeting") || this._props.greeting,
       storageKey: a("storage-key") || undefined,
       sandboxWorkerUrl: a("sandbox-worker-url") || this._props.sandboxWorkerUrl,
+      partners: this._props.partners || a("partners") || undefined,
       settingsExtra: [...this.querySelectorAll(':scope > [slot="settings"]')],
       onTurn: (detail) => {
         this.dispatchEvent(new CustomEvent("psa-turn", { detail, bubbles: true }));

@@ -56,6 +56,11 @@ export interface SidePanelOptions extends PanelOptions {
   provenance?: false | { siteName?: string; agents?: Record<string, string>; tools?: Record<string, string | null> };
   /** A credits wallet in connect-llm-provider. */
   wallet?: { app: string } | null;
+  /**
+   * Partners the assistant may ask, each after the visitor's OK: an MCP server (`mcp`) or
+   * another site's agent network (`network`), and when to use it (`use`).
+   */
+  partners?: Array<{ name: string; mcp?: string; network?: string; use?: string }>;
   sandboxWorkerUrl?: string;
   /** Each turn's record: question, steps, reply or error, seconds. Never the key. */
   onTurn?: (detail: Record<string, unknown>) => void;
@@ -116,6 +121,7 @@ export class PageSideAgentElement extends HTMLElement {
   reviewDetails?: SidePanelOptions["reviewDetails"];
   guard?: SidePanelOptions["guard"];
   wallet?: SidePanelOptions["wallet"];
+  partners?: SidePanelOptions["partners"];
   provenance?: SidePanelOptions["provenance"];
   onTurn?: SidePanelOptions["onTurn"];
   welcome?: string;
