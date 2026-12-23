@@ -58,6 +58,15 @@ test("boots the runtime in the panel and shows the greeting and starters", async
   expect(front.tools).toContainEqual({ url: "https://mcp.deepwiki.com/mcp" });
   expect(engine.top.manifest.allowed_peers).toContain("https://mcp.deepwiki.com");
   expect(document.getElementById("ns-anodes").textContent).toContain("DeepWiki");
+  expect(engine.visitorNote()).toContain("- DeepWiki: questions about this project's code.");
+  // The visitor turns DeepWiki off in Settings > Partner sites: it leaves the tools at once.
+  document.querySelector('.psa-pitem [role="switch"]').click();
+  expect(engine.top.network.getAgentSpec(engine.top.network.findFrontMan()).tools).not.toContainEqual({ url: "https://mcp.deepwiki.com/mcp" });
+  expect(engine.visitorNote()).not.toContain("DeepWiki");
+  expect(document.getElementById("ns-anodes").textContent).not.toContain("DeepWiki");
+  expect(document.querySelector('[data-psa="alone"]').hidden).toBe(false);
+  document.querySelector('.psa-pitem [role="switch"]').click();
+  expect(engine.top.network.getAgentSpec(engine.top.network.findFrontMan()).tools).toContainEqual({ url: "https://mcp.deepwiki.com/mcp" });
   const panel = document.querySelector("connect-llm-provider");
   expect(panel).not.toBeNull();
   // The panel's "Use my own model" holds the paste-a-key services and the visitor's own server.

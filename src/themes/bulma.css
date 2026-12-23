@@ -24,3 +24,5 @@
 }
 [data-theme="dark"] .psa-panel, [data-theme="dark"] .psa-review, .theme-dark .psa-panel { color-scheme: dark; }
 [data-theme="light"] .psa-panel, [data-theme="light"] .psa-review, .theme-light .psa-panel { color-scheme: light; }
+/* The page's own colour mode decides here, so the panel's light/dark button is left out. */
+.psa-panel [data-psa="theme"] { display: none; }

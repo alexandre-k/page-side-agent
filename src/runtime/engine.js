@@ -12,7 +12,7 @@ import { TraceBus } from "./trace.js";
 import { fetchManifest, fetchText, resolveUrl, RemoteRegistry } from "./remote.js";
 import { runAgent, toolFailure } from "./runner.js";
 import { McpClient } from "./mcp.js";
-import { applyPartners, normalizePartners } from "./partners.js";
+import { applyPartners, normalizePartners, partnerNote, partnerRef, preferenceNote, refUrl } from "./partners.js";
 import { fallbackModel, normalizeModelName } from "./model.js";
 import { interactionMessage } from "./cruse.js";
 import { createTurnEventStream } from "./execution-stream.js";
@@ -145,6 +145,7 @@ export class Engine {
     // Partners the page added (partners.js). A list that can't be used is reported, not run.
     const checked = normalizePartners(partners);
     this.partners = checked.partners;
+    this.prefs = {}; // The visitor's answer preferences (setPreferences).
     for (const problem of checked.problems) console.warn(`page-side-agent: ${problem}`);
     this.agentRunner = null; // set by enableLangChain(); neuro-san-web owns the loop
     this.history = []; // top-level conversation turns ([{role,content}]) across runs
@@ -248,6 +249,50 @@ export class Engine {
     this.trace.note("setup_applied", { routerHost: hostOf(selected.baseUrl), model: this.modelOverride || "", hasKey: !!this.byokKey });
   }
 
+  /**
+   * Change the partners the front agent may ask, with no reload: those left out leave its
+   * tools, new ones join them, and their origins are allowed. Each contact still needs
+   * the visitor's approval.
+   *
+   * :param list: [{name, mcp | network, use}], as the `partners` option takes it.
+   * :return: The problems with the list (each partner left out says why).
+   */
+  setPartners(list) {
+    const checked = normalizePartners(list);
+    this.partners = checked.partners;
+    const network = this.top?.network;
+    if (!network) return checked.problems;
+    const frontName = network.findFrontMan();
+    const spec = network.getAgentSpec(frontName);
+    if (!spec) return checked.problems;
+    const mine = this._partnerUrls || new Set();
+    const tools = (spec.tools || []).filter((t) => !mine.has(refUrl(t)));
+    const added = new Set();
+    for (const p of this.partners) {
+      if (!tools.some((t) => refUrl(t) === p.url)) { tools.push(partnerRef(p)); added.add(p.url); }
+      network.linkLabels[p.url] = p.name;
+      this.runtimeAllowedPeers.add(p.origin);
+    }
+    this._partnerUrls = added;
+    // A new spec, not the old one changed: a turn already running keeps the tools it began with.
+    const next = { ...spec, tools };
+    network.specMap.set(frontName, next);
+    const i = (network.config.tools || []).indexOf(spec);
+    if (i >= 0) network.config.tools[i] = next;
+    this.trace.note("partners_changed", { partners: this.partners.map((p) => p.name) });
+    return checked.problems;
+  }
+
+  /** The visitor's preferences for answers: {length: "concise" | "detailed", links: boolean}. */
+  setPreferences(prefs = {}) {
+    this.prefs = { ...prefs };
+  }
+
+  /** What the front agent reads each turn about the partners that are on and the visitor's preferences. */
+  visitorNote() {
+    return [partnerNote(this.partners), preferenceNote(this.prefs)].filter(Boolean).join("\n\n");
+  }
+
   // Compile the origin's own published front network.
   async loadTop() {
     const span = this.trace.start("compile", { origin: hostOf(this.originUrl), what: "top network" });
@@ -271,7 +316,7 @@ export class Engine {
       // The page's partners join the front agent, and their origins the allowed peers.
       const prepare = (config) => {
         const front = entry.front_man || (config.tools || []).find((t) => t?.instructions && !t.class && !t.toolbox)?.name;
-        applyPartners(config, manifest, this.partners, front);
+        this._partnerUrls = new Set(applyPartners(config, manifest, this.partners, front));
       };
       const { network, bundleUrl, integrity, llm, validation: v } = await this._compile(base, manifest, entry, { isTop: true, prepare });
       this.top = { network, base, bundleUrl, integrity, manifest, llm };
@@ -449,7 +494,7 @@ export class Engine {
     return normalized;
   }
 
-  _makeCtx({ network, base, bundleUrl, integrity, manifest, llm, slyData, chain, composition, isTop, history, turnControl }) {
+  _makeCtx({ network, base, bundleUrl, integrity, manifest, llm, slyData, chain, composition, isTop, history, turnControl, visitorNote = "" }) {
     const self = this;
     const ctx = {
       network,
@@ -470,6 +515,8 @@ export class Engine {
       defaultModel: fallbackModel(network.config.llm_config?.model_name),
       isTop: !!isTop,
       frontMan: network.findFrontMan(),
+      // The partners that are on and the visitor's preferences, for the top front agent only.
+      visitorNote: isTop ? visitorNote : "",
       onAnswerDelta: isTop ? (t) => self.onAnswerDelta?.(t) : undefined,
       resolveRemote: (ref, callChain, parentSpan) => self.resolveRemote(ref, callChain || chain, parentSpan, manifest, base),
       resolveMcp: (ref, parentSpan) => self.resolveMcp(ref, parentSpan, slyData, manifest),
@@ -650,6 +697,7 @@ export class Engine {
         isTop: true,
         history: this.history,
         turnControl: _turnControl,
+        visitorNote: this.visitorNote(),
         composition: {
           remoteCalls: 0,
           peerCalls: new Map(),

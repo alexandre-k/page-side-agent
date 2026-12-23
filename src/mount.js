@@ -4,6 +4,8 @@
 // Adapted from Altera News' static/agent/site.js, itself from the agentify-website
 // skill's template (Apache-2.0).
 
+import { enabledPartners, partnerChoices, wireSettings } from "./settings.js";
+
 /**
  * Work out what the dialog says for one action. Plain data, so tests can check it.
  *
@@ -98,16 +100,19 @@ export async function mountAgent(panel, options = {}) {
   const doc = panel.doc;
   const base = new URL(options.agentBase || "./", doc.baseURI).href;
   const { boot } = await import("./runtime/index.js");
+  // The partner sites that are on: the site's, less those the visitor turned off, and the visitor's own.
+  const choices = partnerChoices(panel, options.partners);
   const booted = await boot(panel.q("#agent-app"), {
     originUrl: base,
     // Written out in full so bundlers (Vite, webpack, esbuild) copy the worker with the build.
     sandboxWorkerUrl: options.sandboxWorkerUrl || new URL("./runtime/sandbox-worker.js", import.meta.url).href,
     wallet: options.wallet || null,
-    partners: options.partners || null,
+    partners: enabledPartners(choices),
   });
   // This page is connect-llm-provider's sign-in window: it handed its code back and is closing.
   if (booted.relayed) return { relayed: true };
   const engine = booted.engine;
+  wireSettings(panel, engine, booted.trace, { choices, visitorPartners: options.visitorPartners });
   if (options.guard) {
     try {
       await options.guard(engine);

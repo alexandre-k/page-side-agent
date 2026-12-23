@@ -164,17 +164,30 @@ const BASE_CSS = PRESENTATION_CSS + `
 .ns-status .ns-spin{width:12px;height:12px;border:2px solid var(--ns-primary,#2563eb);border-top-color:transparent;border-radius:50%;animation:ns-spin .8s linear infinite;display:none}
 .ns-status.busy .ns-spin{display:inline-block}
 @keyframes ns-spin{to{transform:rotate(360deg)}}
-.ns-anode{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--ns-border,#e6e6e6);border-radius:10px;background:#fff;cursor:pointer;transition:all .15s}
-.ns-anode:hover{border-color:var(--ns-primary,#2563eb)}
-.ns-anode .ns-aicon{font-size:18px;line-height:1}
-.ns-anode .ns-ameta{flex:1;min-width:0}
-.ns-anode .ns-aname{font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ns-anode .ns-arole{font-size:11px;color:var(--ns-muted,#999)}
-.ns-anode .ns-aaddr{font-size:11px;color:var(--ns-muted,#999);overflow-wrap:anywhere}
-.ns-anode .ns-adot{width:9px;height:9px;border-radius:50%;background:#cbd5e1;flex:0 0 auto}
-.ns-anode.active{border-color:var(--ns-primary,#2563eb);box-shadow:0 0 0 3px color-mix(in srgb,var(--ns-primary,#2563eb) 18%,transparent)}
-.ns-anode.active .ns-adot{background:var(--ns-primary,#2563eb);animation:ns-pulse 1s ease-in-out infinite}
-.ns-anode.done .ns-adot{background:#16a34a}
+.ns-anodes,#ns-anodes{display:flex;flex-direction:column;gap:8px}
+.ns-anode{border:1px solid var(--ns-border,#e6e6e6);border-radius:12px;background:var(--ns-msgbg,#fff);min-width:0;transition:border-color .15s}
+.ns-anode:hover{border-color:var(--ns-muted,#999)}
+.ns-ahead{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:10px 12px;cursor:pointer;border-radius:12px}
+.ns-ahead:focus-visible{outline:2px solid var(--ns-primary,#2563eb);outline-offset:2px}
+.ns-anode .ns-aicon{flex:none;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:8px;background:color-mix(in srgb,var(--ns-muted,#888) 14%,transparent);color:var(--ns-fg,#333)}
+.ns-anode.local .ns-aicon{background:color-mix(in srgb,var(--ns-primary,#2563eb) 16%,transparent);color:var(--ns-primary,#2563eb)}
+.ns-anode .ns-ameta{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.ns-anode .ns-aname{font-weight:600;font-size:14px;line-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ns-anode .ns-arole{font-size:13px;line-height:18px;color:var(--ns-muted,#777);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ns-apill{flex:none;display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:999px;font-size:12px;line-height:18px;background:color-mix(in srgb,var(--ns-muted,#888) 14%,transparent);color:var(--ns-muted,#666)}
+.ns-adot{width:7px;height:7px;border-radius:50%;background:#8f918f;flex:none}
+.ns-anode.active .ns-apill{background:color-mix(in srgb,#b47b2b 16%,transparent);color:light-dark(#7a5216,#e2b46e)}
+.ns-anode.active .ns-adot{background:#b47b2b;animation:ns-pulse 1s ease-in-out infinite}
+.ns-anode.done .ns-apill{background:color-mix(in srgb,#3d7a5a 16%,transparent);color:light-dark(#2c5c43,#8fd1ae)}
+.ns-anode.done .ns-adot{background:#3d7a5a}
+.ns-achev{flex:none;display:inline-flex;color:var(--ns-muted,#888);transition:transform .15s}
+.ns-ahead[aria-expanded="true"] .ns-achev{transform:rotate(180deg)}
+.ns-amore{padding:0 12px 12px 60px;display:flex;flex-direction:column;gap:6px;font-size:13px;line-height:19px;color:var(--ns-muted,#666)}
+.ns-amore[hidden]{display:none}
+.ns-amore .ns-aaddr{overflow-wrap:anywhere;font-family:ui-monospace,monospace;font-size:12px}
+.ns-amore ul{margin:0;padding-left:1.1em}
+.ns-amore .ns-adetails{all:unset;align-self:flex-start;cursor:pointer;text-decoration:underline;color:var(--ns-fg,#333);font-size:13px}
+@media (prefers-reduced-motion: reduce){.ns-anode.active .ns-adot{animation:none}}
 @keyframes ns-pulse{0%,100%{opacity:1}50%{opacity:.3}}
 .ns-modal{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;z-index:50}
 .ns-modal[hidden]{display:none}
@@ -424,6 +437,8 @@ export function mountApp(root, { engine, trace, manifest, connect = null, wallet
   // Prompt v13 gives themes a dedicated settings mount. Older composed themes and
   // the fixed shell have no such slot, so their settings stay beneath the chat.
   const settingsSlot = composed ? root.querySelector('[data-ns-slot="settings"]') : null;
+  // A theme may show who helps (the helper cards) apart from the developer log.
+  const helpersSlot = composed ? root.querySelector('[data-ns-slot="helpers"]') : null;
   // Two choices, as cards: the helper this site pays for (when its manifest has
   // one), or the visitor's own AI endpoint with its saved profiles.
   const siteRoute = manifest?.llm_router?.publisher_funded === true && manifest?.llm_router?.mock !== true;
@@ -505,7 +520,12 @@ export function mountApp(root, { engine, trace, manifest, connect = null, wallet
     root.dataset.dev = "false";
     headerSlot.innerHTML = trustedHtml(headerHtml);
     chatSlot.innerHTML = trustedHtml(chatHtml);
-    agentsSlot.innerHTML = trustedHtml(agentsHtml + devHtml);
+    if (helpersSlot) {
+      helpersSlot.innerHTML = trustedHtml(agentsHtml);
+      agentsSlot.innerHTML = trustedHtml(devHtml);
+    } else {
+      agentsSlot.innerHTML = trustedHtml(agentsHtml + devHtml);
+    }
     if (settingsSlot) {
       // A theme can wrap the empty slot in native <details>/<summary> to choose
       // its own gear label and drawer placement. Otherwise the runtime supplies
@@ -1012,26 +1032,34 @@ export function mountApp(root, { engine, trace, manifest, connect = null, wallet
   // so the visitor sees which network on that host works for them.
   const addressOf = (u) => u.host + u.pathname.replace(/\/+$/, "");
   const networkNameOf = (u) => u.pathname.split("/").filter(Boolean).pop() || u.host;
-  {
-    const b = splitBrand(manifest?.brand || net?.name);
-    nodeMeta.set(localHost, { label: b.label || net?.name, role: "your concierge", icon: b.icon, kind: "local" });
-  }
   const frontSpec = net?.getAgentSpec(net.findFrontMan());
-  for (const ref of frontSpec?.tools || []) {
-    const c = net.classifyTool(ref);
-    try {
-      if (c.kind === "remote") {
-        const u = new URL(ref);
-        // The same name the consent card uses: this page's link_labels, else the network's.
-        const label = net.linkLabels?.[ref] || networkNameOf(u);
-        if (!nodeMeta.has(u.host)) nodeMeta.set(u.host, { label: label, role: "partner network", icon: "🏢", kind: "remote", origin: u.origin, address: addressOf(u) });
-      } else if (c.kind === "mcp") {
-        const u = new URL(typeof ref === "string" ? ref : ref.url);
-        const named = partnerLabel(net, u.href);
-        if (!nodeMeta.has(u.host)) nodeMeta.set(u.host, { label: named || "Destination service", role: named ? "partner service" : "hosted MCP server", icon: "🌐", kind: "mcp", origin: u.origin, address: addressOf(u) });
-      }
-    } catch {}
-  }
+  nodeMeta.set(localHost, { label: "This site's assistant", role: "Reads this site's pages and answers you", kind: "local" });
+  // The partners the front agent may ask, from its tools: drawn again when the visitor
+  // turns one on or off (engine.setPartners notes "partners_changed").
+  const partnerNodes = () => {
+    for (const [host, meta] of nodeMeta) if (meta.fromTools) nodeMeta.delete(host);
+    const spec = net?.getAgentSpec(net.findFrontMan());
+    const useOf = (href) => {
+      const use = (engine.partners || []).find((p) => p.url === href.replace(/\/+$/, ""))?.use || "";
+      return use.charAt(0).toUpperCase() + use.slice(1);
+    };
+    for (const ref of spec?.tools || []) {
+      const c = net.classifyTool(ref);
+      try {
+        if (c.kind === "remote") {
+          const u = new URL(ref);
+          // The same name the consent card uses: this page's link_labels, else the network's.
+          const label = net.linkLabels?.[ref] || networkNameOf(u);
+          if (!nodeMeta.has(u.host)) nodeMeta.set(u.host, { label, role: useOf(u.href) || "Partner site", kind: "remote", origin: u.origin, address: addressOf(u), fromTools: true });
+        } else if (c.kind === "mcp") {
+          const u = new URL(typeof ref === "string" ? ref : ref.url);
+          const named = partnerLabel(net, u.href);
+          if (!nodeMeta.has(u.host)) nodeMeta.set(u.host, { label: named || "Destination service", role: useOf(u.href) || (named ? "Partner service" : "Hosted tool server"), kind: "mcp", origin: u.origin, address: addressOf(u), fromTools: true });
+        }
+      } catch {}
+    }
+  };
+  partnerNodes();
 
   const anodesEl = root.querySelector("#ns-anodes");
   const statusEl = root.querySelector("#ns-status");
@@ -1047,8 +1075,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null, wallet
       const b = splitBrand(display);
       meta = {
         label: b.label || display,
-        role: "partner network",
-        icon: b.icon || "🏢",
+        role: "Partner site",
         kind: "remote",
         origin: host.startsWith("http") ? host : `http://${host}`,
         address: address,
@@ -1057,30 +1084,56 @@ export function mountApp(root, { engine, trace, manifest, connect = null, wallet
       return meta;
     }
     if (address && !meta.address) meta.address = address;
-    if (brand || network) {
+    if ((brand || network) && meta.kind !== "local") {
       const b = splitBrand(brand || network);
       meta.label = b.label || network || meta.label;
-      if (brand) meta.icon = b.icon;
     }
     return meta;
   };
 
+  const ICONS = {
+    local: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>',
+    remote: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16M6 20V9l6-4 6 4v11M10 20v-5h4v5"/></svg>',
+    mcp: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5zM20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/></svg>',
+  };
+  const CHEVRON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+  const STATUS_WORDS = { idle: "Idle", active: "Working", done: "Done" };
+  const openNodes = new Set(); // Hosts whose card the visitor opened.
   function renderANodes() {
     anodesEl.replaceChildren();
+    anodesEl.setAttribute("role", "list");
+    let i = 0;
     for (const [host, meta] of nodeMeta) {
       const st = nodeStatus.get(host) || "idle";
       const el = document.createElement("div");
-      el.className = "ns-anode " + st;
+      el.className = `ns-anode ${st} ${meta.kind || ""}`;
+      el.setAttribute("role", "listitem");
+      const open = openNodes.has(host);
+      const moreId = `ns-amore-${i++}`;
+      const acts = trace.events.filter((ev) => ev.phase !== "update" && host !== localHost && (ev.origin === host || ev.peerOrigin === host)).map(cardActivity).filter(Boolean).slice(-4);
       // A break after each "/" and "_" lets a long address wrap between its words.
-      const address = meta.address
-        ? `<div class="ns-aaddr">${escapeHtml(meta.address).replace(/[/_]/g, "$&<wbr>")}</div>`
-        : "";
-      el.innerHTML = trustedHtml(`<span class="ns-aicon">${escapeHtml(meta.icon)}</span>` +
-        `<div class="ns-ameta"><div class="ns-aname">${escapeHtml(meta.label)}</div><div class="ns-arole">${escapeHtml(meta.role)}</div>${address}</div>` +
-        `<span class="ns-adot" title="${escapeHtml(st)}"></span>`);
-      el.addEventListener("click", () => openInspector(host));
+      const address = meta.address ? `<div class="ns-aaddr">${escapeHtml(meta.address).replace(/[/_]/g, "$&<wbr>")}</div>` : "";
+      const did = host === localHost ? ""
+        : acts.length ? `<ul>${acts.map((a) => `<li>${escapeHtml(a)}</li>`).join("")}</ul>`
+        : `<div>Not contacted yet. It is asked only when a question needs it, after you say yes.</div>`;
+      el.innerHTML = trustedHtml(
+        `<button type="button" class="ns-ahead" aria-expanded="${open}" aria-controls="${moreId}">` +
+          `<span class="ns-aicon">${ICONS[meta.kind] || ICONS.remote}</span>` +
+          `<span class="ns-ameta"><span class="ns-aname">${escapeHtml(meta.label)}</span><span class="ns-arole">${escapeHtml(meta.role)}</span></span>` +
+          `<span class="ns-apill"><span class="ns-adot"></span>${STATUS_WORDS[st] || "Idle"}</span>` +
+          `<span class="ns-achev">${CHEVRON}</span>` +
+        `</button>` +
+        `<div class="ns-amore" id="${moreId}"${open ? "" : " hidden"}>${address}${did}` +
+          `<button type="button" class="ns-adetails">${host === localHost ? "Show its instructions" : "Details"}</button></div>`);
+      el.querySelector(".ns-ahead").addEventListener("click", () => {
+        if (openNodes.has(host)) openNodes.delete(host); else openNodes.add(host);
+        renderANodes();
+        anodesEl.querySelectorAll(".ns-ahead")[[...nodeMeta.keys()].indexOf(host)]?.focus();
+      });
+      el.querySelector(".ns-adetails").addEventListener("click", () => openInspector(host));
       anodesEl.appendChild(el);
     }
+    root.dispatchEvent(new CustomEvent("ns-helpers-changed", { bubbles: true, detail: { count: nodeMeta.size } }));
   }
   renderANodes();
 
@@ -1101,6 +1154,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null, wallet
 
   trace.addEventListener("event", (e) => {
     const ev = e.detail;
+    if (ev.phase === "note" && ev.kind === "partners_changed") { partnerNodes(); renderANodes(); return; }
     if (ev.phase === "start") {
       switch (ev.kind) {
         case "run": for (const k of nodeStatus.keys()) nodeStatus.set(k, "idle"); setActive(localHost, "Planning your trip…"); break;
@@ -1127,7 +1181,6 @@ export function mountApp(root, { engine, trace, manifest, connect = null, wallet
         if (ev.brand) {
           const b = splitBrand(ev.brand);
           meta.label = b.label || ev.network || meta.label;
-          meta.icon = b.icon;
         }
         renderANodes();
       }
@@ -1163,7 +1216,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null, wallet
       if (!host) { input.setCustomValidity("Enter a complete http:// or https:// URL."); input.reportValidity(); return; }
       input.setCustomValidity("");
       if (!nodeMeta.has(host)) {
-        nodeMeta.set(host, { label: host, role: "linked partner network", icon: "🏢", kind: "remote", origin: new URL(target).origin });
+        nodeMeta.set(host, { label: host, role: "Linked partner site", kind: "remote", origin: new URL(target).origin });
         renderANodes();
       }
       form.innerHTML = trustedHtml(`<div class="ns-consent-done">Linked to ${escapeHtml(host)}. Validating…</div>`);
@@ -1268,6 +1321,16 @@ export function mountApp(root, { engine, trace, manifest, connect = null, wallet
   const closeModal = () => { modal.hidden = true; };
   modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
 
+  // What a partner did, for its card: what it was asked and answered, in plain words.
+  function cardActivity(ev) {
+    if (ev.kind === "remote_call") return friendlyActivity(ev);
+    if (ev.kind === "mcp_call" && ev.phase === "end") {
+      if (ev.method === "tools/list") return "Said what it can do";
+      if (ev.method === "tools/call") return `Used its tool “${ev.args?.name || "?"}”`;
+    }
+    return null;
+  }
+
   function friendlyActivity(ev) {
     switch (ev.kind) {
       case "remote_call": return ev.phase === "start"
@@ -1295,7 +1358,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null, wallet
     const acts = trace.events.filter((ev) => ev.phase !== "update" && (ev.origin === host || ev.peerOrigin === host)).map(friendlyActivity).filter(Boolean);
     modalCard.innerHTML = trustedHtml(
       `<button class="ns-modal-close" title="Close">×</button>` +
-      `<h4>${escapeHtml(meta.icon)} ${escapeHtml(meta.label)}</h4>` +
+      `<h4>${escapeHtml(meta.label)}</h4>` +
       `<div class="ns-mrole">${escapeHtml(meta.role)} · ${escapeHtml(meta.address || host)}</div>` +
       `<h5>Instructions</h5>` +
       (instructions ? `<pre>${escapeHtml(instructions)}</pre>` : `<div class="ns-mrole">Loaded when first contacted.</div>`) +

@@ -1,7 +1,10 @@
 /* page-side-agent: the side panel and the assistant inside it.
-   From Altera News' "Explore & discuss" drawer (design/ask_panel). Every colour, font
-   and speed is a --psa-* variable: set them on .psa-panel (or :root) to match your site.
-   The defaults follow light and dark mode. */
+   From Altera News' "Explore & discuss" drawer (design/ask_panel), with the settings of
+   the "Calm Assistant" design (design/stitch_assistant_architecture_settings_drawer).
+   Every colour, font and speed is a --psa-* variable: set them on .psa-panel (or :root)
+   to match your site. The defaults follow light and dark mode, or the panel's own
+   light/dark button. The fonts are the design's when the site has them (Alata, Instrument
+   Sans); the panel loads none itself. */
 
 .psa-panel, .psa-review {
   --psa-bg: light-dark(#faf9f6, #121212);
@@ -12,14 +15,14 @@
   --psa-mute: light-dark(#5c5b57, #a8a6a1);
   --psa-outline: light-dark(#8f8d87, #61615d);
   --psa-line: light-dark(#dedcd6, #2a2a2a);
-  --psa-accent: #1e7b85;
-  --psa-on-accent: #fff;
-  --psa-ok: light-dark(#1f8f4a, #4ade80);
-  --psa-busy: light-dark(#3f5670, #b8cce4);
+  --psa-accent: light-dark(#57615b, #bfc9c2);
+  --psa-on-accent: light-dark(#f0faf3, #39423e);
+  --psa-ok: light-dark(#3d7a5a, #8fd1ae);
+  --psa-busy: #b47b2b;
   --psa-warn: light-dark(#8a5a00, #f2c56b);
   --psa-bad: light-dark(#b3412b, #e07a5f);
-  --psa-font: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
-  --psa-font-display: Georgia, "Iowan Old Style", serif;
+  --psa-font: "Instrument Sans", system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+  --psa-font-display: "Alata", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --psa-font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   --psa-fast: 120ms ease-out;
   --psa-radius: 12px;
@@ -45,9 +48,6 @@
   white-space: nowrap; cursor: pointer; margin: 0; transition: background var(--psa-fast), border-color var(--psa-fast); }
 .psa-btn:hover { background: var(--psa-s3); }
 .psa-btn[aria-pressed="true"] { background: var(--psa-ink); color: var(--psa-bg); border-color: var(--psa-ink); }
-.psa-gear { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; flex: none; border-radius: var(--psa-pill);
-  border: 1px solid var(--psa-line); background: var(--psa-s2); color: var(--psa-mute); cursor: pointer; padding: 0; margin: 0; }
-.psa-gear:hover, .psa-gear[aria-expanded="true"] { color: var(--psa-ink); border-color: var(--psa-outline); }
 .psa-statusrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 4px; }
 .psa-state { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 13px; line-height: 19px; color: var(--psa-mute); min-width: 0; }
 .psa-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--psa-ok); }
@@ -61,7 +61,7 @@
   --ns-font: var(--psa-font); --ns-bg: var(--psa-s2); --ns-fg: var(--psa-ink); --ns-primary: var(--psa-accent); --ns-accent: var(--psa-accent);
   --ns-border: var(--psa-line); --ns-panelbg: var(--psa-s1); --ns-msgbg: var(--psa-s1); --ns-muted: var(--psa-mute);
   --ns-user-bg: var(--psa-s3); --ns-user-fg: var(--psa-ink); --ns-radius: var(--psa-radius);
-  flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0; position: static;
+  flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0; position: relative;
 }
 /* The chat fills the panel: the conversation scrolls, the question bar stays at the bottom. */
 .psa-panel .psa-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
@@ -108,33 +108,96 @@
 .psa-panel #agent-app .ns-consent-actions { flex-wrap: wrap; }
 .psa-panel #agent-app .ns-consent-actions button { white-space: nowrap; }
 
-/* ── settings sheet: over the whole panel, opened with the gear. ── */
-.psa-sheet { position: absolute; inset: 0; z-index: 30; display: flex; flex-direction: column; background: var(--psa-s2); }
-.psa-sheet[hidden] { display: none; }
-.psa-sheet-head { flex: none; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin: 0 20px; padding: 20px 0 14px;
-  border-bottom: 1px solid var(--psa-line); }
-.psa-sheet-titles { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.psa-sheet-head h3 { font: 600 20px/26px var(--psa-font-display); margin: 0; color: var(--psa-ink); }
-.psa-done { flex: none; min-height: 44px; border-radius: var(--psa-pill); background: var(--psa-ink); color: var(--psa-bg); border: 0; padding: 0 16px; margin: 0;
-  font: 600 12px/16px var(--psa-font); letter-spacing: .3px; cursor: pointer; }
-.psa-done:hover { opacity: .9; }
-.psa-sheet-body { flex: 1; min-height: 0; overflow-y: auto; padding: 16px 20px 24px; display: flex; flex-direction: column; gap: 12px; }
+/* ── Ask and Settings, and light or dark, under the title. ── */
+.psa-viewbar { display: flex; align-items: center; gap: 8px; flex: none; }
+.psa-seg { display: inline-flex; padding: 4px; gap: 2px; border-radius: 10px; border: 1px solid var(--psa-line); background: var(--psa-s2); flex: none; }
+.psa-seg > button { min-height: 36px; min-width: 44px; padding: 0 12px; border: 0; border-radius: 7px; background: transparent; color: var(--psa-mute);
+  font: 600 13px/18px var(--psa-font); cursor: pointer; margin: 0; transition: background var(--psa-fast), color var(--psa-fast); }
+.psa-seg > button:hover { color: var(--psa-ink); }
+.psa-seg > button[aria-pressed="true"] { background: var(--psa-bg); color: var(--psa-ink); box-shadow: 0 1px 2px rgb(0 0 0 / .12); }
+.psa-iconbtn { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; flex: none; border-radius: var(--psa-pill);
+  border: 1px solid transparent; background: transparent; color: var(--psa-mute); cursor: pointer; padding: 0; margin: 0; }
+.psa-iconbtn:hover { color: var(--psa-ink); background: var(--psa-s2); }
+.psa-panel button:focus-visible, .psa-panel input:focus-visible { outline: 2px solid var(--psa-accent); outline-offset: 2px; }
+
+/* ── the settings sheet: over the chat, below the title, in three pages. ── */
+.psa-sheet { position: absolute; inset: 0; z-index: 30; display: flex; flex-direction: column; background: var(--psa-bg); }
+.psa-sheet[hidden], .psa-page[hidden] { display: none; }
+.psa-page { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.psa-subhead { flex: none; display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--psa-line); }
+.psa-subhead h3 { margin: 0; font: 400 18px/26px var(--psa-font-display); color: var(--psa-ink); }
+.psa-sheet-body { flex: 1; min-height: 0; overflow-y: auto; padding: 20px 20px 28px; display: flex; flex-direction: column; gap: 16px; }
 .psa-sheet-body > * { flex-shrink: 0; }
 .psa-sheet-body > .psa-privacy { font-size: 12px; line-height: 18px; }
-.psa-card { border: 1px solid var(--psa-line); background: var(--psa-s1); border-radius: var(--psa-radius); padding: 12px 16px; }
-.psa-adv { padding: 0 14px; }
-.psa-adv > summary { display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; font: 600 12px/16px var(--psa-font); letter-spacing: .3px; color: var(--psa-mute); }
-.psa-adv > summary:hover, .psa-adv[open] > summary { color: var(--psa-ink); }
-.psa-adv-body { border-top: 1px solid var(--psa-line); padding: 12px 0 14px; display: flex; flex-direction: column; gap: 10px; }
-.psa-adv-body > .psa-note { font-size: 12px; line-height: 18px; }
+.psa-sec { display: flex; flex-direction: column; gap: 14px; }
+.psa-sec + .psa-sec, .psa-sheet-body > * + .psa-sec { border-top: 1px solid var(--psa-line); padding-top: 22px; margin-top: 6px; }
+.psa-sec h3 { margin: 0; font: 400 18px/26px var(--psa-font-display); color: var(--psa-ink); }
+.psa-sec h4, .psa-addform h4 { margin: 4px 0 0; font: 600 14px/20px var(--psa-font); color: var(--psa-mute); }
+.psa-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px; }
+.psa-row-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; text-align: left; }
+.psa-row-label { font: 500 15px/22px var(--psa-font); color: var(--psa-ink); }
+.psa-row-note { font: 400 13px/18px var(--psa-font); color: var(--psa-mute); }
+.psa-switch { position: relative; flex: none; width: 44px; height: 26px; border-radius: var(--psa-pill); border: 1px solid var(--psa-line); background: var(--psa-s3);
+  cursor: pointer; padding: 0; margin: 9px 0; transition: background var(--psa-fast); }
+.psa-switch .psa-knob { position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--psa-bg); box-shadow: 0 1px 2px rgb(0 0 0 / .25);
+  transition: transform var(--psa-fast); }
+.psa-switch[aria-checked="true"] { background: var(--psa-accent); border-color: var(--psa-accent); }
+.psa-switch[aria-checked="true"] .psa-knob { transform: translateX(18px); background: var(--psa-on-accent); }
+.psa-linkrow { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 10px 14px; border-radius: var(--psa-radius); border: 1px solid var(--psa-line);
+  background: var(--psa-s1); color: var(--psa-ink); cursor: pointer; margin: 0; font: inherit; text-align: left; }
+.psa-linkrow:hover { border-color: var(--psa-outline); }
+.psa-linkrow-icon { display: inline-flex; color: var(--psa-mute); flex: none; }
+.psa-linkrow-go { display: inline-flex; align-items: center; gap: 4px; flex: none; color: var(--psa-mute); font: 500 14px/20px var(--psa-font); }
+.psa-next { display: inline-flex; }
+.psa-modelline { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 8px 8px 14px; border-radius: var(--psa-radius); border: 1px solid var(--psa-line);
+  background: var(--psa-s1); }
+.psa-modelline .psa-dot { background: var(--psa-mute); }
+.psa-modeltext { flex: 1; min-width: 0; font: 400 14px/20px var(--psa-font); color: var(--psa-mute); }
+.psa-modeltext b { font-weight: 500; color: var(--psa-ink); }
+.psa-textbtn { flex: none; min-height: 44px; padding: 0 10px; border: 0; background: transparent; color: var(--psa-ink); font: 500 14px/20px var(--psa-font);
+  text-decoration: underline; text-underline-offset: 3px; cursor: pointer; margin: 0; }
+.psa-alone { margin: 0; padding: 14px 16px; border-radius: var(--psa-radius); border: 1px solid var(--psa-line); background: var(--psa-s1);
+  font: 400 14px/20px var(--psa-font); color: var(--psa-mute); }
+.psa-alone[hidden] { display: none; }
+.psa-devrow { border-top: 1px solid var(--psa-line); padding-top: 12px; }
+.psa-devrow .psa-row-label { color: var(--psa-mute); }
+.psa-dev { display: flex; flex-direction: column; gap: 10px; }
+.psa-panel #agent-app:not([data-dev="true"]) .psa-dev { display: none; }
+.psa-dev > .psa-note { font-size: 12px; line-height: 18px; }
 .psa-chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.psa-chip { min-height: 32px; border-radius: var(--psa-pill); border: 1px solid var(--psa-line); background: var(--psa-s2); color: var(--psa-ink); padding: 4px 12px; margin: 0;
-  font: 700 12px/16px var(--psa-font); cursor: pointer; }
+.psa-chip { min-height: 36px; border-radius: var(--psa-pill); border: 1px solid var(--psa-line); background: var(--psa-s2); color: var(--psa-ink); padding: 4px 14px; margin: 0;
+  font: 600 13px/16px var(--psa-font); cursor: pointer; }
 .psa-chip:hover { border-color: var(--psa-outline); }
 .psa-chip.danger { color: var(--psa-bad); }
 .psa-chip.danger:hover { border-color: currentColor; }
-.psa-dev { display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--psa-line); padding-top: 10px; }
-.psa-dev > .psa-note { font-size: 12px; line-height: 18px; }
+/* Who helps: the runtime's helper cards, side by side when the panel is wide. */
+.psa-panel #agent-app .psa-helpers .ns-agents { display: block; border: 0; padding: 0; background: transparent; overflow: visible; }
+.psa-panel #agent-app .psa-helpers .ns-agents > h3, .psa-panel #agent-app .psa-helpers .ns-status { display: none; }
+.psa-panel #agent-app .psa-helpers #ns-anodes { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 12px; align-items: start; }
+.psa-panel #agent-app .ns-anode { background: var(--psa-s1); }
+.psa-panel #agent-app .ns-header .ns-devtoggle { display: none; }
+/* The partner sites page. */
+.psa-plist { display: flex; flex-direction: column; gap: 10px; }
+.psa-plist:empty { display: none; }
+.psa-pitem { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: var(--psa-radius); border: 1px solid var(--psa-line); background: var(--psa-s1); }
+.psa-pitem .psa-row-text { gap: 1px; }
+.psa-pitem .psa-row-note { overflow-wrap: anywhere; }
+.psa-pitem .psa-pfrom { font: 400 12px/16px var(--psa-font); color: var(--psa-mute); }
+.psa-pitem .psa-textbtn { color: var(--psa-bad); min-height: 36px; }
+.psa-addform { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: var(--psa-radius); border: 1px solid var(--psa-line); background: var(--psa-s2); margin: 0; }
+.psa-addform h4 { margin: 0; color: var(--psa-ink); }
+.psa-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.psa-field { display: flex; flex-direction: column; gap: 4px; margin: 0; font: 500 13px/18px var(--psa-font); color: var(--psa-mute); }
+.psa-field input { min-height: 44px; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--psa-line); background: var(--psa-bg); color: var(--psa-ink);
+  font: 400 15px/22px var(--psa-font); width: 100%; margin: 0; }
+.psa-field input[aria-invalid="true"] { border-color: var(--psa-bad); }
+.psa-formmsg:empty { display: none; }
+.psa-formmsg[data-state="bad"] { color: var(--psa-bad); }
+.psa-primary { align-self: flex-end; min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: var(--psa-accent); color: var(--psa-on-accent);
+  font: 600 14px/18px var(--psa-font); cursor: pointer; margin: 0; }
+.psa-primary:hover { opacity: .92; }
+:root[data-psa-theme="dark"] .psa-review { color-scheme: dark; }
+:root[data-psa-theme="light"] .psa-review { color-scheme: light; }
 .psa-panel #agent-app .ns-settings { border-top: 0; }
 .psa-panel #agent-app .ns-header { border-bottom: 0; padding: 0; gap: 8px; flex-wrap: wrap; }
 .psa-panel #agent-app[data-dev="true"] [data-ns-slot="agents"] { margin-top: 12px; }
@@ -196,9 +259,9 @@
   .psa-starters { flex-direction: column; }
   .psa-starter { width: 100%; }
   .psa-panel #agent-app .ns-inputbar { padding: 14px 16px; grid-template-areas: "in send" "new new"; gap: 8px; }
-  .psa-sheet { border-radius: 16px 16px 0 0; }
-  .psa-sheet-head { margin: 0 16px; }
   .psa-sheet-body { padding: 16px; }
+  .psa-row { align-items: flex-start; }
+  .psa-row .psa-seg { margin-top: 2px; }
 }
 @media (prefers-reduced-motion: reduce) { .psa-state[data-state="busy"] .psa-dot { animation: none; } }
 

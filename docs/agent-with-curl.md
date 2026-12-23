@@ -175,7 +175,8 @@ there is no dialog: that check is the panel's job, and it is why a site marks it
 ## 5. The same conversation in the panel
 
 1. Run an example page, such as `examples/css/bootstrap.html`.
-2. Open ⚙ Assistant settings, then **Use my own model** > **Show** > **Your own server**.
+2. Open **Settings**, select **Change** beside "Answers with", then **Use my own model** >
+   **Show** > **Your own server**.
 3. Type `http://localhost:8080/v1` and select **Connect**. No key is needed on your computer.
 4. Ask the question from the top of this guide.
 
@@ -193,6 +194,11 @@ el.partners = [
 
 The same list fits in the element's `partners` attribute, as JSON. A partner joins the front
 agent with its `use` line, its origin is allowed, and the consent card asks "Contact
-DeepWiki on your behalf?" with what will be sent. "Agents working for you", under Advanced
-& developer tools, lists DeepWiki beside the site's own assistant and lights it up while it
-works. For another site's agent network, give `network` with its address instead of `mcp`.
+DeepWiki on your behalf?" with what will be sent. In **Settings**, "Who helps with your
+question" lists DeepWiki beside the site's own assistant, marked Working while it works and
+Done after. For another site's agent network, give `network` with its address instead of `mcp`.
+
+A visitor can also turn DeepWiki off, or add a partner site of their own, in **Settings** >
+**Partner sites** > **Manage**: a name, a one-line role and the address of its MCP server.
+The change takes effect from the next question, with no reload. Set `visitorPartners: false`
+(or the `no-visitor-partners` attribute) to leave the adding out.

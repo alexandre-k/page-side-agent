@@ -3,9 +3,13 @@
 // A calm panel on the right of the page. On a wide screen the visitor drags its left
 // edge (from 320px up to the whole window, arrow keys when focused, double-click resets) and can put it beside
 // the page, which then narrows instead of being covered. On a phone it is a bottom
-// sheet, dragged up or down on its top edge (35–92% of the screen). The settings sheet
-// covers the chat and opens with the gear. Width, height and "beside the page" are kept
-// in this browser (localStorage, under the panel's storage key).
+// sheet, dragged up or down on its top edge (35–92% of the screen). Ask and Settings
+// switch between the chat and the settings sheet, which has three pages: the main one
+// (preferences, partner sites, how the assistant works, developer view), the AI model
+// and the partner sites. Width, height, "beside the page", light or dark and the
+// preferences are kept in this browser (localStorage, under the panel's storage key).
+//
+// The settings follow the "Calm Assistant" design in design/stitch_assistant_architecture_settings_drawer.
 //
 // Taken out of Altera News (static/app.js and static/index.html), where it is the
 // "Explore & discuss" drawer.
@@ -25,6 +29,48 @@ export const LABELS = {
   settings: "Assistant settings",
   settingsNote: "Choose your AI helper.",
   done: "Done",
+  ask: "Ask",
+  settingsTab: "Settings",
+  views: "Ask or settings",
+  dark: "Dark mode",
+  light: "Light mode",
+  back: "Back",
+  preferences: "Preferences",
+  answerLength: "Answer length",
+  answerLengthNote: "How detailed replies should be",
+  concise: "Concise",
+  detailed: "Detailed",
+  pageLinks: "Show page links in answers",
+  pageLinksNote: "Adds links to this site's pages under each reply",
+  partners: "Partner sites",
+  partnersNone: "No partner sites on",
+  partnersOne: "1 partner site on",
+  partnersMany: "{n} partner sites on",
+  manage: "Manage",
+  howItWorks: "How your assistant works",
+  answersWith: "Answers with",
+  noModel: "no AI chosen yet",
+  change: "Change",
+  whoHelps: "Who helps with your question",
+  alone: "Only this site's assistant is helping right now. No partner sites are on, so your questions stay on this site.",
+  developer: "Developer view",
+  modelTitle: "AI model & API key",
+  modelNote: "Pick which AI answers your questions: sign in with an AI account, paste an API key, or use your own server.",
+  partnersNote: "Choose which partner sites this assistant may contact when a question needs them. It asks you before each contact.",
+  partnersEmpty: "No partner sites yet.",
+  addTitle: "Connect another partner site",
+  partnerName: "Site name",
+  partnerNamePh: "Status Page",
+  partnerUse: "One-line role",
+  partnerUsePh: "Checks whether the service is up",
+  partnerUrl: "Its tool server's address (MCP)",
+  partnerUrlPh: "https://example.com/mcp",
+  addPartner: "Add partner",
+  removePartner: "Remove",
+  partnerAdded: "{name} is added and on.",
+  partnerRemoved: "{name} is removed.",
+  fromSite: "Added by this site",
+  fromYou: "Added by you",
   resize: "Resize the panel",
   resizeV: "Resize the panel",
   dragV: "Drag up or down",
@@ -45,7 +91,47 @@ export const LABELS = {
   placeholder: "Ask a question",
 };
 
-const GEAR = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
+const MOON = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>';
+const SUN = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+const BACK = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>';
+const NEXT = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
+const HUB = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="2.5"/><circle cx="12" cy="4" r="1.8"/><circle cx="12" cy="20" r="1.8"/><circle cx="4.5" cy="8" r="1.8"/><circle cx="19.5" cy="8" r="1.8"/><circle cx="4.5" cy="16" r="1.8"/><circle cx="19.5" cy="16" r="1.8"/><path d="M12 5.8v3.7M12 14.5v3.7M6 9l3.8 2M14.2 13l3.8 2M6 15l3.8-2M14.2 11l3.8-2"/></svg>';
+
+/** A button whose icon is one of the fixed SVGs above, never data. */
+function iconButton(doc, attrs, svg) {
+  const b = el(doc, "button", { type: "button", ...attrs });
+  b.innerHTML = svg;
+  return b;
+}
+
+/** An on/off switch: a button with role="switch". */
+function toggle(doc, attrs) {
+  return el(doc, "button", { type: "button", role: "switch", "aria-checked": "false", class: "psa-switch", ...attrs },
+    el(doc, "span", { class: "psa-knob", "aria-hidden": "true" }));
+}
+
+/** A row of a settings section: a label with its note on the left, a control on the right. */
+function row(doc, id, label, note, control) {
+  return el(doc, "div", { class: "psa-row" },
+    el(doc, "div", { class: "psa-row-text" },
+      el(doc, "span", { class: "psa-row-label", id, text: label }),
+      note ? el(doc, "span", { class: "psa-row-note", text: note }) : null),
+    control);
+}
+
+/** The head of a page under the main settings: Back and the page's title. */
+function subhead(doc, L, id, title) {
+  return el(doc, "div", { class: "psa-subhead" },
+    iconButton(doc, { class: "psa-iconbtn", "data-psa": "back", "aria-label": L.back, title: L.back }, BACK),
+    el(doc, "h3", { id, text: title }));
+}
+
+/** One field of the "Connect another partner site" form. */
+function field(doc, name, label, ph, type = "text") {
+  return el(doc, "label", { class: "psa-field" },
+    el(doc, "span", { text: label }),
+    el(doc, "input", { name, type, placeholder: ph, autocomplete: "off", required: true, spellcheck: "false" }));
+}
 
 /**
  * Keep a number between two bounds.
@@ -83,19 +169,12 @@ function el(doc, tag, attrs = {}, ...kids) {
   return node;
 }
 
-/** The gear button: one shows on wide screens beside the status, one on phones in the title row. */
-function gear(doc, labels, where) {
-  const b = el(doc, "button", { type: "button", class: `psa-gear only-${where}`, "data-psa-gear": true, "aria-controls": "psa-sheet", "aria-expanded": "false", "aria-label": labels.settings, title: labels.settings });
-  b.innerHTML = GEAR; // A fixed icon from this file, never data.
-  return b;
-}
-
 /**
  * Build the panel's markup. The runtime fills [data-ns-slot] elements inside #agent-app.
  *
  * :param doc: The document.
  * :param labels: The panel's words (LABELS with the site's own on top).
- * :param extra: Optional nodes the site adds to the settings sheet, after the AI choice.
+ * :param extra: Optional nodes the site adds to the main settings page, after the preferences.
  * :return: The <aside>, hidden.
  */
 export function buildPanel(doc, labels, extra = []) {
@@ -106,27 +185,69 @@ export function buildPanel(doc, labels, extra = []) {
   const chips = el(doc, "div", { class: "psa-chips" },
     el(doc, "button", { type: "button", class: "psa-chip", "data-psa": "instructions", text: L.instructions }),
     el(doc, "button", { type: "button", class: "psa-chip danger", "data-psa": "clear", text: L.clearAll }));
-  const sheet = el(doc, "div", { id: "psa-sheet", class: "psa-sheet", hidden: true, role: "region", "aria-labelledby": "psa-sheet-h" },
-    el(doc, "div", { class: "psa-sheet-head" },
-      el(doc, "div", { class: "psa-sheet-titles" },
-        el(doc, "h3", { id: "psa-sheet-h", text: L.settings }),
-        el(doc, "p", { class: "psa-note", text: L.settingsNote })),
-      el(doc, "button", { type: "button", class: "psa-done", "data-psa": "done", text: L.done })),
+  const lengths = el(doc, "div", { class: "psa-seg", role: "group", "aria-labelledby": "psa-len-l" },
+    el(doc, "button", { type: "button", "data-psa-length": "concise", "aria-pressed": "false", text: L.concise }),
+    el(doc, "button", { type: "button", "data-psa-length": "detailed", "aria-pressed": "false", text: L.detailed }));
+  const partnerRow = el(doc, "button", { type: "button", class: "psa-linkrow", "data-psa-go": "partners", "aria-describedby": "psa-pcount" },
+    el(doc, "span", { class: "psa-linkrow-icon", "aria-hidden": "true" }),
+    el(doc, "span", { class: "psa-row-text" },
+      el(doc, "span", { class: "psa-row-label", text: L.partners }),
+      el(doc, "span", { class: "psa-row-note", id: "psa-pcount", "data-psa": "partner-count", text: L.partnersNone })),
+    el(doc, "span", { class: "psa-linkrow-go" }, el(doc, "span", { text: L.manage }), el(doc, "span", { class: "psa-next", "aria-hidden": "true" })));
+  partnerRow.firstChild.innerHTML = HUB;
+  partnerRow.querySelector(".psa-next").innerHTML = NEXT;
+  const main = el(doc, "div", { class: "psa-page", "data-psa-page": "main" },
     el(doc, "div", { class: "psa-sheet-body" },
-      el(doc, "div", { "data-ns-slot": "settings", "data-ns-bare": true }),
+      el(doc, "section", { class: "psa-sec", "aria-labelledby": "psa-sheet-h" },
+        el(doc, "h3", { id: "psa-sheet-h", text: L.preferences }),
+        row(doc, "psa-len-l", L.answerLength, L.answerLengthNote, lengths),
+        row(doc, "psa-links-l", L.pageLinks, L.pageLinksNote, toggle(doc, { "data-psa": "links", "aria-labelledby": "psa-links-l" })),
+        partnerRow),
       ...extra,
-      el(doc, "p", { class: "psa-note psa-privacy", text: L.privacy }),
-      el(doc, "details", { class: "psa-card psa-adv" },
-        el(doc, "summary", { text: L.advanced }),
-        el(doc, "div", { class: "psa-adv-body" }, chips,
-          el(doc, "p", { class: "psa-note", "data-psa": "cleared", "aria-live": "polite" }),
-          el(doc, "div", { class: "psa-dev" },
-            el(doc, "div", { "data-ns-slot": "header" }),
-            el(doc, "p", { class: "psa-note", text: L.devWhy }),
-            el(doc, "div", { "data-ns-slot": "agents" }))))));
+      el(doc, "section", { class: "psa-sec psa-how", "aria-labelledby": "psa-how-h" },
+        el(doc, "h3", { id: "psa-how-h", text: L.howItWorks }),
+        el(doc, "div", { class: "psa-modelline" },
+          el(doc, "span", { class: "psa-dot", "aria-hidden": "true" }),
+          el(doc, "span", { class: "psa-modeltext" }, `${L.answersWith} `, el(doc, "b", { "data-psa": "model-name", text: L.noModel })),
+          el(doc, "button", { type: "button", class: "psa-textbtn", "data-psa-go": "model", "aria-describedby": "psa-how-h", text: L.change })),
+        el(doc, "h4", { id: "psa-who-h", text: L.whoHelps }),
+        el(doc, "div", { class: "psa-helpers", "data-ns-slot": "helpers", "aria-labelledby": "psa-who-h" }),
+        el(doc, "p", { class: "psa-alone", "data-psa": "alone", hidden: true, text: L.alone })),
+      el(doc, "div", { class: "psa-devrow" },
+        row(doc, "psa-dev-l", L.developer, "", toggle(doc, { "data-psa": "dev", "aria-labelledby": "psa-dev-l" }))),
+      el(doc, "div", { class: "psa-dev", id: "psa-dev" },
+        el(doc, "p", { class: "psa-note", text: L.devWhy }),
+        chips,
+        el(doc, "p", { class: "psa-note", "data-psa": "cleared", "aria-live": "polite" }),
+        el(doc, "div", { "data-ns-slot": "header" }),
+        el(doc, "div", { "data-ns-slot": "agents" }))));
+  const model = el(doc, "div", { class: "psa-page", "data-psa-page": "model", hidden: true },
+    subhead(doc, L, "psa-model-h", L.modelTitle),
+    el(doc, "div", { class: "psa-sheet-body" },
+      el(doc, "p", { class: "psa-note", text: L.modelNote }),
+      el(doc, "div", { "data-ns-slot": "settings", "data-ns-bare": true }),
+      el(doc, "p", { class: "psa-note psa-privacy", text: L.privacy })));
+  const partners = el(doc, "div", { class: "psa-page", "data-psa-page": "partners", hidden: true },
+    subhead(doc, L, "psa-partners-h", L.partners),
+    el(doc, "div", { class: "psa-sheet-body" },
+      el(doc, "p", { class: "psa-note", text: L.partnersNote }),
+      el(doc, "div", { class: "psa-plist", role: "list", "data-psa": "partner-list" }),
+      el(doc, "p", { class: "psa-note", "data-psa": "partner-empty", text: L.partnersEmpty }),
+      el(doc, "form", { class: "psa-addform", "data-psa": "partner-form", "aria-labelledby": "psa-add-h", novalidate: true },
+        el(doc, "h4", { id: "psa-add-h", text: L.addTitle }),
+        el(doc, "div", { class: "psa-fields" },
+          field(doc, "name", L.partnerName, L.partnerNamePh),
+          field(doc, "use", L.partnerUse, L.partnerUsePh),
+          field(doc, "url", L.partnerUrl, L.partnerUrlPh, "url")),
+        el(doc, "p", { class: "psa-note psa-formmsg", "data-psa": "partner-msg", role: "status" }),
+        el(doc, "button", { type: "submit", class: "psa-primary", text: `+ ${L.addPartner}` }))));
+  const sheet = el(doc, "div", { id: "psa-sheet", class: "psa-sheet", hidden: true, role: "region", "aria-label": L.settings }, main, model, partners);
   const titles = el(doc, "div", { class: "psa-titles" },
     el(doc, "h2", { id: "psa-heading", text: L.title }),
     L.subtitle ? el(doc, "p", { class: "psa-sub", text: L.subtitle }) : null);
+  const views = el(doc, "div", { class: "psa-seg psa-views", role: "group", "aria-label": L.views },
+    el(doc, "button", { type: "button", "data-psa-view": "ask", "aria-pressed": "true", text: L.ask }),
+    el(doc, "button", { type: "button", "data-psa-view": "settings", "data-psa-gear": true, "aria-controls": "psa-sheet", "aria-expanded": "false", "aria-pressed": "false", text: L.settingsTab }));
   return el(doc, "aside", { id: "psa-panel", class: "psa-panel", hidden: true, "aria-labelledby": "psa-heading" },
     el(doc, "div", { class: "psa-grip", role: "separator", "aria-orientation": "vertical", tabindex: "0" },
       el(doc, "span", { class: "psa-grip-pill", "aria-hidden": "true", text: "⋮" })),
@@ -137,9 +258,10 @@ export function buildPanel(doc, labels, extra = []) {
       el(doc, "div", { class: "psa-top" }, titles,
         el(doc, "div", { class: "psa-actions" },
           el(doc, "button", { type: "button", class: "psa-btn only-wide", "data-psa": "dock", "aria-pressed": "false", text: L.beside }),
-          gear(doc, L, "narrow"),
           el(doc, "button", { type: "button", class: "psa-btn", "data-psa": "close", text: L.close }))),
-      el(doc, "div", { class: "psa-statusrow" }, statusLine, gear(doc, L, "wide"))),
+      el(doc, "div", { class: "psa-statusrow" }, statusLine,
+        el(doc, "div", { class: "psa-viewbar" }, views,
+          iconButton(doc, { class: "psa-iconbtn", "data-psa": "theme", "aria-pressed": "false", "aria-label": L.dark, title: L.dark }, MOON)))),
     el(doc, "div", { id: "agent-app" },
       el(doc, "div", { class: "psa-body" }, el(doc, "div", { "data-ns-slot": "chat" })),
       sheet));
@@ -186,6 +308,7 @@ export class SidePanel {
     if (this.isOpen) this.setOpen(false);
     this.doc.body.classList.remove("psa-open", "psa-docked");
     this.doc.documentElement.style.removeProperty("--psa-room");
+    delete this.doc.documentElement.dataset.psaTheme;
     this.root.remove();
   }
 
@@ -227,7 +350,7 @@ export class SidePanel {
     body.classList.toggle("psa-open", open);
     this.layout();
     if (!open) {
-      this.settings(false, null, false);
+      if (!this.sheet.hidden) this.settings(false, null, false);
       if (this.opener) this.opener.focus();
     }
   }
@@ -269,21 +392,92 @@ export class SidePanel {
   }
 
   /**
-   * Open or close the settings sheet.
+   * Open or close the settings sheet. It opens on its main page.
    *
    * :param open: True to open it.
-   * :param focusIn: What to focus inside it (its Done button by default).
-   * :param refocus: Put focus back on the gear when it closes.
+   * :param focusIn: What to focus inside it (the main page's first control by default).
+   *   When it is on another page (the AI model's), that page opens.
+   * :param refocus: Put focus back on the Settings switch when it closes.
    */
   settings(open, focusIn = null, refocus = true) {
     this.sheet.hidden = !open;
-    const gears = [...this.root.querySelectorAll("[data-psa-gear]")];
-    for (const g of gears) g.setAttribute("aria-expanded", String(open));
-    if (open) (focusIn || this.q('[data-psa="done"]')).focus();
-    else if (refocus) {
-      const g = gears.find((x) => x.offsetParent);
-      if (g) g.focus();
+    for (const b of this.root.querySelectorAll("[data-psa-view]")) {
+      const on = (b.dataset.psaView === "settings") === open;
+      b.setAttribute("aria-pressed", String(on));
+      if (b.dataset.psaView === "settings") b.setAttribute("aria-expanded", String(open));
     }
+    if (open) {
+      const page = focusIn?.closest?.("[data-psa-page]")?.dataset.psaPage || "main";
+      this.page(page, focusIn);
+    } else if (refocus) {
+      this.q('[data-psa-view="settings"]')?.focus();
+    }
+  }
+
+  /** The settings page that shows: "main", "model" or "partners". */
+  get currentPage() {
+    return this.sheet.querySelector("[data-psa-page]:not([hidden])")?.dataset.psaPage || "main";
+  }
+
+  /**
+   * Show one page of the settings sheet.
+   *
+   * :param name: "main", "model" or "partners".
+   * :param focusIn: What to focus there (Back, or the main page's first control, by default).
+   */
+  page(name, focusIn = null) {
+    const from = this.currentPage;
+    for (const p of this.sheet.querySelectorAll("[data-psa-page]")) p.hidden = p.dataset.psaPage !== name;
+    const shown = this.sheet.querySelector(`[data-psa-page="${name}"]`);
+    if (!shown) return;
+    shown.querySelector(".psa-sheet-body")?.scrollTo?.(0, 0);
+    const back = name === "main" && from !== "main" ? this.sheet.querySelector(`[data-psa-go="${from}"]`) : null;
+    (focusIn || back || shown.querySelector('[data-psa="back"]') || shown.querySelector("button")).focus();
+    this.root.dispatchEvent(new CustomEvent("psa-page", { detail: { page: name } }));
+  }
+
+  /** The visitor's answer preferences: {length: "concise" | "detailed" | "", links: true | false | undefined}. */
+  prefs() {
+    let saved = {};
+    try { saved = JSON.parse(this.saved("prefs") || "{}") || {}; } catch { saved = {}; }
+    return {
+      length: ["concise", "detailed"].includes(saved.length) ? saved.length : "",
+      links: typeof saved.links === "boolean" ? saved.links : undefined,
+    };
+  }
+
+  /** Change one preference, keep it, show it, and tell the assistant (a "psa-prefs" event). */
+  setPref(name, value) {
+    const next = { ...this.prefs(), [name]: value };
+    this.save("prefs", JSON.stringify(next));
+    this.showPrefs();
+    this.root.dispatchEvent(new CustomEvent("psa-prefs", { detail: this.prefs() }));
+  }
+
+  showPrefs() {
+    const prefs = this.prefs();
+    for (const b of this.root.querySelectorAll("[data-psa-length]")) b.setAttribute("aria-pressed", String(b.dataset.psaLength === prefs.length));
+    this.q('[data-psa="links"]').setAttribute("aria-checked", String(prefs.links === true));
+  }
+
+  /** Light or dark: the visitor's choice, else the system's. */
+  dark() {
+    const saved = this.saved("theme");
+    if (saved === "dark" || saved === "light") return saved === "dark";
+    return !!this.win.matchMedia?.("(prefers-color-scheme: dark)").matches;
+  }
+
+  showTheme() {
+    const saved = this.saved("theme");
+    const scheme = saved === "dark" || saved === "light" ? saved : "";
+    this.root.style.colorScheme = scheme;
+    if (scheme) this.doc.documentElement.dataset.psaTheme = scheme;
+    else delete this.doc.documentElement.dataset.psaTheme;
+    const dark = this.dark(), b = this.q('[data-psa="theme"]');
+    const label = dark ? this.labels.light : this.labels.dark;
+    b.innerHTML = dark ? SUN : MOON; // Fixed icons from this file, never data.
+    b.setAttribute("aria-label", label);
+    b.title = label;
   }
 
   wire() {
@@ -323,10 +517,23 @@ export class SidePanel {
       else return;
       e.preventDefault();
     });
-    for (const g of this.root.querySelectorAll("[data-psa-gear]")) {
-      g.addEventListener("click", () => this.settings(this.sheet.hidden));
+    for (const b of this.root.querySelectorAll("[data-psa-view]")) {
+      b.addEventListener("click", () => {
+        const settings = b.dataset.psaView === "settings";
+        if (settings === this.sheet.hidden) this.settings(settings, null, false);
+        if (!settings) d.querySelector(".ns-inputbar input")?.focus();
+      });
     }
-    this.q('[data-psa="done"]').addEventListener("click", () => this.settings(false));
+    for (const b of this.root.querySelectorAll("[data-psa-go]")) b.addEventListener("click", () => this.page(b.dataset.psaGo));
+    for (const b of this.root.querySelectorAll('[data-psa="back"]')) b.addEventListener("click", () => this.page("main"));
+    for (const b of this.root.querySelectorAll("[data-psa-length]")) {
+      b.addEventListener("click", () => this.setPref("length", this.prefs().length === b.dataset.psaLength ? "" : b.dataset.psaLength));
+    }
+    this.q('[data-psa="links"]').addEventListener("click", () => this.setPref("links", this.prefs().links !== true));
+    this.q('[data-psa="theme"]').addEventListener("click", () => { this.save("theme", this.dark() ? "light" : "dark"); this.showTheme(); });
+    this.win.matchMedia?.("(prefers-color-scheme: dark)").addEventListener?.("change", () => this.showTheme(), { signal });
+    this.showPrefs();
+    this.showTheme();
     this.q('[data-psa="close"]').addEventListener("click", () => this.close());
     this.q('[data-psa="dock"]').addEventListener("click", () => { this.save("dock", this.docked() ? "0" : "1"); this.layout(); });
     this.q('[data-psa="instructions"]').addEventListener("click", () => {
@@ -339,7 +546,8 @@ export class SidePanel {
       if (e.key !== "Escape" || e.isComposing || d.hidden) return;
       if (this.doc.querySelector("dialog[open]") || d.querySelector(".ns-consent:focus-within")) return;
       e.preventDefault();
-      if (!this.sheet.hidden) this.settings(false);
+      if (!this.sheet.hidden && this.currentPage !== "main") this.page("main");
+      else if (!this.sheet.hidden) this.settings(false);
       else this.close();
     }, { capture: true, signal });
     // The runtime asks for its settings (no model yet, a key refused) and closes them

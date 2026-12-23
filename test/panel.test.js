@@ -13,7 +13,7 @@ describe("SidePanel", () => {
   test("builds a hidden panel with the runtime's slots", () => {
     const p = new SidePanel();
     expect(p.root.hidden).toBe(true);
-    for (const slot of ["chat", "settings", "header", "agents"]) expect(p.q(`[data-ns-slot="${slot}"]`)).not.toBeNull();
+    for (const slot of ["chat", "settings", "header", "agents", "helpers"]) expect(p.q(`[data-ns-slot="${slot}"]`)).not.toBeNull();
     expect(p.q("#agent-app")).not.toBeNull();
     expect(p.q("#psa-heading").textContent).toBe(LABELS.title);
     p.destroy();
@@ -77,17 +77,59 @@ describe("SidePanel", () => {
     expect(document.body.classList.contains("psa-docked")).toBe(false);
   });
 
-  test("the gear opens the settings sheet, Escape closes it, then the panel", () => {
+  test("Settings opens the sheet on its main page; Escape goes back a page, closes it, then the panel", () => {
     const p = new SidePanel();
     p.open();
-    p.q("[data-psa-gear]").click();
+    const settings = p.q('[data-psa-view="settings"]');
+    settings.click();
     expect(p.sheet.hidden).toBe(false);
+    expect(settings.getAttribute("aria-pressed")).toBe("true");
+    expect(p.currentPage).toBe("main");
+    p.q('[data-psa-go="partners"]').click();
+    expect(p.currentPage).toBe("partners");
+    win.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    expect(p.currentPage).toBe("main");
+    expect(document.activeElement).toBe(p.q('[data-psa-go="partners"]'));
+    p.q('[data-psa-go="model"]').click();
+    p.q('[data-psa-page="model"] [data-psa="back"]').click();
+    expect(p.currentPage).toBe("main");
     win.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
     expect(p.sheet.hidden).toBe(true);
     expect(p.isOpen).toBe(true);
+    settings.click();
+    p.q('[data-psa-view="ask"]').click();
+    expect(p.sheet.hidden).toBe(true);
     win.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
     expect(p.isOpen).toBe(false);
     p.destroy();
+  });
+
+  test("the preferences are kept and announced", () => {
+    const p = new SidePanel({ storageKey: "t" });
+    const heard = [];
+    p.root.addEventListener("psa-prefs", (e) => heard.push(e.detail));
+    expect(p.prefs()).toEqual({ length: "", links: undefined });
+    p.q('[data-psa-length="concise"]').click();
+    p.q('[data-psa="links"]').click();
+    expect(p.prefs()).toEqual({ length: "concise", links: true });
+    expect(JSON.parse(localStorage.getItem("t:prefs"))).toEqual({ length: "concise", links: true });
+    expect(p.q('[data-psa-length="concise"]').getAttribute("aria-pressed")).toBe("true");
+    expect(p.q('[data-psa="links"]').getAttribute("aria-checked")).toBe("true");
+    p.q('[data-psa-length="concise"]').click(); // a second press clears it
+    expect(heard.at(-1)).toEqual({ length: "", links: true });
+    p.destroy();
+  });
+
+  test("the light or dark button sets the panel's colours and keeps the choice", () => {
+    const p = new SidePanel();
+    const b = p.q('[data-psa="theme"]');
+    const before = p.dark();
+    b.click();
+    expect(p.dark()).toBe(!before);
+    expect(p.root.style.colorScheme).toBe(before ? "light" : "dark");
+    expect(b.getAttribute("aria-label")).toBe(before ? LABELS.dark : LABELS.light);
+    p.destroy();
+    expect(document.documentElement.dataset.psaTheme).toBeUndefined();
   });
 
   test("the runtime's ns-open-settings opens the sheet", () => {
@@ -95,6 +137,7 @@ describe("SidePanel", () => {
     p.open();
     document.dispatchEvent(new CustomEvent("ns-open-settings"));
     expect(p.sheet.hidden).toBe(false);
+    expect(p.currentPage).toBe("main");
     document.dispatchEvent(new CustomEvent("ns-close-settings"));
     expect(p.sheet.hidden).toBe(true);
     p.destroy();
@@ -111,13 +154,14 @@ describe("SidePanel", () => {
     p.destroy();
   });
 
-  test("settingsExtra goes into the sheet, after the AI choice", () => {
+  test("settingsExtra goes into the main settings page, after the preferences", () => {
     const card = document.createElement("div");
     card.id = "mine";
     const p = new SidePanel({ settingsExtra: [card] });
     const body = p.q(".psa-sheet-body");
-    expect(body.children[0].getAttribute("data-ns-slot")).toBe("settings");
+    expect(body.children[0].querySelector("[data-psa-length]")).not.toBeNull();
     expect(body.children[1].id).toBe("mine");
+    expect(p.q('[data-psa-page="model"] [data-ns-slot="settings"]')).not.toBeNull();
     p.destroy();
   });
 
