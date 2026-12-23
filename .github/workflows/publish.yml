@@ -5,9 +5,10 @@ name: publish
 # (Settings > Environments > npm): it waits there for that person's approval in GitHub.
 # One-time setup: see docs/publishing.md.
 #
-# Runs when a GitHub release is published (its tag must be v + the package.json version,
-# e.g. v0.2.0), or by hand from the Actions tab, where "dry run" (on by default) only
-# shows what would be published.
+# Runs when a GitHub release is published (its tag is v + the package.json version, e.g.
+# v0.2.0 for "version": "0.2.0"; a tag without the v is accepted too), or by hand from the
+# Actions tab, where "dry run" (on by default) only shows what would be published.
+# ./release.sh starts it for the current version.
 on:
   release:
     types: [published]
@@ -42,7 +43,12 @@ jobs:
         run: |
           name=$(node -p "require('./package.json').name")
           version=$(node -p "require('./package.json').version")
-          if [ "$EVENT" = "release" ] && [ "$TAG" != "$version" ]; then
+          # npm takes a plain version (0.2.6). The tag has a v in front (v0.2.6).
+          if ! printf '%s' "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$'; then
+            echo "::error::package.json says version \"$version\". npm needs a plain version such as 0.2.6, with no v in front."
+            exit 1
+          fi
+          if [ "$EVENT" = "release" ] && [ "${TAG#v}" != "$version" ]; then
             echo "::error::The release tag is $TAG but package.json says $version. Tag the release v$version."
             exit 1
           fi

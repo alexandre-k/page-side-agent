@@ -27,9 +27,12 @@ the releases after it.
 
 Then, for each release:
 
-1. Raise `version` in `package.json`, merge, and publish a GitHub release tagged `v` + that
-   version (for example `v0.2.0`). The workflow runs the tests and checks that the tag
-   matches and that the version isn't on npm yet.
+1. Raise `version` in `package.json` to a plain version, with no `v` (for example
+   `"version": "0.2.0"`), and merge. Then, on an up-to-date `master`, run `./release.sh`: it
+   tags `v0.2.0`, publishes its GitHub release and so starts the workflow (or, when the tag
+   already exists, starts the workflow on `master`). You can also publish the release by
+   hand, tagged `v` + the version. The workflow runs the tests and checks that the version
+   is plain, that the tag matches and that the version isn't on npm yet.
 2. In the run on the **Actions** tab, select **Review deployments**, tick **npm** and
    select **Approve and deploy**. The version is then published.
 
