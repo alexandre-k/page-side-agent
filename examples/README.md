@@ -48,7 +48,7 @@ example `@demo-page` or `@deepwiki`) using autocomplete.
 
 | Example | What it shows |
 |---|---|
-| [minimal/](minimal/) | The element in plain HTML, with an import map for `connect-llm-provider`. |
+| [minimal/](minimal/) | The element in plain HTML, with connect-llm-provider plugged in as its AI provider. |
 | [css/](css/) | The same panel themed by Tailwind CSS, Bootstrap, Bulma, Foundation and Pico; [css/demo.js](css/demo.js) sets the starters and the dialog. |
 | [react/](react/) | `<PageSideAgent>` from `page-side-agent/react`, with a ref that opens it. |
 | [vue/](vue/) | `<PageSideAgent>` from `page-side-agent/vue`, with the settings slot. |

@@ -2,7 +2,7 @@
 
 `page-side-agent` is a framework-agnostic, customizable side-panel AI assistant shipped as a standard Web Component (`<page-side-agent>`), plus wrappers for **React** and **Vue**, and direct support for **Angular** and plain HTML.
 
-Every visual token, label, slot, partner agent, export destination, and even the LLM provider UI (`connect-llm-provider`) can be customized or replaced.
+Every visual token, label, slot, partner agent, export destination, and even the AI provider in the settings can be customized or replaced. page-side-agent depends on no provider package.
 
 ---
 
@@ -18,7 +18,7 @@ Every visual token, label, slot, partner agent, export destination, and even the
 - [Methods & Read-only Getters](#methods--read-only-getters)
 - [Events](#events)
 - [Slots](#slots)
-- [Replacing or Disabling `connect-llm-provider`](#replacing-or-disabling-connect-llm-provider)
+- [AI providers](#ai-providers)
 - [Customizing Copy (`LABELS`)](#customizing-copy-labels)
 - [Customizing Appearance (CSS Tokens & Themes)](#customizing-appearance-css-tokens--themes)
 - [Partner Agents & `@mention` Routing](#partner-agents--mention-routing)
@@ -219,8 +219,8 @@ In React or Vue, pass `tag="my-site-assistant"` to `<PageSideAgent>`.
 | `reviewDetails` | `(action, args) => Record<string, string> \| { refusal: string }` | Extra labeled rows or refusal reason before confirmation. |
 | `guard` | `async (engine) => void` | Policy check run before contacting partner sites. |
 | `provenance` | `false \| { siteName?, agents?, tools? }` | Custom display names for provenance summaries. |
-| `wallet` | `{ app: string } \| null` | Optional credits wallet passed to `connect-llm-provider`. |
-| `renderProvider` | `false \| (container, context) => void` | Replace or disable the built-in `connect-llm-provider` UI. |
+| `provider` | `Provider \| null` | The AI provider in Assistant settings (see [AI providers](#ai-providers)). Default: `ownServerProvider()`. |
+| `renderProvider` | `false \| (container, context) => void` | Shorthand for `provider: { mount }`, or `false` for no picker. |
 | `onTurn` | `(detail) => void` | Called after each turn with `{ question, steps, seconds, reply, raw, error? }`. |
 | `onExport` | `(payload: ExportPayload) => boolean \| void \| Promise<…>` | Custom handler for the **Export & share** dialog. Return `false` to cancel the default Markdown download/copy. |
 
@@ -262,11 +262,46 @@ All events bubble from `<page-side-agent>`:
 
 ---
 
-## Replacing or Disabling `connect-llm-provider`
+## AI providers
 
-`connect-llm-provider` is the default provider picker, **not mandatory**. You can either replace it with your own UI or omit it completely (for example when using a server proxy or publisher-funded router).
+The picker in Assistant settings comes from a **provider**, and page-side-agent depends on none. With no `provider`, the panel uses `ownServerProvider()`: a form for an OpenAI-compatible server (address, key, model) that saves the setup in the browser.
 
-### Option A: Replace with your own component (`renderProvider` callback)
+### connect-llm-provider
+
+Sign-in with Otari or OpenRouter (OAuth with PKCE), a credits wallet, and pasted keys. Install `connect-llm-provider` yourself and pass the module in; the adapter imports nothing:
+
+```js
+import * as clp from "connect-llm-provider";
+import { connectLlmProvider } from "page-side-agent/connect-llm-provider";
+
+el.provider = connectLlmProvider(clp, {
+  wallet: { app: "my-site" },          // optional: a credits wallet such as Packetwraith Pay
+  ownProviders: ["anthropic", "openai"] // the paste-a-key providers under "Use my own model"
+});
+```
+
+Without a bundler, load it with an import map or a full URL: `import * as clp from "https://cdn.jsdelivr.net/npm/connect-llm-provider@0.5/src/index.js"`.
+
+### A provider of your own
+
+```js
+el.provider = {
+  name: "My gateway",
+  setupMessage: "To start, paste your gateway key in ⚙ Assistant settings.", // optional
+  mount(container, ctx) {
+    // Draw your picker in container, then:
+    //   ctx.saveSetup({ router, key, model })  keep it in this browser and use it
+    //   ctx.connected({ name: "My gateway" })   say so in the chat and close the settings
+  },
+  // Optional, for a sign-in that leaves the page and comes back:
+  async finishSignIn() { return null; },        // end it before the assistant boots
+  returningFromSignIn(location, sessionStorage) { return false; }, // open the panel by itself
+};
+```
+
+See [src/providers/connect-llm-provider.js](../src/providers/connect-llm-provider.js) for a full example.
+
+### Shorthand: a `renderProvider` callback
 
 ```js
 const el = document.querySelector("page-side-agent");
@@ -290,17 +325,25 @@ el.renderProvider = (container, { engine, manifest, applySetup, closeSettings, s
 };
 ```
 
-`context` passed to `renderProvider(container, context)`:
+`context` passed to `mount(container, context)` and `renderProvider(container, context)`:
 
 | Field | Type | Description |
 |---|---|---|
 | `engine` | `Engine` | Active runtime engine. |
 | `manifest` | `object` | Loaded `agent-manifest.json`. |
 | `applySetup(setup)` | `({ router?, model?, key? }) => boolean` | Applies a new provider setup live and updates the `"Answers with …"` summary. Returns `false` if rejected (e.g. sends a visitor key to a publisher-funded route). |
+| `saveSetup(setup, { name }?)` | `({ router?, model?, key? }) => boolean` | Keeps the setup in this browser (it survives a reload) and applies it. |
+| `useSaved()` | `() => void` | Applies the setup saved in this browser again, after the provider saved one itself. |
+| `savedSetup()` | `() => { router, model, key }` | The setup saved in this browser, or applied in this tab. |
+| `connected({ name?, model? })` | `(object?) => void` | Says in the chat that the visitor is connected, and closes the settings. |
+| `isSiteRoute(router)` | `(string) => boolean` | Whether a router is the route this site pays for (never send a visitor key there). |
+| `signInResult` | `object \| null` | What `finishSignIn()` returned as the page loaded. |
+| `siteName` | `string` | The site's name, from its manifest. |
+| `openSettings()` | `() => void` | Opens the settings sheet. |
 | `closeSettings()` | `() => void` | Closes the settings sheet and focuses the chat input. |
 | `setHint(text?, cls?)` | `(string?, string?) => void` | Shows a status/warning note below your provider UI (`cls = "warn"` for warnings). |
 
-### Option B: Omit the provider UI completely (`renderProvider = false`)
+### No picker (`renderProvider = false`)
 
 Use this when your site provides a publisher-funded route or manages credentials externally:
 
@@ -545,13 +588,13 @@ api.destroy();
 
 | Standard / RFC | Where it is used | Notes |
 |---|---|---|
-| **OAuth 2.0** ([RFC 6749](https://datatracker.ietf.org/doc/html/rfc6749)) & **PKCE** ([RFC 7636](https://datatracker.ietf.org/doc/html/rfc7636)) | `src/runtime/openrouter-connect.js`, `src/runtime/otari-connect.js`, `connect-llm-provider` | Uses the Authorization Code flow with `S256` PKCE challenges and unpadded base64url encoding so browser sign-ins obtain visitor-owned API keys without a backend secret. |
+| **OAuth 2.0** ([RFC 6749](https://datatracker.ietf.org/doc/html/rfc6749)) & **PKCE** ([RFC 7636](https://datatracker.ietf.org/doc/html/rfc7636)) | `src/runtime/openrouter-connect.js`, `src/runtime/otari-connect.js`, `src/providers/connect-llm-provider.js` | Uses the Authorization Code flow with `S256` PKCE challenges and unpadded base64url encoding so browser sign-ins obtain visitor-owned API keys without a backend secret. |
 | **Model Context Protocol (MCP) `2025-06-18`** | `src/runtime/mcp.js` | Browser acts as an MCP client over **JSON-RPC 2.0** over HTTP and Server-Sent Events (SSE): `initialize` → `notifications/initialized` → `tools/list` → `tools/call`. Sends `MCP-Protocol-Version` and tracks `Mcp-Session-Id`. |
 | **OpenAI-compatible Chat Completions API** | `src/runtime/llm.js`, `src/runtime/ui.js` | Communicates with hosted routers and local servers (`localhost` / `127.0.0.1`) via `/chat/completions` (streaming) and `/models`. |
 | **JSON Schema** (bounded subset) | `src/runtime/actions.js`, `src/runtime/form-actions.js`, `src/runtime/cruse.js` | Validates tool/action parameters and CRUSE generative-UI form inputs; unsupported validation keywords fail closed. |
 | **W3C Trusted Types** | `src/runtime/trusted-types.js` | Registers a single policy (`agentify-website`) so the panel and runtime work under `require-trusted-types-for 'script'`. |
 | **W3C Subresource Integrity (SRI)** | `src/runtime/sandbox.js`, `src/runtime/engine.js` | Verifies optional `coded_tools.integrity` digests (`sha256-`, `sha384-`, `sha512-`) before executing coded-tool bundles in the sandbox worker and fails closed on mismatch. |
-| **W3C Custom Elements / Web Components & Shadow DOM** | `src/element.js`, `connect-llm-provider` | Ships `<page-side-agent>` as a standard `HTMLElement` usable directly in HTML, React, Vue, and Angular. |
+| **W3C Custom Elements / Web Components & Shadow DOM** | `src/element.js` | Ships `<page-side-agent>` as a standard `HTMLElement` usable directly in HTML, React, Vue, and Angular. |
 | **Fetch Standard & CORS** | `src/runtime/mcp.js`, `src/runtime/llm.js`, `src/runtime/engine.js` | Cross-origin calls to LLM routers, MCP servers, and federated partner networks require CORS headers (including `MCP-Protocol-Version` and `Mcp-Session-Id` for MCP). |
 | **HTML / WAI-ARIA** | `src/panel.js`, `src/runtime/ui.js` | Uses semantic roles and labels such as `role="dialog"`, `role="switch"`, `role="listbox"`, `role="status"`, `aria-label`, and focus restoration on modal dialogs. |
 
@@ -562,7 +605,7 @@ The **[Minimum Viable Specification for a Worldwide Agentic Web](https://github.
 `page-side-agent` implements and relies on the following parts of that model:
 
 - **Manifest & protocol discovery (`agent-manifest.json`, `.well-known/nsdeploy.json`)** — Each site describes its agent network, theme, allowed peers, actions, and router under `agentBase`. The runtime uses the `nsdeploy` protocol name for discovery files.
-- **In-browser execution with visitor-owned keys** — Agent networks execute directly in the visitor's browser using the visitor's own API key or OAuth sign-in (`connect-llm-provider`), or an optional local OpenAI-compatible server.
+- **In-browser execution with visitor-owned keys** — Agent networks execute directly in the visitor's browser using the visitor's own API key or OAuth sign-in, through whichever provider the site plugs in (the built-in OpenAI-compatible server form, `connect-llm-provider`, or its own).
 - **Default / publisher-funded inference (Spec §4)** — Sites may declare `llm_router.publisher_funded: true` in `agent-manifest.json`. The runtime calls `base_url` without an `Authorization` header (never sending a visitor's key there) and switches to the visitor's own provider once they add a key.
 - **Site actions as tools & irreversible-action confirmation** — Local-only actions declared in `actions.agentTools` are exposed as `website_<name>` tools. Read/undoable actions run directly; actions marked `irreversible` pause for visitor confirmation via the page's dialog (`dialogs` / `reviewDetails`).
 - **Cross-site federation with visitor consent & caller limits** — Sites can link to partner networks (`network`) or MCP servers (`mcp`). The visitor approves each contact, and partner networks run on the visitor's model (or the calling site's default model) within the calling site's step limit so a partner cannot dictate inference cost.

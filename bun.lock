@@ -4,10 +4,8 @@
   "workspaces": {
     "": {
       "name": "page-side-agent",
-      "dependencies": {
-        "connect-llm-provider": "^0.5.1",
-      },
       "devDependencies": {
+        "connect-llm-provider": "^0.5.1",
         "happy-dom": "^21.0.4",
         "react": "^19.0.0",
         "react-dom": "^19.0.0",

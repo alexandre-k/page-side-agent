@@ -5,11 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>page-side-agent: minimal</title>
 <link rel="stylesheet" href="../../src/panel.css">
-<!-- The runtime imports the settings panel by its npm name; with no build step, an import map says where it is. -->
-<script type="importmap">
-{ "imports": { "connect-llm-provider": "https://cdn.jsdelivr.net/npm/connect-llm-provider@0.5.1/src/index.js" } }
+<!-- The AI provider: connect-llm-provider, loaded by this page and passed in before the
+     panel builds. Without a provider the settings show a form for an OpenAI-compatible server. -->
+<script type="module">
+  import * as clp from "https://cdn.jsdelivr.net/npm/connect-llm-provider@0.5.1/src/index.js";
+  import { connectLlmProvider } from "../../src/providers/connect-llm-provider.js";
+  import { definePageSideAgent } from "../../src/element.js";
+  definePageSideAgent();
+  document.querySelector("page-side-agent").provider = connectLlmProvider(clp);
 </script>
-<script type="module" src="../../src/define.js"></script>
 </head>
 <body>
 <button id="ask" type="button">Ask</button>

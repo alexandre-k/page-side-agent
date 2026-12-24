@@ -52,7 +52,6 @@ test("boots the runtime in the panel and shows the greeting and starters", async
   expect(document.querySelector(".psa-starter").textContent).toBe("Rooms?");
   expect(document.getElementById("ns-input").value).toBe("Prefilled question");
   expect(document.querySelector("#psa-heading").textContent).toBe("Ask the guesthouse");
-  // The settings panel is connect-llm-provider, from npm.
   // The page's partner joined the front agent, is allowed, and is listed by name.
   const front = engine.top.network.getAgentSpec(engine.top.network.findFrontMan());
   expect(front.tools).toContainEqual({ url: "https://mcp.deepwiki.com/mcp" });
@@ -94,15 +93,10 @@ test("boots the runtime in the panel and shows the greeting and starters", async
   expect(devSwitch.getAttribute("aria-checked")).toBe("true");
   expect(document.getElementById("agent-app").dataset.dev).toBe("true");
   expect(document.querySelectorAll("#ns-anodes .ns-anode").length).toBe(2);
-  const panel = document.querySelector("connect-llm-provider");
-  expect(panel).not.toBeNull();
-  expect(panel.getAttribute("max-own-providers")).toBe("2");
-  // The panel's "Use my own model" is capped to at most 2 key providers.
-  expect(panel.providers.map((p) => p.id)).toEqual(["otari", "openrouter", "anthropic", "openai"]);
-  const shown = () => [...panel.shadowRoot.querySelectorAll("[data-provider]")].map((t) => t.dataset.provider);
-  expect(shown()).toEqual(["otari", "openrouter"]);
-  panel.shadowRoot.querySelector(".own-toggle").click();
-  expect(shown()).toEqual(["otari", "openrouter", "anthropic", "openai"]);
+  // With no provider given, the settings hold the built-in form for an OpenAI-compatible
+  // server, and no other package is loaded.
+  expect(document.querySelector("connect-llm-provider")).toBeNull();
+  expect(document.querySelector("#ns-provider-mount form.ns-own-server")).not.toBeNull();
 
   // @ autocomplete opens, filters, inserts on Enter without sending, and closes on Escape.
   const input = document.getElementById("ns-input");
@@ -199,4 +193,73 @@ test("renderProvider replaces connect-llm-provider with a custom UI", async () =
   expect(typeof ctx.closeSettings).toBe("function");
   expect(typeof ctx.setHint).toBe("function");
   api.destroy();
+});
+
+test("the built-in provider saves an OpenAI-compatible server and uses it", async () => {
+  document.body.innerHTML = '<button id="ask">Ask</button>';
+  localStorage.clear();
+  sessionStorage.clear();
+  const { createSidePanel } = await import("../src/index.js");
+  const api = createSidePanel({ name: "Own server demo", agentBase: "/agent/", opener: "#ask", storageKey: "own-srv", provenance: false });
+  const engine = await api.open();
+  expect(engine).not.toBeNull();
+  await tick(20);
+  const form = document.querySelector("form.ns-own-server");
+  const set = (id, v) => { document.getElementById(id).value = v; };
+  // An address that isn't https is refused, and nothing is saved.
+  set("ns-own-router", "ftp://llm.example.org/v1");
+  form.dispatchEvent(new Event("submit", { cancelable: true }));
+  expect(document.getElementById("ns-profile-hint").textContent).toContain("https address");
+  expect(localStorage.getItem("nsweb-byok-profiles-v1")).toBeNull();
+  set("ns-own-router", "https://llm.example.org/v1/");
+  set("ns-own-key", "sk-test-123");
+  set("ns-own-model", "small-model");
+  form.dispatchEvent(new Event("submit", { cancelable: true }));
+  expect(engine.byokKey).toBe("sk-test-123");
+  expect(engine.routerOverride).toBe("https://llm.example.org/v1");
+  expect(engine.modelOverride).toBe("small-model");
+  expect(JSON.parse(localStorage.getItem("nsweb-byok-profiles-v1")).profiles[0].router).toBe("https://llm.example.org/v1");
+  expect(document.getElementById("ns-own-key").value).toBe("");
+  expect(document.getElementById("ns-msgs").textContent).toContain("Connected to llm.example.org with small-model");
+  api.destroy();
+});
+
+test("connect-llm-provider plugs in as a provider: its panel, providers and wallet", async () => {
+  document.body.innerHTML = '<button id="ask">Ask</button>';
+  localStorage.clear();
+  sessionStorage.clear();
+  const clp = await import("connect-llm-provider");
+  const { connectLlmProvider } = await import("../src/providers/connect-llm-provider.js");
+  expect(() => connectLlmProvider({})).toThrow("needs the connect-llm-provider module");
+  const { createSidePanel } = await import("../src/index.js");
+  const api = createSidePanel({
+    name: "Wallet demo", agentBase: "/agent/", opener: "#ask", storageKey: "clp-demo", provenance: false,
+    provider: connectLlmProvider(clp, { wallet: { app: "news" } }),
+  });
+  const engine = await api.open();
+  expect(engine).not.toBeNull();
+  await tick(20);
+  const panel = document.querySelector("#ns-provider-mount connect-llm-provider#ns-byok");
+  expect(panel).not.toBeNull();
+  expect(panel.getAttribute("max-own-providers")).toBe("2");
+  expect(panel.providers.map((p) => p.id)).toEqual(["otari", "openrouter", "packetwraith-pay", "anthropic", "openai"]);
+  expect(panel.querySelector('[slot="before-account"] #ns-site-name').textContent).toBe("Built-in Demo page helper");
+  expect(document.querySelector("form.ns-own-server")).toBeNull();
+  api.destroy();
+});
+
+test("no file of the package imports connect-llm-provider", () => {
+  const { readdirSync, statSync } = require("node:fs");
+  const walk = (dir) => readdirSync(dir).flatMap((f) => {
+    const p = `${dir}/${f}`;
+    return statSync(p).isDirectory() ? walk(p) : [p];
+  });
+  const root = new URL("../src", import.meta.url).pathname;
+  const importers = walk(root).filter((f) => /\.(m?js)$/.test(f))
+    // Comments may show how a site imports it; code may not.
+    .filter((f) => /(from\s+|import\(\s*)["']connect-llm-provider/.test(readFileSync(f, "utf8").replace(/^\s*(\/\/|\*).*$/gm, "")));
+  expect(importers).toEqual([]);
+  const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+  expect(pkg.dependencies?.["connect-llm-provider"]).toBeUndefined();
+  expect(pkg.peerDependencies?.["connect-llm-provider"]).toBeUndefined();
 });
