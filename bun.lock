@@ -5,7 +5,7 @@
     "": {
       "name": "page-side-agent",
       "dependencies": {
-        "connect-llm-provider": "^0.5.0",
+        "connect-llm-provider": "^0.5.1",
       },
       "devDependencies": {
         "happy-dom": "^21.0.4",
@@ -60,7 +60,7 @@
 
     "buffer-image-size": ["buffer-image-size@0.6.4", "", { "dependencies": { "@types/node": "*" } }, "sha512-nEh+kZOPY1w+gcCMobZ6ETUp9WfibndnosbpwB1iJk/8Gt5ZF2bhS6+B6bPYz424KtwsR6Rflc3tCz1/ghX2dQ=="],
 
-    "connect-llm-provider": ["connect-llm-provider@0.5.0", "", {}, "sha512-a6u2U6en9pSA4u1BXLJbsYerWAcI8w8+a9cFUVHMt2mk99RzL2SY49vTDItK4kr0PscUKzSNLwAK7/YQuaH+Iw=="],
+    "connect-llm-provider": ["connect-llm-provider@0.5.1", "", {}, "sha512-gXlc0/raH23BAgxdnGWurNV+SP7IoildBH1eSnnHdcOk9+fTA56pCD3GkJc00geY4K8dieAc0DJfBVgQonSF0A=="],
 
     "csstype": ["csstype@3.2.4", "", {}, "sha512-PoKaoPzQapnEoqUSnHx1u6W6ku8CVEgKsnpmmzU3m1nwkidpPBQ8V/Zq2+bWNrsOKoKLwTGdbx6xF7BXP1zLVQ=="],
 
