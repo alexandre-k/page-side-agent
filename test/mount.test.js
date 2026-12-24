@@ -36,13 +36,19 @@ test("openDialog resolves true on confirm and false on decline", async () => {
   }
 });
 
-test("returningFromSignIn: only a sign-in this tab started", () => {
+test("returningFromSignIn: only the provider can tell, and only a sign-in this tab started", async () => {
+  const clp = await import("connect-llm-provider");
+  const { connectLlmProvider } = await import("../src/providers/connect-llm-provider.js");
+  const provider = connectLlmProvider(clp);
   const store = { getItem: (k) => (k === "connect-llm-provider-pending-v1" ? "1" : null) };
   const none = { getItem: () => null };
-  expect(returningFromSignIn({ search: "?state=bcp.x&code=1" }, none)).toBe(true);
-  expect(returningFromSignIn({ search: "?state=abc&code=1" }, store)).toBe(true);
-  expect(returningFromSignIn({ search: "?state=abc&code=1" }, none)).toBe(false);
-  expect(returningFromSignIn({ search: "?page=2" }, store)).toBe(false);
+  expect(returningFromSignIn({ search: "?state=bcp.x&code=1" }, none, provider)).toBe(true);
+  expect(returningFromSignIn({ search: "?state=abc&code=1" }, store, provider)).toBe(true);
+  expect(returningFromSignIn({ search: "?state=abc&code=1" }, none, provider)).toBe(false);
+  expect(returningFromSignIn({ search: "?page=2" }, store, provider)).toBe(false);
+  // With no provider, or one that has no sign-in, a page load is never a sign-in's end.
+  expect(returningFromSignIn({ search: "?state=bcp.x&code=1" }, store)).toBe(false);
+  expect(returningFromSignIn({ search: "?state=bcp.x&code=1" }, store, { mount() {} })).toBe(false);
 });
 
 test("provenance: the site's own names for its agents and tools, others plain", () => {

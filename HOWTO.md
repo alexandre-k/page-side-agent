@@ -36,12 +36,18 @@ Common tasks for embedding, customizing, and extending `page-side-agent`. For th
 - **Hide optional UI:** add `no-history` to hide the conversation sidebar or `no-copy` to hide message copy buttons.
 - **Translate or rename labels:** pass `el.labels = { close: "Fermer", beside: "À côté", ... }`.
 
-## 3. Replace or disable `connect-llm-provider`
+## 3. Choose the AI provider
 
-Pass `renderProvider` on the element/component (or `createSidePanel`):
+page-side-agent depends on no provider package. Set `provider` on the element/component (or
+`createSidePanel`):
 
-- **Custom UI:** `renderProvider: (container, ctx) => { /* mount your own auth/key picker */ }`
-- **Disable entirely:** `renderProvider: false`
+- **Default:** nothing to set. The settings show a form for an OpenAI-compatible server.
+- **connect-llm-provider:** `provider: connectLlmProvider(clp, { wallet })`, with
+  `import * as clp from "connect-llm-provider"` and
+  `import { connectLlmProvider } from "page-side-agent/connect-llm-provider"`.
+- **Your own:** `provider: { mount(container, ctx) { /* draw it, then ctx.saveSetup({router, key, model}) */ } }`,
+  or the shorthand `renderProvider: (container, ctx) => {}`.
+- **None:** `renderProvider: false` (for a site that pays for the model itself).
 
 ## 4. Plug in other agents (`@mention` routing)
 
