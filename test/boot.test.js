@@ -263,3 +263,47 @@ test("no file of the package imports connect-llm-provider", () => {
   expect(pkg.dependencies?.["connect-llm-provider"]).toBeUndefined();
   expect(pkg.peerDependencies?.["connect-llm-provider"]).toBeUndefined();
 });
+
+test("a sent question shows at once, a second press of Send starts nothing, and the steps fold under the answer", async () => {
+  document.body.innerHTML = '<button id="ask">Ask</button>';
+  localStorage.clear();
+  const { createSidePanel } = await import("../src/index.js");
+  globalThis.cancelAnimationFrame ??= win.cancelAnimationFrame?.bind(win) ?? clearTimeout;
+  const api = createSidePanel({ name: "Steps", agentBase: "/agent/", opener: "#ask", storageKey: "steps", provenance: false });
+  const engine = await api.open();
+  expect(engine).not.toBeNull();
+  await tick(20);
+  let turns = 0;
+  const streamTurn = engine.streamTurn.bind(engine);
+  engine.streamTurn = (...args) => { turns++; return streamTurn(...args); };
+  const input = document.getElementById("ns-input");
+  const send = document.getElementById("ns-send");
+  const msgs = document.getElementById("ns-msgs");
+  const users = () => [...msgs.querySelectorAll(".ns-msg.user")].map((b) => b.firstChild?.textContent || b.textContent);
+  input.value = "What is on this page?";
+  send.click();
+  // Taken at once: the question is in the chat, the box is empty, the status line runs.
+  expect(users()).toEqual(["What is on this page?"]);
+  expect(input.value).toBe("");
+  expect(msgs.querySelector(".ns-turn-status")?.getAttribute("role")).toBe("status");
+  // The same words again, while it runs, start no second turn and add no guidance.
+  input.value = "what is on  this page?";
+  send.click();
+  expect(input.value).toBe("");
+  for (let i = 0; i < 100 && !msgs.querySelector(".ns-steps summary")?.textContent.startsWith("Steps:"); i++) await tick(20);
+  expect(turns).toBe(1);
+  expect(users()).toEqual(["What is on this page?"]);
+  const steps = msgs.querySelector(".ns-steps");
+  expect(steps.open).toBe(false);
+  expect(steps.querySelector("summary").textContent).toMatch(/^Steps \(\d+\), [\d.]+ s$/);
+  steps.open = true;
+  steps.dispatchEvent(new Event("toggle"));
+  expect(steps.querySelectorAll(".ns-step").length).toBeGreaterThan(0);
+  expect(steps.textContent).not.toMatch(/BYOK|chat\/completions|Bearer/);
+  // The list sits above the answer, and comes back with the chat after a reload.
+  const answer = steps.closest(".ns-steps-msg").nextElementSibling;
+  expect(answer.classList.contains("bot")).toBe(true);
+  const stored = [localStorage, sessionStorage].flatMap((s) => [...Array(s.length).keys()].map((i) => s.getItem(s.key(i)) || ""));
+  expect(stored.some((v) => v.includes('"steps":{"total"'))).toBe(true);
+  api.destroy();
+});

@@ -1,6 +1,8 @@
 // "@partner" in a message: the partner site answers it, after the visitor's consent card,
 // instead of this site's front agent answering in its place.
 import { describe, expect, test } from "bun:test";
+// The test browser first, so trace.js gets the same EventTarget as the other files.
+import "./setup.js";
 import { mentionedPartners, askPartners } from "../src/runtime/engine.js";
 
 const RAYO = "https://akshit9162.github.io/rayo/rayo";
@@ -32,7 +34,7 @@ describe("askPartners", () => {
   const ctx = (over = {}) => ({
     baseOrigin: "https://news.example", displayOrigin: "news.example", frontMan: "desk", network: net, slyData: {},
     composition: { remoteCalls: 0, peerCalls: new Map(), maxRemoteCalls: 4, maxCallsPerPeer: 1, agentCalls: 0, maxAgentCalls: 24, deadline: Date.now() + 60_000 },
-    trace: { note() {} },
+    trace: { note() {}, start: () => "s", end() {}, fail() {} },
     ...over,
   });
   const parts = (...labels) => mentionedPartners(net, BASE, hosts(...labels));
