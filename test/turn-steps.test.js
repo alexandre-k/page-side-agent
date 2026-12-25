@@ -1,6 +1,8 @@
 // What the visitor sees of a running turn: the step list under the status line,
 // its words, and that it never shows payloads, keys or headers.
 import { describe, expect, test } from "bun:test";
+// The test browser first, so trace.js gets the same EventTarget as the other files.
+import "./setup.js";
 import { createStepLog, describeStep, readableError } from "../src/runtime/turn-steps.js";
 import { statusTextForEvent } from "../src/runtime/turn-status.js";
 import { createTurnEventStream } from "../src/runtime/execution-stream.js";

@@ -1,6 +1,8 @@
 // "@partner" in a message: the partner site answers it, after the visitor's consent card,
 // instead of this site's front agent answering in its place.
 import { describe, expect, test } from "bun:test";
+// The test browser first, so trace.js gets the same EventTarget as the other files.
+import "./setup.js";
 import { mentionedPartners, askPartners } from "../src/runtime/engine.js";
 
 const RAYO = "https://akshit9162.github.io/rayo/rayo";
