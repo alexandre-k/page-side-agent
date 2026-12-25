@@ -331,6 +331,9 @@ function namesWebsiteToolbox(network) {
 // action this network may call.
 function agentHasWebsiteTools(ctx, network, spec) {
   const actions = siteActions(ctx, network);
+  // The same rule as buildToolTable: an @mention that leaves this site out hides its
+  // website tools from the front agent.
+  const gateMentions = ctx.mentionedHosts instanceof Set && ctx.mentionedHosts.size > 0 && spec?.name === network.findFrontMan();
   if (!namesWebsiteToolbox(network) && (!gateMentions || ctx.mentionedHosts.has(ctx.displayOrigin))) {
     for (const action of actions.values()) {
       if (!websiteToolRefusal(ctx, action)) return true;
