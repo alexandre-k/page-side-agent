@@ -4,6 +4,8 @@
 // controller deliberately reduces them to one transient, non-technical status
 // line for the chat UI.
 
+import { readableError, stepForEvent } from "./turn-steps.js";
+
 function humanize(value, fallback) {
   const text = String(value || "")
     .replace(/^mcp_/, "")
@@ -24,6 +26,7 @@ export function statusTextForEvent(event) {
   const agent = humanize(event.source?.agent, "An agent");
   const tool = humanize(event.tool?.name, "A service");
   switch (event.type) {
+    case "turn.preparing": return "Sending your request…";
     case "turn.started": return "Planning your request…";
     case "turn.steering.received": return "Update received; adjusting the plan…";
     case "turn.steering.applied": return "Applying your latest guidance…";
@@ -38,6 +41,13 @@ export function statusTextForEvent(event) {
     }
     case "tool.progress":
       return concise(event.message || event.progress?.message) || `${tool} is still working…`;
+    case "step.started":
+    case "step.waiting": {
+      const step = stepForEvent(event);
+      return step ? `${step.label}…` : "";
+    }
+    case "step.failed": return `A step failed: ${readableError(event.error, 100) || "no reason given"}; continuing…`;
+    case "step.skipped": return `${event.step?.label || "A step"}; continuing…`;
     case "tool.completed": return `${tool} finished; reviewing the result…`;
     case "tool.failed": return `${tool} could not complete; continuing with available results…`;
     default: return "";

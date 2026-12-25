@@ -32,7 +32,7 @@ describe("askPartners", () => {
   const ctx = (over = {}) => ({
     baseOrigin: "https://news.example", displayOrigin: "news.example", frontMan: "desk", network: net, slyData: {},
     composition: { remoteCalls: 0, peerCalls: new Map(), maxRemoteCalls: 4, maxCallsPerPeer: 1, agentCalls: 0, maxAgentCalls: 24, deadline: Date.now() + 60_000 },
-    trace: { note() {} },
+    trace: { note() {}, start: () => "s", end() {}, fail() {} },
     ...over,
   });
   const parts = (...labels) => mentionedPartners(net, BASE, hosts(...labels));

@@ -22,6 +22,18 @@ import { budgetFor, contextLimitFrom, fitMessages, fitTools, learnBudget } from 
 
 let invocationSequence = 0;
 
+// The consent card, with a note while it waits and when it is answered, so the
+// visitor's step list shows "Waiting for your OK to contact …". A decline is noted
+// by the caller, as before.
+async function askConsent(ctx, parentSpan, info) {
+  if (typeof ctx.requestConsent !== "function") return undefined;
+  const base = { parent: parentSpan, origin: ctx.displayOrigin, peerOrigin: info.peerOrigin, peerLabel: info.peerLabel, phase: info.phase };
+  ctx.trace?.note("consent", { ...base, decision: "waiting" });
+  const decision = await ctx.requestConsent(info);
+  if (decision !== "decline") ctx.trace?.note("consent", { ...base, decision: "allowed" });
+  return decision;
+}
+
 export function argsToText(args) {
   if (args == null) return "";
   if (typeof args === "string") return args;
@@ -192,7 +204,7 @@ export async function buildToolTable(ctx, spec, chain, parentSpan) {
       if (gateMentions && !ctx.mentionedHosts.has(host)) continue;
       const requiresApproval = requiresThirdPartyApproval(ref, ctx.baseOrigin);
       if (requiresApproval) {
-        const decision = await ctx.requestConsent?.({
+        const decision = await askConsent(ctx, parentSpan, {
           kind: "mcp", phase: "discover", peerLabel: partnerLabel(network, typeof ref === "string" ? ref : ref.url) || "Destination service", peerOrigin: host,
           requestText: "(discover available tools)",
           est: { totalTokens: 0, costText: ctx.mock ? "$0.00 (mock)" : "metadata only" },
@@ -541,7 +553,7 @@ export async function dispatchToolCall(ctx, entry, args, parentSpan, chain) {
       // prompts because they do not cross the site's trust boundary.
       const host = hostOfUrl(entry.client.url);
       const requestText = argsToText(args);
-      const decision = await ctx.requestConsent?.({
+      const decision = await askConsent(ctx, parentSpan, {
         kind: "mcp", phase: "call", peerLabel: partnerLabel(ctx.network, entry.client.url) || "Destination service", peerOrigin: host,
         requestText,
         est: { totalTokens: Math.round((requestText.length + 80) / 4), costText: ctx.mock ? "$0.00 (mock)" : null },
@@ -589,7 +601,7 @@ export async function dispatchToolCall(ctx, entry, args, parentSpan, chain) {
       };
       let decision;
       try {
-        decision = await ctx.requestConsent?.({
+        decision = await askConsent(ctx, parentSpan, {
           kind: "network", peerLabel: entry.label || host, peerOrigin: host, requestText, est,
         });
       } catch (err) {

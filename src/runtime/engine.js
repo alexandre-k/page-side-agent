@@ -308,8 +308,8 @@ export class Engine {
   }
 
   // Compile the origin's own published front network.
-  async loadTop() {
-    const span = this.trace.start("compile", { origin: hostOf(this.originUrl), what: "top network" });
+  async loadTop(parentSpan = null) {
+    const span = this.trace.start("compile", { parent: parentSpan, origin: hostOf(this.originUrl), what: "top network" });
     try {
       const { manifest, base } = await fetchManifest(this.originUrl);
       const entry = manifest.networks[0];
@@ -696,8 +696,15 @@ export class Engine {
   }
 
   async runTurn(userText, { slyData, interaction, agents, _streamToken, _turnControl } = {}) {
-    if (!this.top) await this.loadTop();
-    const runSpan = this.trace.start("run", { origin: hostOf(this.top.base), input: userText, streamToken: _streamToken });
+    // The turn starts at once, so the visitor sees it begin even while this site's
+    // own network is still loading on the first question.
+    const runSpan = this.trace.start("run", { origin: hostOf(this.top?.base || this.originUrl), input: userText, streamToken: _streamToken });
+    try {
+      if (!this.top) await this.loadTop(runSpan);
+    } catch (err) {
+      this.trace.fail(runSpan, err);
+      throw err;
+    }
     _turnControl?.attach(this.trace, runSpan);
     try {
       const message = interactionMessage(userText, interaction);
@@ -817,14 +824,17 @@ export async function askPartners(ctx, partners, message, parentSpan, chain) {
   const parts = [];
   for (const p of partners) {
     let text;
+    // A tool span, so the visitor's status line and steps say "Contacting <partner>".
+    const span = ctx.trace.start("tool", { parent: parentSpan, origin: ctx.displayOrigin, tool: p.label, toolKind: "remote network" });
     try {
-      const r = await dispatchToolCall(ctx, p, { request: message }, parentSpan, chain);
+      const r = await dispatchToolCall(ctx, p, { request: message }, span, chain);
       text = typeof r === "string" ? r : String(r?.text ?? "");
       if (typeof r === "string" && /^The user declined to contact /.test(r)) text = `You declined to contact ${p.label}, so nothing was sent to it.`;
       else if (typeof r === "string" && /^Skipped /.test(r)) text = `${p.label} was not asked: ${r.replace(/^Skipped [^:]*:\s*/, "").replace(/\. Continue.*$/, ".")}`;
       else if (!text.trim()) text = `${p.label} sent back no answer.`;
+      ctx.trace.end(span, { resultPreview: text.slice(0, 240) });
     } catch (err) {
-      ctx.trace.note("partner_failed", { parent: parentSpan, origin: ctx.displayOrigin, peerOrigin: p.host, error: String(err?.message || err) });
+      ctx.trace.fail(span, err);
       text = `${p.label} could not be reached: ${String(err?.message || err).slice(0, 200)}`;
     }
     parts.push({ label: p.label, text });

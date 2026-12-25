@@ -82,6 +82,12 @@ Configure the URL via environment variable or global so it stays optional:
 - **Vite (React/Vue):** `VITE_HERMES_MCP_URL=http://localhost:8080/mcp npm run dev`
 - **Plain HTML / Angular:** `<script>window.HERMES_MCP_URL = "http://localhost:8080/mcp";</script>`
 
+### What the visitor sees while a turn runs
+
+- The question shows in the chat and the box empties as soon as Send is pressed, and a status line with a clock says what is happening now: sending, loading this site's or a partner's agents, waiting for the visitor's OK on a consent card, waiting for the model, a partner answering.
+- Under it, "Show what the agents are doing" opens the list of steps (closed by default): each agent, partner site, MCP server and model call, how long it took, and why a step failed or was skipped. The list stays folded above the answer, and comes back with the chat after a reload. It holds only names, hosts, model names, times and a cleaned error line: no request text, arguments, headers or keys.
+- Sending the same words again while they are being answered starts no more work; the status line says they were already sent. Different words still go to the running turn as guidance.
+
 ## 5. Gate irreversible actions
 
 ```js
