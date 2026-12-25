@@ -24,7 +24,7 @@ import { effectiveModel, isPlaceholderModel, isPublishedModel, normalizeModelNam
 import { normalizePresentation } from "./cruse.js";
 import { PRESENTATION_CSS, renderMarkdown, renderRichComponent } from "./cruse-render.js";
 import { createTurnStatusController, statusTextForEvent } from "./turn-status.js";
-import { createStepLog, describeStep, formatSeconds } from "./turn-steps.js";
+import { createStepLog, describeStep, formatSeconds, word } from "./turn-steps.js";
 import { reviewActions, setActionWindowPrompt } from "./action-transport.js";
 import { OpenRouterConnect } from "./openrouter-connect.js";
 import { OtariConnect } from "./otari-connect.js";
@@ -447,7 +447,9 @@ const KIND_TAG = {
   tool_result: "RESULT",
 };
 
-export function mountApp(root, { engine, trace, manifest, connect = null, provider = null, renderProvider = null }) {
+// labels: the panel's words, read when shown, so a site can translate the running turn's
+// status and steps too (keys of TURN_WORDS in turn-steps.js).
+export function mountApp(root, { engine, trace, manifest, connect = null, provider = null, renderProvider = null, labels = null }) {
   // A strict page policy (style-src 'self') blocks an inline <style>, which left the
   // runtime unstyled. A constructed stylesheet is not inline markup, so policies allow
   // it; an older browser without one still gets the <style>.
@@ -800,6 +802,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null, provid
   let currentBot = null;
   let turnStatus = null;
   const turnStatusController = createTurnStatusController({
+    words: labels,
     show(text, event) {
       if (!turnStatus) {
         turnStatus = document.createElement("div");
@@ -860,8 +863,8 @@ export function mountApp(root, { engine, trace, manifest, connect = null, provid
   // long each step took and where one failed. Closed by default; a <details>, so
   // the keyboard and screen readers work it as they do any disclosure.
   function startStepsView(t0) {
-    const log = createStepLog({ startedAt: t0 });
-    const view = stepsElement();
+    const log = createStepLog({ startedAt: t0, words: labels });
+    const view = stepsElement(labels);
     msgs.appendChild(view.wrap);
     let running = true;
     const paint = () => { if (running) paintSteps(view, log.rows(), { running, now: Date.now() - t0 }); };
@@ -993,7 +996,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null, provid
           if (event.visibility !== "developer" && steps.log.handle(event)) steps.paint();
           if (event.visibility !== "developer") {
             turnStatusController.handle(event);
-            const line = statusTextForEvent(event);
+            const line = statusTextForEvent(event, labels);
             if (line) log.push(`+${((Date.now() - t0) / 1000).toFixed(1)}s ${line}`);
           }
           if (event.type === "turn.completed") result = event.result;
@@ -1077,7 +1080,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null, provid
         || queuedInputs.some((q) => q.bubble.classList.contains("ns-queued") && sameRequest(text, q.text));
       if (same || turnStarting) {
         if (same) { input.value = ""; draftSave(""); }
-        flashStatusNote(same ? "Already sent: still working on it" : "One moment: your request is starting");
+        flashStatusNote(word(labels, same ? "alreadySent" : "stillStarting"));
         return false;
       }
     }
@@ -2014,7 +2017,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null, provid
       } else if (e.failed) fillError(b, e.text, e.detail || "");
       else renderMarkdown(b, e.text);
       if (e.role !== "user" && Array.isArray(e.steps?.rows) && e.steps.rows.length) {
-        const view = stepsElement();
+        const view = stepsElement(labels);
         paintSteps(view, e.steps.rows, { running: false, total: e.steps.total });
         msgs.insertBefore(view.wrap, b);
       }
@@ -2044,7 +2047,7 @@ function prettyBody(text) {
 
 // The folded list of a turn's steps (see startStepsView).
 const STEPS_KEPT = 60;
-function stepsElement() {
+function stepsElement(words = null) {
   const wrap = document.createElement("div");
   wrap.className = "ns-msg bot ns-steps-msg";
   const details = document.createElement("details");
@@ -2054,18 +2057,16 @@ function stepsElement() {
   list.className = "ns-steps-list";
   details.append(summary, list);
   wrap.append(details);
-  return { wrap, details, summary, list };
+  return { wrap, details, summary, list, words };
 }
 function paintSteps(view, rows, { running, now = 0, total = null }) {
   const failed = rows.filter((r) => r.state === "failed").length;
-  const count = `${rows.length} step${rows.length === 1 ? "" : "s"}`;
-  view.summary.textContent = running
-    ? `Show what the agents are doing (${count})`
-    : `Steps: ${count}${failed ? `, ${failed} failed` : ""}${total != null ? `, ${formatSeconds(total)}` : ""}`;
+  const vars = { count: rows.length, failed, time: total != null ? formatSeconds(total) : "" };
+  view.summary.textContent = word(view.words, running ? "stepsRunning" : failed ? "stepsDoneFailed" : "stepsDone", vars);
   if (!view.details.open && running) return; // nothing to paint while it is closed
   const shown = rows.slice(-STEPS_KEPT);
   const items = shown.map((row) => {
-    const d = describeStep(row, now);
+    const d = describeStep(row, now, view.words);
     const li = document.createElement("li");
     li.className = `ns-step ns-step-${row.state}`;
     const label = document.createElement("span");
@@ -2085,7 +2086,7 @@ function paintSteps(view, rows, { running, now = 0, total = null }) {
   });
   if (rows.length > shown.length) {
     const more = document.createElement("li");
-    more.textContent = `…and ${rows.length - shown.length} earlier steps`;
+    more.textContent = word(view.words, "stepsEarlier", { count: rows.length - shown.length });
     items.unshift(more);
   }
   view.list.replaceChildren(...items);

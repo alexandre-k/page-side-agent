@@ -145,9 +145,9 @@ export function createTurnEventStream(trace, runTurn, streamToken) {
       return;
     }
     if (ev.phase === "note" && (ev.kind === "composition_limit" || ev.kind === "partner_failed")) {
-      const what = ev.peerOrigin || hostFromUrl(ev.target) || "";
-      const label = ev.kind === "partner_failed" ? `${what || "A partner site"} could not be reached` : `${what || "A call"} was not made`;
-      queue.push(base("step.skipped", ev, { source, step: { label, reason: ev.reason || ev.error || "" }, visibility: "user" }));
+      const host = ev.peerOrigin || hostFromUrl(ev.target) || "";
+      const kind = ev.kind === "partner_failed" ? "unreachable" : "not_made";
+      queue.push(base("step.skipped", ev, { source, step: { kind, host, reason: ev.reason || ev.error || "" }, visibility: "user" }));
       return;
     }
 

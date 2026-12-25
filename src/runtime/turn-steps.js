@@ -8,6 +8,61 @@
 // Only words built here go into a row: names, hosts, model names, durations and a
 // cleaned error message. No arguments, payloads, headers, keys or hidden values.
 
+// The words, in English. A site passes its own through the panel's `labels` (same keys),
+// so the status line and the steps read in the page's language. {name} marks a value.
+export const TURN_WORDS = {
+  turnPreparing: "Sending your request…",
+  turnStarted: "Planning your request…",
+  steeringReceived: "Update received; adjusting the plan…",
+  steeringApplied: "Applying your latest guidance…",
+  agentWorking: "{agent} is working…",
+  agentDone: "{agent} finished; bringing the answer together…",
+  agentFailed: "{agent} could not complete; continuing with available results…",
+  toolAsking: "Asking {tool}…",
+  toolContacting: "Contacting {tool}…",
+  toolChecking: "Checking {tool}…",
+  toolRunning: "Running {tool}…",
+  toolStillWorking: "{tool} is still working…",
+  toolDone: "{tool} finished; reviewing the result…",
+  toolFailed: "{tool} could not complete; continuing with available results…",
+  stepFailedNow: "A step failed: {error}; continuing…",
+  stepSkippedNow: "{step}; continuing…",
+  stepAgent: "{agent} is working",
+  stepAsking: "Asking {tool}",
+  stepContacting: "Contacting {tool}",
+  stepChecking: "Checking {tool}",
+  stepRunning: "Running {tool}",
+  stepLoadSite: "Loading this site's agents",
+  stepLoadPeer: "Loading the agents of {host}",
+  stepPeerAnswering: "{host} is answering",
+  stepModel: "Waiting for the model: {model}",
+  stepCall: "Calling {host}",
+  stepConsent: "Waiting for your OK to contact {name}",
+  stepUnreachable: "{host} could not be reached",
+  stepNotMade: "The call to {host} was not made",
+  someAgent: "An agent",
+  someService: "A service",
+  somePartner: "a partner site",
+  someModel: "the AI",
+  stateRunning: "still running",
+  stateDone: "done",
+  stateFailed: "failed",
+  stateSkipped: "skipped",
+  stoppedAtEnd: "stopped when the request ended",
+  stepsRunning: "Show what the agents are doing ({count})",
+  stepsDone: "Steps ({count}), {time}",
+  stepsDoneFailed: "Steps ({count}, {failed} failed), {time}",
+  stepsEarlier: "…and {count} earlier steps",
+  alreadySent: "Already sent: still working on it",
+  stillStarting: "One moment: your request is starting",
+};
+
+// One of the words, from the site's labels when it gave that key, with its values filled in.
+export function word(words, key, vars = {}) {
+  const raw = (words && typeof words[key] === "string" && words[key]) || TURN_WORDS[key] || key;
+  return raw.replace(/\{(\w+)\}/g, (_, name) => (vars[name] ?? ""));
+}
+
 function humanize(value, fallback) {
   const text = String(value || "")
     .replace(/^mcp_/, "")
@@ -31,44 +86,50 @@ export function readableError(value, limit = 200) {
 }
 
 // The row a started event opens, or null for events that open none.
-export function stepForEvent(event) {
-  const agent = humanize(event.source?.agent, "An agent");
+export function stepForEvent(event, words) {
+  const agent = humanize(event.source?.agent, word(words, "someAgent"));
   switch (event.type) {
     case "agent.started":
-      return { key: `agent:${event.source?.invocationId || event.id}`, label: `${agent} is working`, kind: "agent" };
+      return { key: `agent:${event.source?.invocationId || event.id}`, label: word(words, "stepAgent", { agent }), kind: "agent" };
     case "tool.started": {
-      const tool = humanize(event.tool?.name, "A service");
+      const tool = humanize(event.tool?.name, word(words, "someService"));
       const kind = event.tool?.kind;
-      const label = kind === "agent" ? `Asking ${tool}`
-        : kind === "remote network" || kind === "linked network" ? `Contacting ${tool}`
-        : kind === "MCP" ? `Checking ${tool}`
-        : `Running ${tool}`;
-      return { key: event.id, label, kind: "tool" };
+      const key = kind === "agent" ? "stepAsking"
+        : kind === "remote network" || kind === "linked network" ? "stepContacting"
+        : kind === "MCP" ? "stepChecking"
+        : "stepRunning";
+      return { key: event.id, label: word(words, key, { tool }), kind: "tool" };
     }
     case "step.started": {
       const s = event.step || {};
-      const host = s.host || "";
-      const label = s.kind === "compile" ? (s.host ? `Loading the agents of ${host}` : "Loading this site's agents")
-        : s.kind === "remote_fetch" ? `Loading the agents of ${host || "a partner site"}`
-        : s.kind === "remote_call" ? `${host || "The partner site"} is answering`
-        : s.kind === "model_call" ? `Waiting for the model${s.model ? ` ${s.model}` : ""}${host ? ` at ${host}` : ""}`
-        : s.kind === "mcp_call" ? `Calling ${host || "an MCP server"}${s.method ? ` (${s.method})` : ""}`
-        : s.kind === "rest_call" ? `Calling ${host || "a web service"}`
-        : `Running ${humanize(s.kind, "a step")}`;
+      const host = s.host || word(words, "somePartner");
+      const label = s.kind === "compile" ? word(words, "stepLoadSite")
+        : s.kind === "remote_fetch" ? word(words, "stepLoadPeer", { host })
+        : s.kind === "remote_call" ? word(words, "stepPeerAnswering", { host })
+        : s.kind === "model_call" ? word(words, "stepModel", { model: [s.model, s.host].filter(Boolean).join(", ") || word(words, "someModel") })
+        : s.kind === "mcp_call" || s.kind === "rest_call" ? word(words, "stepCall", { host: s.method ? `${host} (${s.method})` : host })
+        : word(words, "stepRunning", { tool: humanize(s.kind, word(words, "someService")) });
       return { key: event.id, label, kind: s.kind };
     }
     case "step.waiting":
-      return { key: `wait:${event.id}`, label: `Waiting for your OK to contact ${event.step?.label || event.step?.host || "a partner site"}`, kind: "consent" };
+      return { key: `wait:${event.id}`, label: word(words, "stepConsent", { name: event.step?.label || event.step?.host || word(words, "somePartner") }), kind: "consent" };
     default:
       return null;
   }
+}
+
+// The label of a skipped step: a partner that could not be reached, or a call not made.
+export function skippedLabel(step = {}, words) {
+  if (step.label) return step.label;
+  const host = step.host || word(words, "somePartner");
+  return word(words, step.kind === "unreachable" ? "stepUnreachable" : "stepNotMade", { host });
 }
 
 /**
  * The rows of one turn. handle(event) returns true when something changed.
  * rows() gives a copy: {label, state: running|done|failed|skipped, startedAt, ms, error}.
  */
-export function createStepLog({ now = () => Date.now(), startedAt = now() } = {}) {
+export function createStepLog({ now = () => Date.now(), startedAt = now(), words = null } = {}) {
   const rows = [];
   const open = new Map();
   const add = (step, at) => {
@@ -97,7 +158,7 @@ export function createStepLog({ now = () => Date.now(), startedAt = now() } = {}
     startedAt,
     handle(event) {
       const at = now();
-      const step = stepForEvent(event);
+      const step = stepForEvent(event, words);
       if (step) {
         if (open.has(step.key)) return false;
         const row = add(step, at);
@@ -118,7 +179,7 @@ export function createStepLog({ now = () => Date.now(), startedAt = now() } = {}
         case "step.failed":
           return close(event.id, "failed", event.error, at);
         case "step.skipped": {
-          const label = event.step?.label || "A step";
+          const label = skippedLabel(event.step, words);
           const row = add({ key: `skip:${event.id}`, label, kind: "skip" }, at);
           return close(row.key, "skipped", event.step?.reason, at);
         }
@@ -129,7 +190,7 @@ export function createStepLog({ now = () => Date.now(), startedAt = now() } = {}
     // The turn ended: steps still open are done (or stopped, when it failed).
     finish(ok = true) {
       const at = now();
-      for (const key of [...open.keys()]) close(key, ok ? "done" : "failed", ok ? "" : "stopped when the request ended", at);
+      for (const key of [...open.keys()]) close(key, ok ? "done" : "failed", ok ? "" : word(words, "stoppedAtEnd"), at);
     },
     rows() {
       return rows.map(({ label, state, startedAt: s, ms, error }) => ({ label, state, offset: Math.max(0, s - startedAt), ms, error }));
@@ -145,13 +206,11 @@ export function formatSeconds(ms) {
 }
 
 // One row as plain words, for the list and for screen readers.
-export function describeStep(row, nowMs = null) {
+export function describeStep(row, nowMs = null, words = null) {
   const time = row.state === "running"
     ? (nowMs == null ? "" : formatSeconds(nowMs - row.offset))
     : formatSeconds(row.ms);
-  const state = row.state === "running" ? "still running"
-    : row.state === "failed" ? `failed${row.error ? `: ${row.error}` : ""}`
-    : row.state === "skipped" ? `skipped${row.error ? `: ${row.error}` : ""}`
-    : "done";
-  return { label: row.label, state, time };
+  const name = { running: "stateRunning", failed: "stateFailed", skipped: "stateSkipped" }[row.state] || "stateDone";
+  const reason = (row.state === "failed" || row.state === "skipped") && row.error ? `: ${row.error}` : "";
+  return { label: row.label, state: word(words, name) + reason, time };
 }

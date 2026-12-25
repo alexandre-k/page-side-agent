@@ -3,7 +3,7 @@
 import { describe, expect, test } from "bun:test";
 // The test browser first, so trace.js gets the same EventTarget as the other files.
 import "./setup.js";
-import { createStepLog, describeStep, readableError } from "../src/runtime/turn-steps.js";
+import { createStepLog, describeStep, readableError, word } from "../src/runtime/turn-steps.js";
 import { statusTextForEvent } from "../src/runtime/turn-status.js";
 import { createTurnEventStream } from "../src/runtime/execution-stream.js";
 import { TraceBus } from "../src/runtime/trace.js";
@@ -55,7 +55,7 @@ describe("createStepLog", () => {
     const log = createStepLog({ now: () => 1000, startedAt: 1000 });
     log.handle({ type: "step.started", id: "m1", step: { kind: "model_call", host: "router.example", model: "free-model" } });
     const [row] = log.rows();
-    expect(describeStep(row, 12_400)).toEqual({ label: "Waiting for the model free-model at router.example", state: "still running", time: "12 s" });
+    expect(describeStep(row, 12_400)).toEqual({ label: "Waiting for the model: free-model, router.example", state: "still running", time: "12 s" });
   });
 });
 
@@ -100,5 +100,20 @@ describe("execution stream", () => {
     expect(JSON.stringify(steps)).not.toContain("keySource");
     expect(JSON.stringify(steps)).not.toContain("chat/completions");
     expect(steps[5].error).toBe("HTTP 429");
+  });
+});
+
+describe("the site's words", () => {
+  test("a site's labels translate the status line and the steps, and missing keys stay English", () => {
+    const fr = { stepConsent: "En attente de votre accord pour contacter {name}", stateDone: "terminé", turnPreparing: "Envoi de votre demande…" };
+    expect(statusTextForEvent({ type: "turn.preparing" }, fr)).toBe("Envoi de votre demande…");
+    expect(statusTextForEvent({ type: "turn.started" }, fr)).toBe("Planning your request…");
+    const log = createStepLog({ now: () => 1000, startedAt: 1000, words: fr });
+    log.handle({ type: "step.waiting", id: "n1", step: { host: "foxapis.com", label: "Counterparty Check" } });
+    log.handle({ type: "step.answered", id: "n2", step: { host: "foxapis.com", decision: "allowed" } });
+    const [row] = log.rows();
+    expect(row.label).toBe("En attente de votre accord pour contacter Counterparty Check");
+    expect(describeStep(row, null, fr).state).toBe("terminé");
+    expect(word(fr, "stepsDone", { count: 3, time: "4.0 s" })).toBe("Steps (3), 4.0 s");
   });
 });

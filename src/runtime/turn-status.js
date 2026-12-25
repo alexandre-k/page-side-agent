@@ -4,7 +4,7 @@
 // controller deliberately reduces them to one transient, non-technical status
 // line for the chat UI.
 
-import { readableError, stepForEvent } from "./turn-steps.js";
+import { readableError, skippedLabel, stepForEvent, word } from "./turn-steps.js";
 
 function humanize(value, fallback) {
   const text = String(value || "")
@@ -22,39 +22,42 @@ function concise(value, limit = 120) {
   return text.length > limit ? `${text.slice(0, limit - 1)}…` : text;
 }
 
-export function statusTextForEvent(event) {
-  const agent = humanize(event.source?.agent, "An agent");
-  const tool = humanize(event.tool?.name, "A service");
+// :param words: the site's labels, when it translated them (see TURN_WORDS).
+export function statusTextForEvent(event, words = null) {
+  const agent = humanize(event.source?.agent, word(words, "someAgent"));
+  const tool = humanize(event.tool?.name, word(words, "someService"));
   switch (event.type) {
-    case "turn.preparing": return "Sending your request…";
-    case "turn.started": return "Planning your request…";
-    case "turn.steering.received": return "Update received; adjusting the plan…";
-    case "turn.steering.applied": return "Applying your latest guidance…";
-    case "agent.started": return `${agent} is working…`;
-    case "agent.completed": return `${agent} finished; bringing the answer together…`;
-    case "agent.failed": return `${agent} could not complete; continuing with available results…`;
+    case "turn.preparing": return word(words, "turnPreparing");
+    case "turn.started": return word(words, "turnStarted");
+    case "turn.steering.received": return word(words, "steeringReceived");
+    case "turn.steering.applied": return word(words, "steeringApplied");
+    case "agent.started": return word(words, "agentWorking", { agent });
+    case "agent.completed": return word(words, "agentDone", { agent });
+    case "agent.failed": return word(words, "agentFailed", { agent });
     case "tool.started": {
-      if (event.tool?.kind === "agent") return `Asking ${tool}…`;
-      if (event.tool?.kind === "remote network" || event.tool?.kind === "linked network") return `Contacting ${tool}…`;
-      if (event.tool?.kind === "MCP") return `Checking ${tool}…`;
-      return `Running ${tool}…`;
+      const kind = event.tool?.kind;
+      const key = kind === "agent" ? "toolAsking"
+        : kind === "remote network" || kind === "linked network" ? "toolContacting"
+        : kind === "MCP" ? "toolChecking"
+        : "toolRunning";
+      return word(words, key, { tool });
     }
     case "tool.progress":
-      return concise(event.message || event.progress?.message) || `${tool} is still working…`;
+      return concise(event.message || event.progress?.message) || word(words, "toolStillWorking", { tool });
     case "step.started":
     case "step.waiting": {
-      const step = stepForEvent(event);
+      const step = stepForEvent(event, words);
       return step ? `${step.label}…` : "";
     }
-    case "step.failed": return `A step failed: ${readableError(event.error, 100) || "no reason given"}; continuing…`;
-    case "step.skipped": return `${event.step?.label || "A step"}; continuing…`;
-    case "tool.completed": return `${tool} finished; reviewing the result…`;
-    case "tool.failed": return `${tool} could not complete; continuing with available results…`;
+    case "step.failed": return word(words, "stepFailedNow", { error: readableError(event.error, 100) || "?" });
+    case "step.skipped": return word(words, "stepSkippedNow", { step: skippedLabel(event.step, words) });
+    case "tool.completed": return word(words, "toolDone", { tool });
+    case "tool.failed": return word(words, "toolFailed", { tool });
     default: return "";
   }
 }
 
-export function createTurnStatusController({ show, hide }) {
+export function createTurnStatusController({ show, hide, words = null }) {
   let visible = false;
   const clear = () => {
     if (visible) hide();
@@ -66,7 +69,7 @@ export function createTurnStatusController({ show, hide }) {
         clear();
         return;
       }
-      const text = statusTextForEvent(event);
+      const text = statusTextForEvent(event, words);
       if (!text) return;
       visible = true;
       show(text, event);

@@ -295,7 +295,7 @@ test("a sent question shows at once, a second press of Send starts nothing, and 
   expect(users()).toEqual(["What is on this page?"]);
   const steps = msgs.querySelector(".ns-steps");
   expect(steps.open).toBe(false);
-  expect(steps.querySelector("summary").textContent).toMatch(/^Steps: \d+ steps?/);
+  expect(steps.querySelector("summary").textContent).toMatch(/^Steps \(\d+\), [\d.]+ s$/);
   steps.open = true;
   steps.dispatchEvent(new Event("toggle"));
   expect(steps.querySelectorAll(".ns-step").length).toBeGreaterThan(0);

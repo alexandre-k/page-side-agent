@@ -87,6 +87,7 @@ Configure the URL via environment variable or global so it stays optional:
 - The question shows in the chat and the box empties as soon as Send is pressed, and a status line with a clock says what is happening now: sending, loading this site's or a partner's agents, waiting for the visitor's OK on a consent card, waiting for the model, a partner answering.
 - Under it, "Show what the agents are doing" opens the list of steps (closed by default): each agent, partner site, MCP server and model call, how long it took, and why a step failed or was skipped. The list stays folded above the answer, and comes back with the chat after a reload. It holds only names, hosts, model names, times and a cleaned error line: no request text, arguments, headers or keys.
 - Sending the same words again while they are being answered starts no more work; the status line says they were already sent. Different words still go to the running turn as guidance.
+- The words come from `TURN_WORDS` in `src/runtime/turn-steps.js`. To translate them, pass the same keys in the panel's `labels` (for example `stepConsent: "En attente de votre accord pour contacter {name}"`); `{name}`-style marks are filled in, and a key left out stays English. Labels changed later on the live `panel.labels` object show from the next status line.
 
 ## 5. Gate irreversible actions
 
