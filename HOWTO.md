@@ -66,6 +66,10 @@ el.partners = [
 ];
 ```
 
+Who answers a mention:
+- `@partner-site` alone (one or more partner sites, nothing else): each named site answers the message itself, after the visitor's consent card. It receives only the message as typed, without the `@` names, and nothing else from the page or the chat. The reply shows each answer under the partner's name; a declined card or a site that can't be loaded is said plainly.
+- `@this-site @partner` or `@mcp-server`: this site's front agent answers, with only the named partners' tools.
+
 Requirements:
 - Use `https://` URLs (or `http://` on `localhost` / `127.0.0.1`).
 - Never embed API keys in partner URLs.
