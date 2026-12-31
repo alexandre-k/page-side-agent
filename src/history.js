@@ -170,7 +170,11 @@ export class ChatHistoryStore {
     return chat;
   }
 
-  /** Append a completed turn (question + reply) to the active chat, creating one if needed. */
+  /**
+   * Append a turn (question + reply) to the active chat, creating one if needed. A turn that
+   * ended in an error keeps its messages marked `failed`: a chat opened again shows the error
+   * as one, and the model does not read it as its own answer (ui.js, "psa-load-chat").
+   */
   recordTurn({ question = "", reply = "", error = "", at = Date.now() } = {}) {
     const data = this._read();
     let chat = data.chats.find((c) => c.id === data.activeId) || null;
@@ -190,8 +194,9 @@ export class ChatHistoryStore {
     }
     const q = String(question || "").trim();
     const r = String(reply || error || "").trim();
-    if (q) chat.messages.push({ role: "user", text: q, at });
-    if (r) chat.messages.push({ role: "assistant", text: r, at });
+    const mark = error && !String(reply || "").trim() ? { failed: true } : {};
+    if (q) chat.messages.push({ role: "user", text: q, at, ...mark });
+    if (r) chat.messages.push({ role: "assistant", text: r, at, ...mark });
     chat.preview = (r || q).replace(/\s+/g, " ").slice(0, 96);
     chat.updatedAt = at;
     this._write(data);

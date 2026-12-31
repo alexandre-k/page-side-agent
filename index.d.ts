@@ -73,7 +73,7 @@ export interface ExportPayload {
   app: string;
   destination: string;
   onePagePerChat: boolean;
-  chats: Array<{ id?: string; title: string; updatedAt?: number; messages?: Array<{ role: string; text: string; at?: number }> }>;
+  chats: Array<{ id?: string; title: string; updatedAt?: number; messages?: Array<{ role: string; text: string; at?: number; failed?: boolean }> }>;
   markdown: string;
 }
 
