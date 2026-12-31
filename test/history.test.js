@@ -58,4 +58,12 @@ describe("history", () => {
     expect(store.clear()).toBe(1);
     expect(store.list().length).toBe(0);
   });
+
+  test("a turn that failed is kept as failed, so its error is not taken for an answer", () => {
+    const store = new ChatHistoryStore("test", memStorage());
+    store.recordTurn({ question: "Why?", error: "The AI provider did not accept the key (HTTP 401)." });
+    store.recordTurn({ question: "Why?", reply: "Because." });
+    const marks = store.get(store.activeId()).messages.map((m) => [m.role, m.failed === true]);
+    expect(marks).toEqual([["user", true], ["assistant", true], ["user", false], ["assistant", false]]);
+  });
 });
